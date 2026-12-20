@@ -468,7 +468,8 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .fila.omitida { color: var(--gris); }
 
 /* Leyenda del calendario */
-.leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 13px; color: var(--gris); }
+.leyenda { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--gris); }
+.leyenda-fila { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .leyenda li { display: flex; align-items: center; gap: 6px; }
 .leyenda-punto { flex: none; width: 14px; height: 14px; border-radius: 50%; }
 .leyenda-punto.cumplido { background: var(--carbon); }

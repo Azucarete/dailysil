@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.9.1] - 2026-12-20
+
+### Cambiado
+- La leyenda del calendario del Historial va en dos filas fijas: Cumplido, Fallado y Libre de tareas arriba; Sin tareas y Sin trabajo (programado) abajo. Antes se partía sola y el reparto cambiaba según el ancho de cada móvil.
+
 ## [0.9.0] - 2026-12-20
 
 ### Añadido

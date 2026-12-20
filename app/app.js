@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.9.0 = botón «Más», dos botones rápidos de día libre e icono nuevo. */
-const APP_VERSION = '0.9.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.9.1 = leyenda del calendario en dos filas fijas. */
+const APP_VERSION = '0.9.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.9.1': [
+    'La leyenda del calendario del Historial se reparte siempre igual: Cumplido, Fallado y Libre de tareas arriba; Sin tareas y Sin trabajo abajo.',
+  ],
   '0.9.0': [
     'Nuevo botón «Más» en la barra inferior. Dentro están Días libres, Copia de seguridad y Novedades, así Rutina se queda solo con tus tareas.',
     'En Días libres, «Hoy» tiene ahora dos botones: uno para un día sin trabajo y otro para un día libre de tareas. Los varios días se eligen debajo.',
@@ -1622,8 +1625,10 @@ const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 
 /* Pequeña leyenda con el significado de cada marca del calendario. */
 function leyendaCalendario() {
   const item = (clase, texto) => h('li', null, h('span', { class: 'leyenda-punto ' + clase, 'aria-hidden': 'true' }), texto);
-  return h('ul', { class: 'leyenda', 'aria-label': 'Significado de cada marca del calendario' },
-    item('cumplido', 'Cumplido'), item('fallado', 'Fallado'), item('libre', 'Libre de tareas'), item('sinTareas', 'Sin tareas'), item('sinTrabajo', 'Sin trabajo (programado)'));
+  // Dos filas fijas (3 y 2): si fuera una sola lista que se parte sola, el reparto cambiaría según el ancho de cada móvil.
+  return h('div', { class: 'leyenda', role: 'group', 'aria-label': 'Significado de cada marca del calendario' },
+    h('ul', { class: 'leyenda-fila' }, item('cumplido', 'Cumplido'), item('fallado', 'Fallado'), item('libre', 'Libre de tareas')),
+    h('ul', { class: 'leyenda-fila' }, item('sinTareas', 'Sin tareas'), item('sinTrabajo', 'Sin trabajo (programado)')));
 }
 
 /* Calendario de un mes (días cumplidos en negro, fallados en rojo, hoy con contorno) y debajo la lista de ese mes.

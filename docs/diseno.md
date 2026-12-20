@@ -55,7 +55,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - La cabecera de la tarjeta de Hoy lleva a la izquierda el icono y el nombre de la franja y a la derecha las etiquetas: «Atrasada» (contorno suave, si la tarea es de una franja anterior) e «Importante». Si no caben en una fila, bajan a la siguiente. No se escribe «Mañana · pendiente» como un solo texto: apretaba la cabecera y se salía de la tarjeta.
 
 ## Leyenda del calendario
-Una línea pequeña (13 px, gris) con cuatro puntos de 14 px que repiten los estilos del calendario. Es una leyenda, no un texto explicativo fijo bajo un título; el detalle sigue en el «?». Se dejó fuera «Hoy» para que quepa en una línea en 375 px.
+Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplido, Fallado y Libre de tareas; abajo Sin tareas y Sin trabajo (programado). Cada punto de 14 px repite el estilo de su marca en el calendario. Se fijó el reparto 3 + 2 (0.9.1) porque, con una sola lista que se parte sola, cada móvil la repartía distinto según su ancho. Es una leyenda, no un texto explicativo fijo bajo un título; el detalle sigue en el «?». Se dejó fuera «Hoy», que se entiende solo.
 
 ## Ordenar la rutina
 - Botón «Ordenar» junto a «Añadir tarea» (solo si alguna franja tiene dos o más tareas). Activo, pasa a «Listo». Se elige un botón con flechas y no arrastrar porque es más fiable con el dedo en iOS y cumple los 48 px.
