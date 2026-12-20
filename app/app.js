@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.2.1 = ayuda con «?», avisos al guardar, arrastrar para actualizar, animaciones. */
-const APP_VERSION = '0.2.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.2 = la mañana pasa a durar hasta las 14:00. */
+const APP_VERSION = '0.2.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar. Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.2': [
+    'La mañana ahora va de 6:00 a 14:00 y la tarde de 14:00 a 20:00.',
+  ],
   '0.2.1': [
     'Nuevo botón «?» en cada pantalla con la explicación de lo que puedes hacer.',
     'Al guardar o borrar una tarea aparece un aviso breve, y la tarea guardada se resalta.',
@@ -20,8 +23,8 @@ const CLAVE_DATOS = 'dailysil.datos.v1';
 const CLAVE_VERSION_VISTA = 'dailysil.version.vista';
 
 const FRANJAS = [
-  { id: 'manana', nombre: 'Mañana', horas: '6:00 a 13:00' },
-  { id: 'tarde', nombre: 'Tarde', horas: '13:00 a 20:00' },
+  { id: 'manana', nombre: 'Mañana', horas: '6:00 a 14:00' }, // 14:00 es provisional (hora de salir del trabajo)
+  { id: 'tarde', nombre: 'Tarde', horas: '14:00 a 20:00' },
   { id: 'noche', nombre: 'Noche', horas: '20:00 a 01:00' },
 ];
 /* id = número de día de JavaScript (0 = domingo). Se muestran de lunes a domingo. */
@@ -62,7 +65,7 @@ const AYUDAS = {
   tarea: {
     titulo: 'Datos de la tarea',
     parrafos: [
-      'Franja: cuándo del día se hace. Mañana va de 6:00 a 13:00, tarde de 13:00 a 20:00 y noche de 20:00 a 01:00.',
+      'Franja: cuándo del día se hace. Mañana va de 6:00 a 14:00, tarde de 14:00 a 20:00 y noche de 20:00 a 01:00.',
       'Días: en qué días de la semana te toca. Para una tarea semanal, marca un solo día.',
       'Importante: las tareas importantes son las que sí o sí hay que hacer, y se destacan en la app.',
       'Solo días de trabajo: la tarea desaparece en los días libres y en las vacaciones.',

@@ -10,7 +10,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 ## Funciones imprescindibles (versión 1)
 1. **Tareas diarias en cadena.** Se ve la tarea actual; la siguiente no se desbloquea hasta completar la anterior.
 2. **Tareas por día de la semana.** Cada tarea indica en qué días aparece (por ejemplo, ir a trabajar solo de lunes a viernes).
-3. **Franjas del día.** Mañana (6:00 a 13:00), tarde (13:00 a 20:00) y noche (20:00 a 01:00 como muy tarde). Cada tarea pertenece a una franja.
+3. **Franjas del día.** Mañana (6:00 a 14:00), tarde (14:00 a 20:00) y noche (20:00 a 01:00 como muy tarde). Cada tarea pertenece a una franja. Las 14:00 son **provisionales** (es la hora a la que sale del trabajo) y pueden cambiar; los horarios están en la lista `FRANJAS` de `app/app.js` y en el texto de ayuda `AYUDAS.tarea`.
 4. **Importante o normal.** Cada tarea se marca con una de las dos. Las importantes se ven de forma muy clara y son las que "sí o sí" hay que hacer.
 5. **Tareas semanales fijas.** Son tareas con un único día de la semana asignado (es la misma función que el punto 2, no necesita un tipo aparte).
 6. **Orden fijo pero editable.** Yo decido el orden y puedo cambiarlo cuando mi rutina cambie.

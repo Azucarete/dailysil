@@ -8,7 +8,7 @@ Forma actual: `{ "version": 1, "tareas": [ ... ] }`.
 
 ## Tarea (la rutina) — implementado en 0.2.0
 - `id` (texto único), `nombre` (hasta 60 caracteres)
-- `franja`: `manana` (6:00-13:00), `tarde` (13:00-20:00), `noche` (20:00-01:00)
+- `franja`: `manana` (6:00-14:00), `tarde` (14:00-20:00), `noche` (20:00-01:00). Las 14:00 son provisionales: el id de la franja no cambia al mover la hora, solo el texto de `FRANJAS`
 - `dias`: lista de números de día de JavaScript (0 = domingo, 1 = lunes ... 6 = sábado). Una tarea semanal fija tiene solo uno
 - `importante`: verdadero o falso
 - `soloTrabajo`: verdadero o falso (desaparece en días libres)

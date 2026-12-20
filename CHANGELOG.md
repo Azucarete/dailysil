@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.2] - 2026-12-20
+
+### Cambiado
+- La franja de mañana pasa a ir de 6:00 a 14:00 y la de tarde de 14:00 a 20:00 (provisional, según la hora de salida del trabajo).
+- Aclarado en la documentación que las gráficas incluirán todas las tareas, importantes y normales; la duda abierta afecta solo a la racha.
+
 ## [0.2.1] - 2026-12-20
 
 ### Añadido
