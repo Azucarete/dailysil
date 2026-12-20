@@ -26,6 +26,7 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial"
 - `tareas`: para cada tarea que tocaba ese día de la semana, `id`, `nombre` y `franja` en ese momento, `importante` y `hecha` (verdadero o falso). Se guarda una copia del nombre para que cambiar la rutina después no reescriba el pasado.
 - `libre` (solo si es verdadero): el día era «libre de tareas» al cerrarse; es neutro y no tiene tareas (0.5.0; en la 0.5.x también podía llevar tareas). Se guarda porque el estado de un día cerrado no debe cambiar después.
 - `sinTrabajo` (solo si es verdadero, 0.6.0): el día era «sin trabajo». Solo informativo: ese día cuenta con normalidad.
+- `motivo` (opcional, 0.11.0): id de uno de los motivos fijos de `MOTIVOS` (`cansancio`, `enfermedad`, `viaje`, `trabajo`, `imprevisto`, `olvido`, `desgana`), solo en días fallados. Se valida contra esa lista al cargar y al importar una copia: uno desconocido se descarta. Como la nota, no cambia lo hecho ni lo fallado
 - `nota` (opcional, 0.10.0): texto de hasta 200 caracteres que la persona escribe sobre ese día. Es lo único que se puede cambiar en un día cerrado y no altera lo hecho ni lo fallado.
 - El estado del día (`libre`, `sinTareas`, `cumplido` o `fallado`) **no se guarda**: se calcula con `estadoDia` a partir de `libre` y de las tareas.
 

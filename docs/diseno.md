@@ -94,6 +94,12 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 ## Pulsación en el iPhone
 - `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.
 
+## Estadísticas (0.11.0)
+- **Cada apartado, en su tarjeta:** fondo blanco con borde fino y esquinas de 28 px (`.est-tarjeta`), con título de 18 px y una línea gris debajo. El resumen del año usa el fondo suave (`.est-hero`) para destacar. Así los apartados no se mezclan.
+- **Círculos** (`.anillo`): trazo de 10 sobre 100, pista gris muy tenue y valor en el negro de la app. Solo hay color rojo para lo que es fallo.
+- **Columnas** (`.columnas`): pista suave de 120 px con el relleno negro, la más baja en rojo, etiqueta de 13 px debajo y, en la semanal, el valor encima. La altura es proporcional al porcentaje real (escala de 0 a 100, sin truncar), aunque eso haga que las columnas se parezcan cuando el cumplimiento es parejo.
+- **Botones de motivo** (`.chip`): píldoras de 48 px de alto; la elegida en negro con texto blanco.
+
 ## Piezas de la 0.10.0
 - **Tarjeta «Tu semana pasada»:** fondo suave, siete círculos de 40 px máximo con la letra del día (mismos colores que el calendario: negro, rojo, contorno gris, blanco), una línea en negrita y, debajo, la tarea más fallada en gris. «Entendido» es un botón de 48 px de alto alineado a la derecha.
 - **Aviso de copia:** fila suave de 64 px con icono, título, una línea gris y un botón «Luego» de 48 px a la derecha. Es discreto a propósito: no es una alarma.

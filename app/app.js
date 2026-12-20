@@ -1,8 +1,14 @@
-/* DailySil: aplicación. Versión 0.10.2 = la recarga por actualización espera mientras hay algo a medias (idea traída de Buschedule). */
-const APP_VERSION = '0.10.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.11.0 = estadísticas rediseñadas (círculos y columnas), motivos de fallo y notas en el resumen del lunes. */
+const APP_VERSION = '0.11.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.11.0': [
+    'Estadísticas rediseñadas: un círculo grande con tu cumplimiento del año, columnas por mes y por día de la semana, círculos para mañana, tarde y noche, y cada apartado en su propia tarjeta.',
+    'Nuevo dato: «Importantes hechas», el porcentaje de días en que hiciste todas las importantes, aunque fallaras alguna normal.',
+    'Motivos de fallo: en un día fallado del Historial puedes elegir por qué fallaste (cansancio, viaje, enfermedad...). En Estadísticas, «Por qué fallas» cuenta los motivos del año.',
+    'El resumen de los lunes muestra ahora el motivo y la nota de los días de la semana pasada.',
+  ],
   '0.10.2': [
     'Más cuidado al actualizar: si llega una versión nueva mientras escribes (una nota, el nombre de una tarea) o tienes una ventana abierta, la app espera a que termines antes de recargarse. Antes podía perderse una nota a medias.',
   ],
@@ -130,6 +136,13 @@ const CLAVE_SEMANA_VISTA = 'dailysil.semana.vista';  // lunes cuyo resumen seman
 const DIAS_AVISO_COPIA = 30;   // sin copia desde hace tanto, Hoy lo recuerda
 const DIAS_PRIMER_AVISO = 7;   // si nunca se ha hecho copia: cuando ya hay una semana de historial
 const LIMITE_NOTA = 200; // caracteres como máximo en la nota de un día cerrado
+/* Motivos entre los que se puede elegir al abrir un día fallado. El id es lo que se guarda en el día (`motivo`). */
+const MOTIVOS = [
+  { id: 'cansancio', nombre: 'Cansancio' }, { id: 'enfermedad', nombre: 'Enfermedad' }, { id: 'viaje', nombre: 'Viaje' },
+  { id: 'trabajo', nombre: 'Trabajo' }, { id: 'imprevisto', nombre: 'Imprevisto' }, { id: 'olvido', nombre: 'Olvido' },
+  { id: 'desgana', nombre: 'Desgana' },
+];
+function nombreMotivo(id) { const m = MOTIVOS.find((x) => x.id === id); return m ? m.nombre : null; }
 
 /* localStorage puede fallar (almacenamiento bloqueado o lleno): estas dos nunca lanzan error. */
 function leerLocal(clave) {
@@ -224,7 +237,7 @@ const AYUDAS = {
       'La fila «Estadísticas», arriba, te lleva a tu racha y al cumplimiento del año.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
-      'Eso sí, dentro de un día cerrado puedes escribir una nota (por ejemplo, «estuve enfermo»). La nota no cambia lo hecho ni lo fallado, y los días con nota lo indican en la lista.',
+      'Eso sí, dentro de un día cerrado puedes escribir una nota (por ejemplo, «estuve enfermo»), y en un día fallado elegir un motivo (cansancio, viaje, enfermedad...). Ni la nota ni el motivo cambian lo hecho ni lo fallado, y los días con nota o motivo lo indican en la lista. Los motivos se cuentan en Estadísticas.',
       'Un día libre de tareas se ve con contorno gris continuo y no cuenta como fallo ni como acierto. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta. Un día sin trabajo cuenta como cualquier otro; se ve con contorno discontinuo solo mientras no ha llegado.',
       'Debajo del calendario tienes una leyenda con el significado de cada color.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
@@ -238,8 +251,9 @@ const AYUDAS = {
       'Los días libres de tareas, los días sin tareas y los días sin ninguna tarea importante ni la cortan ni la suman. Los días sin trabajo cuentan como cualquier otro.',
       'El día de hoy suma a la racha en cuanto haces todas sus importantes. Si no llegas, no suma, y a la 01:00 el día se cierra y la corta.',
       'El cumplimiento es el porcentaje de tareas hechas sobre las que te tocaban, importantes y normales. No cuentan los días libres de tareas ni los días sin tareas.',
-      'Por franja del día compara tu cumplimiento por la mañana, la tarde y la noche; solo aparece cuando hay datos de al menos dos franjas.',
-      'Las tareas que más fallas se cuentan por días cerrados. Con las flechas cambias de año.',
+      'El círculo grande es el cumplimiento del año. «Importantes hechas» es el porcentaje de días en que hiciste todas las importantes, aunque fallaras alguna normal.',
+      'Las columnas por mes y por día de la semana te dejan ver cuándo rindes mejor; la más baja sale en rojo. Por franja del día compara la mañana, la tarde y la noche, y solo aparece cuando hay datos de al menos dos franjas.',
+      'Las tareas que más fallas se cuentan por días cerrados. «Por qué fallas» cuenta los motivos que has anotado en los días fallados. Con las flechas cambias de año.',
     ],
   },
   copia: {
@@ -378,6 +392,7 @@ function depurarDatos(d) {
     });
     dia.tareas.forEach((x) => { if (!FRANJAS.some((f) => f.id === x.franja)) x.franja = 'manana'; });
     if (typeof dia.nota === 'string' && dia.nota.trim()) dia.nota = dia.nota.trim().slice(0, LIMITE_NOTA); else delete dia.nota;
+    if (typeof dia.motivo !== 'string' || !nombreMotivo(dia.motivo)) delete dia.motivo;
     historial.push(dia);
   }
   historial.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
@@ -863,7 +878,7 @@ function diasEntre(a, b) { return Math.round((fechaDeClave(b) - fechaDeClave(a))
 function resumenSemana(lunes) {
   const porFecha = new Map(datos.historial.map((d) => [d.fecha, d]));
   const fallos = new Map(); // Map y no un objeto: el id de una tarea es un texto cualquiera
-  const dias = [];
+  const dias = [], anotados = [];
   let cumplidos = 0, fallados = 0;
   for (let i = 0; i < 7; i++) {
     const dia = porFecha.get(sumarDias(lunes, i));
@@ -871,6 +886,7 @@ function resumenSemana(lunes) {
     dias.push(estado);
     if (estado !== 'cumplido' && estado !== 'fallado') continue;
     if (estado === 'cumplido') cumplidos++; else fallados++;
+    if (dia.motivo || dia.nota) anotados.push({ fecha: dia.fecha, motivo: dia.motivo ? nombreMotivo(dia.motivo) : null, nota: dia.nota || null });
     dia.tareas.filter((x) => !x.hecha).forEach((x) => {
       const f = fallos.get(x.id) || { nombre: x.nombre, fallos: 0 };
       f.nombre = x.nombre; f.fallos++;
@@ -878,7 +894,7 @@ function resumenSemana(lunes) {
     });
   }
   const peor = [...fallos.values()].sort((a, b) => b.fallos - a.fallos || a.nombre.localeCompare(b.nombre, 'es'))[0] || null;
-  return { dias, cumplidos, fallados, peor };
+  return { dias, cumplidos, fallados, peor, anotados };
 }
 
 /* Los lunes: tarjeta con la semana anterior. Se cierra con «Entendido» y no vuelve hasta el lunes siguiente. */
@@ -904,7 +920,12 @@ function tarjetaSemana() {
     h('div', { class: 'semana-dias', 'aria-hidden': 'true' },
       DIAS.map((d, i) => h('span', { class: 'semana-dia ' + (r.dias[i] || 'nada') }, d.corto))),
     h('p', { class: 'semana-texto' }, 'Cumpliste ' + r.cumplidos + ' de ' + plural(total, 'día', 'días')),
-    r.peor ? h('p', { class: 'texto semana-peor' }, 'La que más fallaste: ', h('strong', null, r.peor.nombre), ' (' + plural(r.peor.fallos, 'día', 'días') + ')') : null);
+    r.peor ? h('p', { class: 'texto semana-peor' }, 'La que más fallaste: ', h('strong', null, r.peor.nombre), ' (' + plural(r.peor.fallos, 'día', 'días') + ')') : null,
+    r.anotados.slice(0, 3).map((a) => {
+      const corta = a.nota && a.nota.length > 70 ? a.nota.slice(0, 70).trimEnd() + '…' : a.nota;
+      const resto = [a.motivo, corta ? '«' + corta + '»' : null].filter(Boolean).join(' · ');
+      return h('p', { class: 'texto semana-anota' }, h('strong', null, DIAS.find((d) => d.id === fechaDeClave(a.fecha).getDay()).nombre), ' · ' + resto);
+    }));
   return tarjeta;
 }
 
@@ -1526,6 +1547,7 @@ function validarCopia(texto) {
     if (dia.libre === true) limpio.libre = true;
     if (dia.sinTrabajo === true) limpio.sinTrabajo = true;
     if (typeof dia.nota === 'string' && dia.nota.trim()) limpio.nota = dia.nota.trim().slice(0, LIMITE_NOTA);
+    if (typeof dia.motivo === 'string' && nombreMotivo(dia.motivo)) limpio.motivo = dia.motivo;
     historial.push(limpio);
   }
   historial.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
@@ -1825,7 +1847,7 @@ function filaDia(dia) {
   const base = estado === 'sinTareas' ? 'Ninguna tarea ese día'
     : estado === 'libre' ? (r.total ? 'Libre de tareas · ' + r.hechas + ' de ' + r.total : 'Libre de tareas')
     : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
-  const detalle = base + (dia.nota ? ' · con nota' : '');
+  const detalle = base + (dia.motivo ? ' · ' + nombreMotivo(dia.motivo) : '') + (dia.nota ? ' · con nota' : '');
   const li = h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia, () => li.replaceWith(filaDia(dia))) },
     h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
     etiquetaEstado(estado)));
@@ -1848,8 +1870,27 @@ function abrirDetalleDia(dia, alGuardarNota) {
   } else if (!libre) {
     cuerpo.push(h('p', { class: 'parrafo' }, 'Ese día no tenías ninguna tarea en tu rutina.'));
   }
+  if (estado === 'fallado') cuerpo.push(bloqueMotivo(dia, alGuardarNota));
   cuerpo.push(bloqueNota(dia, alGuardarNota));
   abrirHoja({ titulo: textoFechaDia(dia.fecha), contenido: cuerpo, textoBoton: 'Cerrar' });
+}
+
+/* Motivo de un día fallado: se elige entre unos fijos (así las estadísticas pueden contarlos). Como la nota, no cambia lo hecho
+   ni lo fallado. Tocar el motivo elegido lo quita. */
+function bloqueMotivo(dia, alGuardar) {
+  const botones = MOTIVOS.map((m) => h('button', {
+    type: 'button', class: 'chip', 'data-id': m.id, 'aria-pressed': String(dia.motivo === m.id),
+    onclick: () => {
+      const quitar = dia.motivo === m.id;
+      if (quitar) delete dia.motivo; else dia.motivo = m.id;
+      if (!guardarDatos()) return;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === dia.motivo)));
+      if (alGuardar) alGuardar();
+      mostrarToast(quitar ? 'Motivo quitado' : 'Motivo guardado');
+    },
+  }, m.nombre));
+  return h('div', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, '¿Por qué fallaste?'),
+    h('div', { class: 'chips', role: 'group', 'aria-label': '¿Por qué fallaste?' }, botones));
 }
 
 /* Nota de un día cerrado (por ejemplo, «estuve enfermo»). Es lo único que se puede escribir en un día cerrado:
@@ -2018,7 +2059,9 @@ let anioVisto = null; // año que enseñan las estadísticas; null = el actual
 /* Cifras de un año a partir de los días cerrados. Solo cuentan los días cumplidos o fallados: no los libres de tareas ni los sin tareas. */
 function estadisticasDelAnio(anio) {
   const meses = [], tareas = Object.create(null), franjas = Object.create(null); // sin prototipo: el id de una tarea es un texto cualquiera
-  let diasCumplidos = 0, diasFallados = 0, hechas = 0, total = 0;
+  const semana = DIAS.map(() => ({ hechas: 0, total: 0 })); // por día de la semana, en el orden de DIAS
+  const motivos = new Map(); // id de motivo -> días fallados con ese motivo
+  let diasCumplidos = 0, diasFallados = 0, hechas = 0, total = 0, falladosConMotivo = 0, diasImportantes = 0, diasImportantesOk = 0;
   datos.historial.slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).forEach((dia) => {
     if (dia.fecha.slice(0, 4) !== String(anio)) return;
     const estado = estadoDia(dia);
@@ -2026,19 +2069,23 @@ function estadisticasDelAnio(anio) {
     const m = Number(dia.fecha.slice(5, 7)) - 1;
     if (!meses[m]) meses[m] = { cumplidos: 0, fallados: 0, hechas: 0, total: 0 };
     const mes = meses[m];
+    const dsem = semana[DIAS.findIndex((d) => d.id === fechaDeClave(dia.fecha).getDay())];
     if (estado === 'cumplido') { mes.cumplidos++; diasCumplidos++; } else { mes.fallados++; diasFallados++; }
+    if (estado === 'fallado' && dia.motivo) { motivos.set(dia.motivo, (motivos.get(dia.motivo) || 0) + 1); falladosConMotivo++; }
+    const importantes = dia.tareas.filter((t) => t.importante);
+    if (importantes.length) { diasImportantes++; if (importantes.every((t) => t.hecha)) diasImportantesOk++; }
     dia.tareas.forEach((t) => {
-      mes.total++; total++;
+      mes.total++; total++; dsem.total++;
       const fr = franjas[t.franja] || (franjas[t.franja] = { hechas: 0, total: 0 });
       fr.total++; if (t.hecha) fr.hechas++;
-      if (t.hecha) { mes.hechas++; hechas++; }
+      if (t.hecha) { mes.hechas++; hechas++; dsem.hechas++; }
       if (!tareas[t.id]) tareas[t.id] = { id: t.id, nombre: t.nombre, importante: t.importante, dias: 0, fallos: 0 };
       const x = tareas[t.id];
       x.nombre = t.nombre; x.importante = t.importante; x.dias++; // se queda con el nombre más reciente
       if (!t.hecha) x.fallos++;
     });
   });
-  return { meses, franjas, tareas: Object.values(tareas), diasCumplidos, diasFallados, hechas, total };
+  return { meses, franjas, semana, motivos, falladosConMotivo, diasImportantes, diasImportantesOk, tareas: Object.values(tareas), diasCumplidos, diasFallados, hechas, total };
 }
 
 /* Barra horizontal que se llena con una animación suave. */
@@ -2060,7 +2107,65 @@ function cifra(etiqueta, valor, unidad, oscura) {
 
 function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
 
-/* Parte de la pantalla que depende del año: cumplimiento, meses y tareas que más fallas.
+/* Anillo de progreso (SVG construido con createElementNS: sin innerHTML). «fraccion» va de 0 a 1; «centro» es lo que se escribe dentro. */
+function anillo(fraccion, tam, centro, etiqueta) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  const largo = 2 * Math.PI * 42;
+  const circulo = (clase) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '42'); c.setAttribute('fill', 'none'); c.setAttribute('class', clase);
+    return c;
+  };
+  svg.append(circulo('anillo-pista'));
+  if (fraccion > 0) {
+    const valor = circulo('anillo-valor');
+    valor.setAttribute('stroke-dasharray', (largo * Math.min(1, fraccion)).toFixed(1) + ' ' + largo.toFixed(1));
+    svg.append(valor);
+  }
+  const caja = h('div', { class: 'anillo ' + (tam >= 100 ? 'grande' : 'pequeno'), role: 'img', 'aria-label': etiqueta }, svg, h('div', { class: 'anillo-centro' }, centro));
+  caja.style.width = tam + 'px';
+  caja.style.height = tam + 'px';
+  return caja;
+}
+
+/* Columnas verticales (una por mes, por día de la semana...). «items» = [{ etiqueta, nombre, valor (0 a 1, o null si no hay datos) }].
+   La más baja se pinta en rojo. Suben con una animación suave, una tras otra. */
+function graficoColumnas(items, titulo, conValores) {
+  const conDatos = items.filter((x) => x.valor !== null);
+  const peor = conDatos.length > 1 ? conDatos.reduce((a, b) => (b.valor < a.valor ? b : a)) : null;
+  const columnas = items.map((x, i) => {
+    const relleno = h('span', { class: 'col-relleno' + (x === peor ? ' fallo' : '') });
+    relleno.style.transform = 'scaleY(0)';
+    relleno.style.transitionDelay = (i * 30) + 'ms';
+    requestAnimationFrame(() => requestAnimationFrame(() => { relleno.style.transform = 'scaleY(' + (x.valor === null ? 0 : x.valor) + ')'; }));
+    return h('li', { class: 'col' },
+      conValores ? h('span', { class: 'col-valor' }, x.valor === null ? '–' : String(Math.round(x.valor * 100))) : null,
+      h('span', { class: 'col-pista' }, relleno),
+      h('span', { class: 'col-etiqueta' }, x.etiqueta));
+  });
+  const resumen = items.map((x) => x.nombre + ': ' + (x.valor === null ? 'sin datos' : Math.round(x.valor * 100) + ' %')).join('; ');
+  return h('ul', { class: 'columnas' + (conValores ? ' con-valores' : ''), role: 'img', 'aria-label': titulo + '. ' + resumen }, columnas);
+}
+
+/* Frase con el mejor y el peor elemento de un gráfico de columnas (solo si hay al menos dos con datos). */
+function mejorYPeor(items, mejorTexto, peorTexto) {
+  const conDatos = items.filter((x) => x.valor !== null);
+  if (conDatos.length < 2) return null;
+  const mejor = conDatos.reduce((a, b) => (b.valor > a.valor ? b : a));
+  const peor = conDatos.reduce((a, b) => (b.valor < a.valor ? b : a));
+  const pct = (x) => ' (' + Math.round(x.valor * 100) + ' %)';
+  return h('p', { class: 'texto est-nota' }, mejorTexto + ': ', h('strong', null, mejor.nombre + pct(mejor)), ' · ' + peorTexto + ': ', h('strong', null, peor.nombre + pct(peor)));
+}
+
+/* Tarjeta de una sección de las estadísticas: título, línea opcional y contenido. */
+function tarjetaEst(titulo, subtitulo, ...contenido) {
+  return h('section', { class: 'est-tarjeta' }, h('h3', { class: 'est-titulo' }, titulo), subtitulo ? h('p', { class: 'texto est-sub' }, subtitulo) : null, contenido);
+}
+
+/* Parte de la pantalla que depende del año: cumplimiento, gráficas, tareas que más fallas y motivos.
    «direccion» (-1, 0 o 1) = hacia dónde se desliza al cambiar de año. */
 function seccionAnio(direccion, anios) {
   const e = estadisticasDelAnio(anioVisto);
@@ -2080,35 +2185,45 @@ function seccionAnio(direccion, anios) {
   if (e.total === 0) {
     partes.push(tarjetaMensaje('Sin datos en ' + anioVisto, 'Aquí aparecerán los días cumplidos y fallados cuando se cierren.'));
   } else {
-    const pct = Math.round(e.hechas / e.total * 100);
-    partes.push(h('div', { class: 'cifra' },
-      h('span', { class: 'cifra-etiqueta' }, 'Cumplimiento de ' + anioVisto),
-      h('strong', null, pct + ' %'),
-      h('span', { class: 'texto' }, plural(e.diasCumplidos, 'día cumplido', 'días cumplidos') + ' · ' + plural(e.diasFallados, 'día fallado', 'días fallados'))));
-    const filasMes = [];
-    e.meses.forEach((mes, m) => {
-      const p = mes.hechas / mes.total;
-      filasMes.push(h('li', { class: 'est-fila' },
-        h('div', { class: 'est-cab' }, h('strong', null, NOMBRES_MES[m]), h('span', null, Math.round(p * 100) + ' %')),
-        barraEstadistica(p, 'Cumplimiento de ' + NOMBRES_MES[m].toLowerCase(), false),
-        h('span', { class: 'texto' }, plural(mes.cumplidos, 'cumplido', 'cumplidos') + ' · ' + plural(mes.fallados, 'fallado', 'fallados'))));
-    });
-    partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Cumplimiento por mes'), h('ul', { class: 'est-lista' }, filasMes)));
-    // Solo tiene sentido comparar si hay datos de al menos dos franjas.
+    // Resumen del año: un círculo grande y tres datos.
+    const pct = e.hechas / e.total;
+    const dato = (etiqueta, valor) => h('div', { class: 'hero-dato' }, h('span', { class: 'texto' }, etiqueta), h('strong', null, valor));
+    partes.push(h('section', { class: 'est-hero', 'aria-label': 'Cumplimiento de ' + anioVisto },
+      anillo(pct, 132, [h('strong', null, Math.round(pct * 100) + ' %'), h('small', null, 'de tareas')], 'Cumplimiento de ' + anioVisto + ': ' + Math.round(pct * 100) + ' %'),
+      h('div', { class: 'hero-datos' },
+        dato('Días cumplidos', String(e.diasCumplidos)),
+        dato('Días fallados', String(e.diasFallados)),
+        e.diasImportantes ? dato('Importantes hechas', Math.round(e.diasImportantesOk / e.diasImportantes * 100) + ' %') : null)));
+
+    // Por mes: una columna por mes.
+    const porMes = NOMBRES_MES.map((n, m) => ({ etiqueta: n.charAt(0), nombre: n, valor: e.meses[m] && e.meses[m].total ? e.meses[m].hechas / e.meses[m].total : null }));
+    partes.push(tarjetaEst('Por mes', 'Tareas hechas cada mes',
+      graficoColumnas(porMes, 'Cumplimiento por mes', false), mejorYPeor(porMes, 'Mejor', 'Más flojo')));
+
+    // Por franja del día: tres círculos. Solo tiene sentido comparar si hay datos de al menos dos franjas.
     const franjasConDatos = FRANJAS.filter((f) => e.franjas[f.id] && e.franjas[f.id].total > 0);
     if (franjasConDatos.length > 1) {
-      partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Por franja del día'),
-        h('ul', { class: 'est-lista' }, franjasConDatos.map((f) => {
+      partes.push(tarjetaEst('Por franja del día', 'Cuándo cumples más',
+        h('div', { class: 'est-anillos' }, franjasConDatos.map((f) => {
           const x = e.franjas[f.id], p = x.hechas / x.total;
-          return h('li', { class: 'est-fila' },
-            h('div', { class: 'est-cab' }, h('span', { class: 'est-nombre' }, iconoFranja(f.id), h('strong', null, f.nombre)), h('span', null, Math.round(p * 100) + ' %')),
-            barraEstadistica(p, 'Cumplimiento de la ' + f.nombre.toLowerCase(), false),
-            h('span', { class: 'texto' }, x.hechas + ' de ' + plural(x.total, 'tarea', 'tareas')));
+          return h('div', { class: 'est-anillo-item' },
+            anillo(p, 84, h('strong', null, Math.round(p * 100) + ' %'), 'Cumplimiento de la ' + f.nombre.toLowerCase() + ': ' + Math.round(p * 100) + ' %'),
+            h('span', { class: 'est-nombre' }, iconoFranja(f.id), h('strong', null, f.nombre)),
+            h('span', { class: 'texto' }, x.hechas + ' de ' + x.total));
         }))));
     }
+
+    // Por día de la semana: siete columnas.
+    const porDia = DIAS.map((d, k) => ({ etiqueta: d.corto, nombre: d.nombre, valor: e.semana[k].total ? e.semana[k].hechas / e.semana[k].total : null }));
+    if (porDia.filter((x) => x.valor !== null).length > 1) {
+      partes.push(tarjetaEst('Por día de la semana', 'Qué días rindes mejor',
+        graficoColumnas(porDia, 'Cumplimiento por día de la semana', true), mejorYPeor(porDia, 'Mejor día', 'Más flojo')));
+    }
+
+    // Tareas que más fallas.
     const falladas = e.tareas.filter((x) => x.fallos > 0)
       .sort((a, b) => b.fallos - a.fallos || b.fallos / b.dias - a.fallos / a.dias || a.nombre.localeCompare(b.nombre, 'es')).slice(0, 5);
-    partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Tareas que más fallas'),
+    partes.push(tarjetaEst('Tareas que más fallas', 'Las cinco con más días fallados',
       falladas.length
         ? h('ul', { class: 'est-lista' }, falladas.map((x) => h('li', { class: 'est-fila' },
           h('div', { class: 'est-cab' },
@@ -2116,6 +2231,18 @@ function seccionAnio(direccion, anios) {
             h('span', null, x.fallos + ' de ' + x.dias + (x.dias === 1 ? ' día' : ' días'))),
           barraEstadistica(x.fallos / x.dias, 'Días fallados de «' + x.nombre + '»', true))))
         : h('p', { class: 'vacio' }, 'Ninguna tarea fallada este año.')));
+
+    // Por qué fallas: los motivos que se han anotado en los días fallados.
+    if (e.falladosConMotivo > 0) {
+      const lista = [...e.motivos.entries()].map(([id, n]) => ({ nombre: nombreMotivo(id) || 'Otro', n })).sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, 'es'));
+      partes.push(tarjetaEst('Por qué fallas', e.falladosConMotivo + ' de ' + plural(e.diasFallados, 'día fallado', 'días fallados') + ' con motivo',
+        h('ul', { class: 'est-lista' }, lista.map((x) => h('li', { class: 'est-fila' },
+          h('div', { class: 'est-cab' }, h('strong', null, x.nombre), h('span', null, plural(x.n, 'día', 'días'))),
+          barraEstadistica(x.n / e.falladosConMotivo, 'Días fallados por ' + x.nombre.toLowerCase(), false))))));
+    } else if (e.diasFallados > 0) {
+      partes.push(tarjetaEst('Por qué fallas', null,
+        h('p', { class: 'vacio' }, 'Aún no has anotado motivos. Abre un día fallado en Historial y elige por qué fallaste: aquí verás cuáles se repiten.')));
+    }
   }
   const seccion = h('div', { class: 'est-anio' + (direccion > 0 ? ' desde-der' : direccion < 0 ? ' desde-izq' : '') }, partes);
   return seccion;

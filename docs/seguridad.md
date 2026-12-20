@@ -13,6 +13,7 @@ DailySil es una web estática que guarda todo en el móvil. No tiene servidor, c
 
 **3. Datos que se leen.**
 - Un archivo de copia se valida entero antes de usarse (`validarCopia`): tamaño máximo de 5 MB, tipos y longitudes de cada campo, fechas con formato exacto, ids únicos, y se reconstruye cada dato con la forma esperada en vez de aceptar el objeto tal cual. Si algo no cuadra, no se importa nada.
+- Los motivos de fallo solo se aceptan si están en la lista `MOTIVOS` (en la copia y al cargar); cualquier otro texto se descarta.
 - Los datos del propio móvil también se depuran al cargar (`depurarDatos`): lo que no tiene la forma esperada se descarta y antes se guarda una copia en bruto en `dailysil.datos.v1.corrupto`. Así un dato roto no deja la app en blanco.
 - Los textos que actúan como clave de un objeto (el id de una tarea) pueden ser cualquier cosa, incluidos `__proto__` o `constructor`. Hasta la 0.9.1 las estadísticas los usaban como clave de un objeto normal, y una copia manipulada con ese id podía escribir propiedades en `Object.prototype` (contaminación de prototipos; solo se podía provocar importando un archivo hecho a propósito). Desde la 0.10.0 se usan `Map` y objetos sin prototipo (`Object.create(null)`). Regla: nunca usar un `{}` normal con claves que vengan de los datos.
 

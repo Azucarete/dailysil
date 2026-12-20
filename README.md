@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.10.2) permite crear, ordenar y pausar tareas de la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, consultar el historial con un calendario del mes y notas por día, ver la racha y las estadísticas del año, y guardar y restaurar una copia de seguridad.
+**Estado:** en desarrollo. La versión actual (0.11.0) permite crear, ordenar y pausar tareas de la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, consultar el historial con un calendario del mes y notas por día, ver la racha y las estadísticas del año, y guardar y restaurar una copia de seguridad.
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -13,8 +13,8 @@ Web: <https://azucarete.github.io/dailysil/>
 - Tareas semanales fijas en un día concreto.
 - Cierre de día: un día incompleto queda registrado como fallado y no puede modificarse después.
 - Días libres y vacaciones, declarados con antelación y de dos tipos: sin trabajo (la rutina sigue contando, salvo las tareas de trabajo) y libres de tareas (sin rutina, ni fallo ni acierto).
-- Racha, calendario y estadísticas anuales (por mes, por franja del día y tareas que más se fallan), con un resumen de la semana los lunes.
-- Pausar una tarea sin perder su historial, y añadir una nota a cualquier día cerrado.
+- Racha, calendario y estadísticas anuales con círculos y gráficas (cumplimiento del año, por mes, por franja del día, por día de la semana, tareas que más se fallan y motivos de fallo), con un resumen de la semana los lunes.
+- Pausar una tarea sin perder su historial, y añadir una nota y un motivo a un día cerrado.
 - Copia de seguridad: guardar y restaurar los datos en un archivo, y borrar el historial de prueba.
 
 La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).

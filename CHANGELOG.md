@@ -3,6 +3,17 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.11.0] - 2026-12-20
+
+### Añadido
+- **Estadísticas rediseñadas.** Un círculo grande con el cumplimiento del año y tres datos al lado; gráfica de columnas por mes, con la más baja en rojo; tres círculos para mañana, tarde y noche; gráfica por día de la semana (nueva); y cada apartado en su propia tarjeta para que no se mezclen.
+- **«Importantes hechas»:** el porcentaje de días en que estaban hechas todas las tareas importantes, junto a los días cumplidos y fallados. Complementa la cifra de días fallados, que cuenta como fallado cualquier día con una sola tarea sin hacer.
+- **Motivos de fallo.** En un día fallado del Historial se puede elegir por qué (Cansancio, Enfermedad, Viaje, Trabajo, Imprevisto, Olvido o Desgana), además de la nota. Estadísticas añade «Por qué fallas» con los motivos del año. No cambian lo hecho ni lo fallado.
+- **El resumen de los lunes** muestra el motivo y la nota de los días de la semana pasada.
+
+### Seguridad
+- Los motivos se validan contra la lista fija al cargar y al importar una copia; cualquier otro valor se descarta.
+
 ## [0.10.2] - 2026-12-20
 
 ### Corregido
