@@ -27,6 +27,7 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 - El mes que se ve (`mesVisto`) se guarda solo mientras se está en Historial: al salir y volver, arranca en el mes actual.
 - **Lista**: cada día con fecha corta, «hechas de total · importantes X de Y» y su etiqueta de estado (Cumplido en negro, Fallado en rojo, Sin tareas en suave).
 - Tocar un día, en el calendario o en la lista, abre una hoja con sus tareas: las hechas con marca y las que faltaron con borde rojo.
+- **Leyenda** (0.5.1): bajo el calendario, una línea con el significado de cada color: Cumplido, Fallado, Libre y Sin tareas (hoy no lleva, se entiende solo).
 - Sin días cerrados: el calendario se ve igual, con las flechas desactivadas y «Ningún día cerrado este mes».
 - No hay forma de editar un día cerrado: la pantalla es solo de lectura.
 

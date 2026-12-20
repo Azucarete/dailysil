@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.5.0 = días libres y vacaciones. */
-const APP_VERSION = '0.5.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.5.1 = límite de las 12:00 para declarar hoy y leyenda del calendario. */
+const APP_VERSION = '0.5.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.5.1': [
+    'El día de hoy solo se puede declarar libre hasta las 12:00. Pasada esa hora, solo se pueden declarar días futuros. Así no se puede usar para tapar un día que ya va mal.',
+    'El calendario del Historial tiene ahora una pequeña leyenda con el significado de cada color: cumplido, fallado, libre y sin tareas.',
+  ],
   '0.5.0': [
     'Nueva pantalla «Días libres», dentro de Rutina: declara un día suelto o unas vacaciones enteras. Solo se puede para hoy o para días que aún no han llegado, nunca para días pasados.',
     'Un día libre no cuenta como fallo ni como acierto. Las tareas marcadas como «solo días de trabajo» desaparecen ese día; las demás siguen ahí por si quieres hacerlas.',
@@ -136,7 +140,7 @@ const AYUDAS = {
     titulo: 'Días libres',
     parrafos: [
       'Aquí declaras los días en que no trabajas: un día suelto o unas vacaciones enteras. Elige desde qué día y hasta cuál, y pulsa «Añadir días libres».',
-      'Solo puedes declarar el día de hoy o días que aún no han llegado, nunca días pasados. Así no se puede usar para tapar un día fallado.',
+      'Solo puedes declarar el día de hoy (hasta las 12:00) o días que aún no han llegado, nunca días pasados. Así no se puede usar para tapar un día fallado.',
       'Un día libre no cuenta como fallo ni como acierto, ni rompe tu racha. Las tareas marcadas como «solo días de trabajo» desaparecen; el resto siguen apareciendo por si quieres hacerlas.',
       'Puedes quitar un día libre programado con «Quitar» (se pulsa dos veces para confirmar). Los días libres que ya han pasado quedan guardados en el Historial.',
     ],
@@ -147,7 +151,8 @@ const AYUDAS = {
       'Arriba tienes el calendario del mes: un día en negro es un día cumplido, en rojo un día fallado, y el contorno marca hoy. Con las flechas cambias de mes.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
-      'Los días libres se ven con contorno gris, no cuentan como fallo ni como acierto y aparecen también los que has programado para más adelante.',
+      'Los días libres se ven con contorno gris, no cuentan como fallo ni como acierto y aparecen también los que has programado para más adelante. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta.',
+      'Debajo del calendario tienes una leyenda con el significado de cada color.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
       'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
     ],
@@ -978,12 +983,22 @@ function normalizarLibres(lista) {
   return unidos;
 }
 
-/* Declara días libres. Solo desde hoy en adelante: no se pueden declarar días ya pasados (sería hacer trampa). */
+const HORA_LIMITE_HOY = 12; // el día de hoy solo se puede declarar libre antes de esta hora
+
+/* ¿Se puede declarar libre el día de hoy? Solo antes de las 12:00. Entre las 00:00 y la 01:00 todavía es «ayer», así que
+   cuenta como tarde (24 + hora), para que no sirva de rendija a medianoche. */
+function puedeDeclararHoy() {
+  const hora = ahora().getHours();
+  return (hora < INICIO_DIA ? hora + 24 : hora) < HORA_LIMITE_HOY;
+}
+
+/* Declara días libres. Solo desde hoy en adelante (y hoy solo hasta las 12:00): no se pueden declarar días ya pasados (sería hacer trampa). */
 function agregarLibres(desde, hasta) {
   const hoy = claveDia(diaLogico(ahora()));
   const valida = (c) => /^\d{4}-\d{2}-\d{2}$/.test(c) && claveDia(fechaDeClave(c)) === c;
   if (!valida(desde) || !valida(hasta)) return { error: 'Elige el día de inicio y el de fin.' };
   if (desde < hoy) return { error: 'No se pueden declarar días que ya han pasado.' };
+  if (desde === hoy && !puedeDeclararHoy()) return { error: 'El día de hoy solo se puede declarar libre hasta las ' + HORA_LIMITE_HOY + ':00.' };
   if (hasta < desde) return { error: 'El último día no puede ser anterior al primero.' };
   if (hasta > sumarDias(desde, 365)) return { error: 'Como máximo, un año seguido.' };
   datos.libres = normalizarLibres(datos.libres.concat({ desde, hasta }));
@@ -999,8 +1014,10 @@ function quitarLibres(rango) {
 function pantallaLibres() {
   const hoy = claveDia(diaLogico(ahora()));
   const error = h('p', { class: 'error', role: 'alert' });
-  const campoDesde = h('input', { type: 'date', id: 'libre-desde', min: hoy, value: hoy });
-  const campoHasta = h('input', { type: 'date', id: 'libre-hasta', min: hoy, value: hoy });
+  const hoyPermitido = puedeDeclararHoy();
+  const primero = hoyPermitido ? hoy : sumarDias(hoy, 1); // pasadas las 12:00, el primer día que se puede declarar es mañana
+  const campoDesde = h('input', { type: 'date', id: 'libre-desde', min: primero, value: primero });
+  const campoHasta = h('input', { type: 'date', id: 'libre-hasta', min: primero, value: primero });
   campoDesde.addEventListener('change', () => {
     if (campoDesde.value) { campoHasta.min = campoDesde.value; if (!campoHasta.value || campoHasta.value < campoDesde.value) campoHasta.value = campoDesde.value; }
   });
@@ -1040,8 +1057,8 @@ function pantallaLibres() {
     h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
     cabecera('Días libres', null, AYUDAS.libres),
     h('button', {
-      type: 'button', class: 'boton', disabled: hoyYaLibre, onclick: () => anadir(hoy, hoy),
-    }, icono('libre'), hoyYaLibre ? 'Hoy ya es día libre' : 'Hoy es día libre'),
+      type: 'button', class: 'boton', disabled: hoyYaLibre || !hoyPermitido, onclick: () => anadir(hoy, hoy),
+    }, icono('libre'), hoyYaLibre ? 'Hoy ya es día libre' : !hoyPermitido ? 'Para hoy, solo hasta las ' + HORA_LIMITE_HOY + ':00' : 'Hoy es día libre'),
     h('form', {
       class: 'formulario', novalidate: true,
       onsubmit: (e) => { e.preventDefault(); anadir(campoDesde.value, campoHasta.value); },
@@ -1211,6 +1228,13 @@ let mesVisto = null; // { a: año, m: mes de 0 a 11 } que enseña el calendario;
 
 const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas', libre: 'día libre' };
 
+/* Pequeña leyenda con el significado de cada marca del calendario. */
+function leyendaCalendario() {
+  const item = (clase, texto) => h('li', null, h('span', { class: 'leyenda-punto ' + clase, 'aria-hidden': 'true' }), texto);
+  return h('ul', { class: 'leyenda', 'aria-label': 'Significado de cada marca del calendario' },
+    item('cumplido', 'Cumplido'), item('fallado', 'Fallado'), item('libre', 'Libre'), item('sinTareas', 'Sin tareas'));
+}
+
 /* Calendario de un mes (días cumplidos en negro, fallados en rojo, hoy con contorno) y debajo la lista de ese mes.
    «direccion» (-1, 0 o 1) = hacia dónde se desliza al cambiar de mes. */
 function seccionMes(direccion) {
@@ -1275,6 +1299,7 @@ function seccionMes(direccion) {
     h('div', { class: 'cal-rejilla' },
       DIAS.map((d) => h('span', { class: 'cal-semana', 'aria-hidden': 'true' }, d.corto)),
       celdas),
+    leyendaCalendario(),
     h('p', { class: 'texto cal-resumen' }, partes.length ? partes.join(' · ') : 'Ningún día cerrado este mes'),
     cerrados.length ? h('ul', { class: 'lista' }, cerrados.slice().reverse().map(filaDia)) : null);
   return seccion;

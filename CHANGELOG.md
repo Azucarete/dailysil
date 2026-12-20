@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.5.1] - 2026-12-20
+
+### Cambiado
+- El día de hoy solo se puede declarar libre hasta las 12:00. Pasada esa hora, el botón «Hoy es día libre» se desactiva y el formulario empieza en mañana. Entre las 00:00 y la 01:00, que todavía cuentan como el día anterior, tampoco se puede.
+
+### Añadido
+- Leyenda bajo el calendario del Historial con el significado de cada color: cumplido, fallado, libre y sin tareas.
+
 ## [0.5.0] - 2026-12-20
 
 ### Añadido

@@ -55,8 +55,10 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 
 ## Decisiones del paso 5 (2026-12-20)
 - **Día libre = no cuenta como fallo ni como acierto.** Las tareas «solo días de trabajo» desaparecen; las demás siguen apareciendo y se pueden hacer, pero no cambian el resultado.
-- **Solo hoy o el futuro.** Se puede declarar el mismo día aunque haya tareas sin hacer, como se acordó («antes o el mismo día»); nunca días pasados.
+- **Solo hoy o el futuro**, nunca días pasados. El día de hoy, solo antes de las 12:00.
 - **Dónde:** pantalla «Días libres» dentro de Rutina, con un botón rápido «Hoy es día libre» y un formulario Desde/Hasta para vacaciones.
+- **Hoy solo hasta las 12:00** (0.5.1). Pasada esa hora, solo días futuros; así no se puede tapar un día que ya va mal.
+- Fines de semana: si ninguna tarea los incluye, son días «sin tareas» (neutros), no días libres.
 - Se puede **quitar** un día libre programado (con doble confirmación). Los que ya pasaron quedan en el historial.
 
 ## Dudas abiertas

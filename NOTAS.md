@@ -40,6 +40,8 @@
 
 - 2026-12-20: versión 0.5.0, paso 5: días libres y vacaciones (ver `docs/libres.md`). Pantalla «Días libres» dentro de Rutina (botón «Hoy es día libre» y formulario Desde/Hasta; programados con «Quitar» en dos toques). Solo hoy o futuro. Un día libre no cuenta como fallo ni acierto y oculta las tareas «solo días de trabajo». Datos: `libres` y `libre` en cada día cerrado, con migración sin cambio de versión. Historial: etiqueta «Libre», calendario con contorno gris (también los programados). Probado en el navegador (migración, filtro, validaciones, unión de rangos, cierre en un día libre, poda, formulario, quitar); falta probar con el dedo.
 
+- 2026-12-20: versión 0.5.1: el día de hoy solo se puede declarar libre hasta las 12:00 (con la rendija de medianoche cerrada) y leyenda del calendario (Cumplido, Fallado, Libre, Sin tareas). Probado a 06:00, 11:59, 12:00, 20:00, 00:30 y 01:30. Aclarado que un fin de semana sin tareas es «sin tareas», no «libre».
+
 ## Pendiente
 - **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina ni los días libres futuros, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
