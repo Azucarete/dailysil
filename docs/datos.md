@@ -15,6 +15,8 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial"
 - `dias`: lista de números de día de JavaScript (0 = domingo, 1 = lunes ... 6 = sábado). Una tarea semanal fija tiene solo uno
 - `importante`: verdadero o falso
 - `soloTrabajo`: verdadero o falso (desaparece en días libres)
+- `eliminadaDesde` (opcional, 0.10.1): fecha `AAAA-MM-DD` (el día siguiente al que se borró). Una tarea que **tocaba hoy** no se borra del todo al eliminarla: se marca con esta fecha, deja de verse en Rutina pero hoy sigue contando, y `cerrarDiasPasados` la borra de verdad cuando llega ese día. Una tarea que hoy no tocaba se borra al momento
+- `conservaHoy` (opcional, 0.10.1): fecha del día en que una edición (quitar el día de hoy, activar «solo días de trabajo» en un día sin trabajo) habría quitado la tarea de hoy. `tareasDelDia` la mantiene ese día aunque ya no cumpla las condiciones; al cerrar días pasados el campo se borra
 - `pausadaDesde` (opcional, 0.10.0): fecha `AAAA-MM-DD` desde la que la tarea **no toca** (`estaPausada`). Se pone en el día siguiente al que se pausa, para no poder quitar hoy lo que no se ha hecho; el cierre de un día usa `tareasDelDia`, que la excluye. Reactivar la tarea borra el campo. Una tarea pausada sigue en la rutina y se puede ordenar y editar
 - `orden`: posición dentro de su franja. Al cambiar de franja pasa al final de la nueva. Se cambia a mano con el modo «Ordenar» de Rutina (0.3.1): `moverTarea` intercambia dos vecinas y renumera la franja entera (1, 2, 3...), así nunca hay empates
 

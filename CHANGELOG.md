@@ -3,6 +3,16 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.10.1] - 2026-12-20
+
+### Corregido
+- **Borrar una tarea, o quitarle el día de hoy, ya no permite trampear el día.** Antes, a las 23:30 se podía borrar una tarea sin hacer y el día se cerraba como cumplido. Ahora el cambio vale desde mañana: la tarea deja de verse en Rutina, pero hoy sigue contando hasta el cierre. Lo mismo ocurre al quitarle el día de hoy o al activar «solo días de trabajo» en un día sin trabajo. Los cambios que no quitan la tarea de hoy (el nombre, la franja, la importancia) siguen siendo inmediatos.
+- El aviso al guardar o borrar lo explica («Se elimina desde mañana», «Guardado. Hoy sigue contando»).
+- Las copias de seguridad y la limpieza de datos al cargar conservan los dos campos nuevos (`eliminadaDesde`, `conservaHoy`).
+
+### Otros
+- Desactivada la wiki del repositorio, que estaba sin uso.
+
 ## [0.10.0] - 2026-12-20
 
 ### Añadido

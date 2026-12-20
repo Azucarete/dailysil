@@ -28,11 +28,11 @@ DailySil es una web estática que guarda todo en el móvil. No tiene servidor, c
 
 ## Límites conocidos (decididos)
 - **La hora del móvil manda.** Cambiarla permite engañar a la app (cerrar un día antes, declarar un día libre después). No hay servidor que lo impida; es una limitación aceptada.
-- **Editar o borrar una tarea el mismo día** cambia lo que se cierra esa noche (el cierre usa la rutina tal como está). Pausar una tarea, en cambio, solo vale desde mañana, justo para no poder quitar hoy lo que no se ha hecho.
+- **Quitar una tarea de hoy no sirve** (0.10.1): pausar, borrar o quitarle el día de hoy solo vale desde mañana (`pausadaDesde`, `eliminadaDesde` y `conservaHoy`; ver `docs/datos.md`). Queda un hueco menor: bajar una tarea de «importante» a «normal» el mismo día cambia cómo cuenta esa noche en la racha.
 - **Un día cerrado no se puede cambiar**, salvo añadir una nota, que no altera lo hecho ni lo fallado.
 - **Acciones de GitHub fijadas por etiqueta** (`@v4`), no por huella. Es lo habitual; fijarlas por huella sería más estricto pero obliga a actualizarlas a mano.
 - **No se puede poner `frame-ancestors`** (que impide que otra web incruste la app) porque solo funciona como cabecera, y GitHub Pages no las deja configurar. Con una app personal sin sesión ni acciones sensibles, el riesgo es bajo.
-- La wiki del repositorio está activada y sin usar; se puede desactivar en Ajustes del repositorio.
+- La wiki del repositorio está desactivada (desde la 0.10.1): la documentación vive en `README.md` y `docs/`.
 
 ## Cómo repetir la revisión
 1. `git grep -nE "innerHTML|insertAdjacentHTML|outerHTML|eval\(|new Function|document.write" app/`: solo debe salir el `innerHTML` de `icono()`.

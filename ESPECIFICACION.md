@@ -76,4 +76,5 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Estadísticas por franja del día** (mañana, tarde y noche), solo con datos de al menos dos franjas.
 - **Pausar tareas:** una tarea pausada deja de tocar **desde mañana** (nunca desde hoy, para no poder quitar lo no hecho), conserva su historial y se reactiva cuando se quiera.
 - **Notas en días cerrados:** hasta 200 caracteres por día. Es la única excepción a «un día cerrado no se puede modificar» y no altera lo hecho ni lo fallado.
+- **Borrar o quitar el día de hoy a una tarea vale desde mañana (0.10.1):** hoy sigue contando hasta el cierre, igual que pausar. Se decidió así porque, si no, a las 23:30 se podía borrar lo que no se había hecho y el día salía cumplido. Corregir un nombre u otros cambios que no quitan la tarea de hoy siguen siendo inmediatos.
 - **Revisión de seguridad y cumplimiento** (ver `docs/seguridad.md`): política de seguridad de contenido, datos depurados al cargar, almacenamiento a prueba de fallos y corrección de una contaminación de prototipos con una copia manipulada.

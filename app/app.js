@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.10.0 = aviso de copia, resumen semanal, estadísticas por franja, pausar tareas y notas en días cerrados. */
-const APP_VERSION = '0.10.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.10.1 = borrar una tarea o quitarle el día de hoy solo vale desde mañana. */
+const APP_VERSION = '0.10.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.10.1': [
+    'Si borras una tarea, o le quitas el día de hoy, el cambio vale desde mañana: hoy sigue contando hasta que cierre el día. Así no se puede quitar lo que no se hizo.',
+    'Al borrar una tarea que toca hoy, la lista de Rutina ya no la muestra, pero Hoy la mantiene hasta el cierre.',
+  ],
   '0.10.0': [
     'Aviso de copia de seguridad: si pasa un mes sin guardar una copia, Hoy te lo recuerda. «Luego» lo aplaza una semana.',
     'Los lunes, Hoy muestra un resumen de la semana anterior: qué días cumpliste, cuáles fallaste y la tarea que más fallaste.',
@@ -193,7 +197,7 @@ const AYUDAS = {
     titulo: 'Rutina',
     parrafos: [
       'Aquí construyes tu rutina: las tareas que se repiten cada semana.',
-      'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
+      'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla. Si la borras, o le quitas el día de hoy, el cambio vale desde mañana: hoy sigue contando.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
       'Si una tarea deja de tocarte, ábrela y activa «Pausar tarea»: desaparece de Hoy desde mañana sin perder su historial, y la reactivas cuando quieras.',
@@ -345,7 +349,9 @@ function depurarDatos(d) {
     if (!Number.isFinite(t.orden)) t.orden = tareas.length + 1;
     t.importante = t.importante === true;
     t.soloTrabajo = t.soloTrabajo === true;
-    if (t.pausadaDesde !== undefined && !(typeof t.pausadaDesde === 'string' && FECHA_CLAVE.test(t.pausadaDesde))) delete t.pausadaDesde;
+    for (const campo of ['pausadaDesde', 'eliminadaDesde', 'conservaHoy']) {
+      if (t[campo] !== undefined && !(typeof t[campo] === 'string' && FECHA_CLAVE.test(t[campo]))) delete t[campo];
+    }
     tareas.push(t);
   }
   d.tareas = tareas;
@@ -424,9 +430,14 @@ function guardarUI(ui) { escribirLocal(CLAVE_UI, JSON.stringify(ui)); }
 /* Una tarea pausada deja de tocar desde el día «pausadaDesde» (el siguiente al que se pausó, para no poder quitar hoy lo que no se ha hecho). */
 function estaPausada(t, clave) { return !!t.pausadaDesde && clave >= t.pausadaDesde; }
 
+/* Una tarea borrada sigue en los datos hasta que cierra el día en que se borró (eliminadaDesde = el día siguiente): hoy aún cuenta,
+   pero la rutina ya no la enseña. Lo mismo con quitarle el día de hoy: conservaHoy = hoy la mantiene en el cierre de hoy. */
+function estaEliminada(t, clave) { return !!t.eliminadaDesde && clave >= t.eliminadaDesde; }
+function claveHoy() { return claveDia(diaLogico(ahora())); }
+
 function tareasDeFranja(franja) {
   return datos.tareas
-    .filter((t) => t.franja === franja)
+    .filter((t) => t.franja === franja && !t.eliminadaDesde)
     .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
@@ -441,19 +452,23 @@ function guardarTarea(id, borrador) {
   if (borrador.dias.size === 0) return { error: 'Elige al menos un día de la semana.' };
   const dias = DIAS.map((d) => d.id).filter((d) => borrador.dias.has(d));
   const campos = { nombre, franja: borrador.franja, dias, importante: borrador.importante, soloTrabajo: borrador.soloTrabajo };
-  let idGuardada = id;
+  let idGuardada = id, sigueHoy = false;
   if (id) {
     const tarea = datos.tareas.find((t) => t.id === id);
+    const hoy = claveHoy();
+    const tocabaHoy = tareasDelDia(hoy).some((t) => t.id === id);
     if (tarea.franja !== campos.franja) tarea.orden = siguienteOrden(campos.franja);
     Object.assign(tarea, campos);
-    if (borrador.pausada) { if (!tarea.pausadaDesde) tarea.pausadaDesde = sumarDias(claveDia(diaLogico(ahora())), 1); }
+    if (borrador.pausada) { if (!tarea.pausadaDesde) tarea.pausadaDesde = sumarDias(hoy, 1); }
     else delete tarea.pausadaDesde;
+    // Si el cambio la quitaría de hoy, hoy sigue contando: así no se puede quitar lo que no se ha hecho.
+    if (tocabaHoy && !tareasDelDia(hoy).some((t) => t.id === id)) { tarea.conservaHoy = hoy; sigueHoy = true; }
   } else {
     idGuardada = nuevoId();
     datos.tareas.push({ id: idGuardada, orden: siguienteOrden(campos.franja), ...campos });
   }
   guardarDatos();
-  return { id: idGuardada };
+  return { id: idGuardada, sigueHoy };
 }
 
 /* Sube (-1) o baja (+1) una tarea dentro de su franja y guarda. Renumera la franja entera, así nunca quedan empates.
@@ -470,9 +485,16 @@ function moverTarea(id, delta) {
   return true;
 }
 
+/* Borra una tarea. Si hoy le tocaba, no se borra del todo hasta mañana (hoy sigue contando) y devuelve true. */
 function borrarTarea(id) {
-  datos.tareas = datos.tareas.filter((t) => t.id !== id);
+  const tarea = datos.tareas.find((t) => t.id === id);
+  if (!tarea) return false;
+  const hoy = claveHoy();
+  const desdeManana = tareasDelDia(hoy).some((t) => t.id === id);
+  if (desdeManana) tarea.eliminadaDesde = sumarDias(hoy, 1);
+  else datos.tareas = datos.tareas.filter((t) => t.id !== id);
   guardarDatos();
+  return desdeManana;
 }
 
 /* ---------- Textos ---------- */
@@ -542,8 +564,9 @@ function tareasDelDia(clave) {
   const tipo = tipoDia(clave);
   if (tipo === 'tareas') return [];
   const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
+  const toca = (t) => t.dias.includes(diaSemana) && !(tipo === 'trabajo' && t.soloTrabajo) && !estaPausada(t, clave);
   return datos.tareas
-    .filter((t) => t.dias.includes(diaSemana) && !(tipo === 'trabajo' && t.soloTrabajo) && !estaPausada(t, clave))
+    .filter((t) => !estaEliminada(t, clave) && (toca(t) || t.conservaHoy === clave))
     .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
@@ -615,7 +638,12 @@ function cerrarDiasPasados() {
   const vigentes = datos.libres.filter((r) => r.hasta >= hoy);
   const podados = vigentes.length !== datos.libres.length;
   if (podados) datos.libres = vigentes;
-  if (cerrados > 0 || !datos.cerradoHasta || podados) {
+  // Las tareas borradas y los avisos «hoy sigue contando» de días ya cerrados ya no hacen falta.
+  const antes = datos.tareas.length;
+  datos.tareas = datos.tareas.filter((t) => !(t.eliminadaDesde && t.eliminadaDesde <= hoy));
+  let limpiado = datos.tareas.length !== antes;
+  for (const t of datos.tareas) if (t.conservaHoy && t.conservaHoy < hoy) { delete t.conservaHoy; limpiado = true; }
+  if (cerrados > 0 || !datos.cerradoHasta || podados || limpiado) {
     datos.cerradoHasta = sumarDias(hoy, -1);
     guardarDatos();
   }
@@ -1200,7 +1228,7 @@ function pantallaRutina() {
 }
 
 function pantallaFormulario(id) {
-  const existente = id ? datos.tareas.find((t) => t.id === id) : null;
+  const existente = id ? datos.tareas.find((t) => t.id === id && !t.eliminadaDesde) : null;
   if (id && !existente) { location.hash = '#/rutina'; return h('main'); }
   const b = existente
     ? { nombre: existente.nombre, franja: existente.franja, dias: new Set(existente.dias), importante: existente.importante, soloTrabajo: existente.soloTrabajo, pausada: !!existente.pausadaDesde }
@@ -1234,8 +1262,8 @@ function pantallaFormulario(id) {
         botonBorrar.classList.add('confirmar');
         return;
       }
-      borrarTarea(existente.id);
-      avisoPendiente = { texto: 'Tarea eliminada' };
+      const desdeManana = borrarTarea(existente.id);
+      avisoPendiente = { texto: desdeManana ? 'Se elimina desde mañana' : 'Tarea eliminada' };
       location.hash = '#/rutina';
     },
   }, 'Eliminar tarea') : null;
@@ -1248,7 +1276,7 @@ function pantallaFormulario(id) {
       const resultado = guardarTarea(existente ? existente.id : null, b);
       if (resultado.error) { error.textContent = resultado.error; return; }
       const texto = !existente ? 'Tarea añadida' : !estabaPausada && b.pausada ? 'Tarea pausada desde mañana'
-        : estabaPausada && !b.pausada ? 'Tarea reactivada' : 'Cambios guardados';
+        : estabaPausada && !b.pausada ? 'Tarea reactivada' : resultado.sigueHoy ? 'Guardado. Hoy sigue contando' : 'Cambios guardados';
       avisoPendiente = { texto, resaltar: resultado.id };
       location.hash = '#/rutina';
     },
@@ -1467,7 +1495,9 @@ function validarCopia(texto) {
     ids.add(x.id);
     const tarea = { id: x.id, orden: Number.isFinite(x.orden) ? x.orden : tareas.length + 1, nombre: x.nombre, franja: x.franja,
       dias: [...new Set(x.dias)], importante: x.importante, soloTrabajo: x.soloTrabajo };
-    if (typeof x.pausadaDesde === 'string' && FECHA_CLAVE.test(x.pausadaDesde)) tarea.pausadaDesde = x.pausadaDesde;
+    for (const campo of ['pausadaDesde', 'eliminadaDesde', 'conservaHoy']) {
+      if (typeof x[campo] === 'string' && FECHA_CLAVE.test(x[campo])) tarea[campo] = x[campo];
+    }
     tareas.push(tarea);
   }
   const hechas = {};
