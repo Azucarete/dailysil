@@ -21,6 +21,20 @@ Rojo para días fallados y tareas importantes pendientes: por definir, debe cont
 ## Tipografía
 Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600 con interletrado ligeramente negativo; cuerpo en 400; botones en 500.
 
+## Movimiento (regla de todo el proyecto)
+- Toda transición debe ser fluida y discreta: entre 120 y 300 ms, curva de salida suave, y solo se animan `transform` y `opacity` (no tamaños ni posiciones) para que vaya a 60 fps en el iPhone.
+- Nada recargado: una animación por acción y con un propósito (confirmar, orientar o dar sensación de tacto).
+- Cambio de pantalla: aparece con un ligero desplazamiento y fundido. Hojas: suben desde abajo y bajan al cerrar. Botones: se reducen un poco al pulsarlos.
+- Toda acción del usuario que cambie datos (guardar, borrar, completar) da respuesta visible: aviso breve (`mostrarToast`) y, si procede, resaltado del elemento afectado.
+- Se respeta `prefers-reduced-motion`: las animaciones se reducen al mínimo.
+
+## Ayuda y explicaciones
+- Las pantallas no llevan textos explicativos fijos bajo el título. Cada pantalla tiene un botón circular «?» (a la derecha del título) que abre una hoja con la explicación (`abrirHoja`, textos en `AYUDAS`). Texto sencillo, en español.
+- Las pantallas nuevas añaden su entrada en `AYUDAS`.
+
+## Listas
+- En las filas de tareas, los días se muestran como siete letras pequeñas (L M X J V S D) con los activos rellenos; las propiedades («Importante», «Solo trabajo») son etiquetas a la derecha. Nada de frases con puntos medios.
+
 ## Reglas
 - Sin emojis. Iconos SVG propios, trazo uniforme, `currentColor`.
 - Botones y objetivos táctiles de al menos 48 px.

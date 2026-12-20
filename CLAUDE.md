@@ -42,6 +42,7 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML` (única excepción: el marcado SVG estático de `icono()` en `app.js`; los iconos nuevos se añaden al objeto `ICONOS`).
 - Cada versión con cambios visibles añade su entrada en `NOVEDADES` (`app.js`): es el texto del aviso que ve el usuario al actualizar.
 - Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1.
+- Animaciones fluidas y discretas en todo (solo `transform` y `opacity`, 120-300 ms). Cada acción que cambie datos da respuesta visible con `mostrarToast`. Sin textos explicativos fijos bajo los títulos: la explicación va en el botón «?» (`AYUDAS` en `app.js`). Detalles en `docs/diseno.md`.
 - Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).
 - Los datos guardados llevan versión (`dailysil.datos.v1`). Si cambia su forma, escribir una migración: nunca perder el historial del usuario.
 - Un día cerrado no se puede modificar. Los días libres solo se declaran antes o el mismo día.

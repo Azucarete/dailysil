@@ -20,7 +20,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 10. **Presión visible.** Pantalla de inicio con las tareas importantes pendientes y la racha de días seguidos; los días fallados se ven en rojo en el calendario y no se pueden cambiar.
 
 ## Funciones para más adelante
-- Estadísticas y gráficas anuales (porcentaje de cumplimiento, rachas, tareas que más se fallan, comparación por mes y por franja).
+- Estadísticas y gráficas anuales (porcentaje de cumplimiento, rachas, tareas que más se fallan, comparación por mes y por franja). **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
 - Copia de seguridad: exportar e importar los datos en un archivo.
 - Atajo de iPhone que abra la app sola a una hora fija por la mañana.
 - Tema oscuro.
@@ -46,5 +46,5 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 ## Dudas abiertas (se resuelven al llegar al paso correspondiente)
 - ¿Cuándo se cierra el día exactamente? Propuesta: a la 01:00 (fin de la franja de noche).
 - Una tarea de tarde, ¿se ve bloqueada por la mañana o directamente no aparece hasta su franja?
-- ¿Un día se considera cumplido con todas las tareas, o solo con las importantes? Propuesta: la racha cuenta solo las importantes y las gráficas muestran las dos.
+- ¿Un día se considera cumplido con todas las tareas, o solo con las importantes? Esto afecta solo al cálculo de la **racha** de días seguidos (propuesta: que cuente solo las importantes). Las gráficas y el historial incluyen siempre todas las tareas, importantes y normales. Lo decide el usuario al llegar al paso 4.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.

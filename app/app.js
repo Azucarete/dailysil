@@ -1,8 +1,15 @@
-/* DailySil: aplicación. Versión 0.2.0 = pestañas Hoy y Rutina, crear y editar tareas, aviso de novedades. */
-const APP_VERSION = '0.2.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.1 = ayuda con «?», avisos al guardar, arrastrar para actualizar, animaciones. */
+const APP_VERSION = '0.2.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar. Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.1': [
+    'Nuevo botón «?» en cada pantalla con la explicación de lo que puedes hacer.',
+    'Al guardar o borrar una tarea aparece un aviso breve, y la tarea guardada se resalta.',
+    'Arrastra la pantalla hacia abajo desde arriba del todo para actualizar y buscar una versión nueva.',
+    'Animaciones más suaves al cambiar de pantalla.',
+    'Las tareas de la lista muestran sus días como una fila de letras y una etiqueta discreta para «Solo trabajo».',
+  ],
   '0.2.0': [
     'Ya puedes crear, editar y borrar las tareas de tu rutina, con su franja, sus días y si son importantes.',
     'Cuando la app se actualice verás este aviso con las novedades.',
@@ -31,6 +38,36 @@ const ICONOS = {
   rutina: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
   atras: '<path d="M15 5l-7 7 7 7"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
+};
+
+/* Textos del botón «?» de cada pantalla. */
+const AYUDAS = {
+  hoy: {
+    titulo: 'Hoy',
+    parrafos: [
+      'Aquí verás las tareas que te tocan hoy, en el orden de tu rutina.',
+      'Cada tarea se desbloqueará al completar la anterior. Esa función llega en la próxima versión.',
+    ],
+  },
+  rutina: {
+    titulo: 'Rutina',
+    parrafos: [
+      'Aquí construyes tu rutina: las tareas que se repiten cada semana.',
+      'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
+      'El orden dentro de cada franja será el orden en que las verás en Hoy.',
+    ],
+  },
+  tarea: {
+    titulo: 'Datos de la tarea',
+    parrafos: [
+      'Franja: cuándo del día se hace. Mañana va de 6:00 a 13:00, tarde de 13:00 a 20:00 y noche de 20:00 a 01:00.',
+      'Días: en qué días de la semana te toca. Para una tarea semanal, marca un solo día.',
+      'Importante: las tareas importantes son las que sí o sí hay que hacer, y se destacan en la app.',
+      'Solo días de trabajo: la tarea desaparece en los días libres y en las vacaciones.',
+    ],
+  },
 };
 
 /* ---------- Utilidades ---------- */
@@ -96,22 +133,24 @@ function siguienteOrden(franja) {
   return datos.tareas.filter((t) => t.franja === franja).reduce((m, t) => Math.max(m, t.orden), 0) + 1;
 }
 
-/* Devuelve un texto de error o null si se guardó bien. */
+/* Devuelve { error } si falta algo, o { id } de la tarea guardada. */
 function guardarTarea(id, borrador) {
   const nombre = borrador.nombre.trim().slice(0, 60);
-  if (!nombre) return 'Escribe un nombre para la tarea.';
-  if (borrador.dias.size === 0) return 'Elige al menos un día de la semana.';
+  if (!nombre) return { error: 'Escribe un nombre para la tarea.' };
+  if (borrador.dias.size === 0) return { error: 'Elige al menos un día de la semana.' };
   const dias = DIAS.map((d) => d.id).filter((d) => borrador.dias.has(d));
   const campos = { nombre, franja: borrador.franja, dias, importante: borrador.importante, soloTrabajo: borrador.soloTrabajo };
+  let idGuardada = id;
   if (id) {
     const tarea = datos.tareas.find((t) => t.id === id);
     if (tarea.franja !== campos.franja) tarea.orden = siguienteOrden(campos.franja);
     Object.assign(tarea, campos);
   } else {
-    datos.tareas.push({ id: nuevoId(), orden: siguienteOrden(campos.franja), ...campos });
+    idGuardada = nuevoId();
+    datos.tareas.push({ id: idGuardada, orden: siguienteOrden(campos.franja), ...campos });
   }
   guardarDatos();
-  return null;
+  return { id: idGuardada };
 }
 
 function borrarTarea(id) {
@@ -135,9 +174,70 @@ function textoFecha() {
 
 /* ---------- Piezas de pantalla ---------- */
 
-function cabecera(titulo, subtitulo) {
-  return h('header', { class: 'cabecera' }, h('h1', null, titulo), subtitulo ? h('p', { class: 'texto' }, subtitulo) : null);
+/* Título de pantalla con, a la derecha, el botón «?» que abre la ayuda. */
+function cabecera(titulo, subtitulo, ayuda) {
+  return h('header', { class: 'cabecera' },
+    h('div', { class: 'cabecera-fila' }, h('h1', null, titulo), ayuda ? botonAyuda(ayuda) : null),
+    subtitulo ? h('p', { class: 'texto' }, subtitulo) : null
+  );
 }
+
+function botonAyuda(ayuda) {
+  return h('button', {
+    type: 'button', class: 'ayuda', 'aria-label': 'Ayuda sobre esta pantalla',
+    onclick: () => abrirHoja({ titulo: ayuda.titulo, contenido: ayuda.parrafos.map((p) => h('p', { class: 'parrafo' }, p)), textoBoton: 'Entendido' }),
+  }, h('span', { 'aria-hidden': 'true' }, '?'));
+}
+
+/* Hoja que sube desde abajo y tapa lo que haya detrás. Se cierra con el botón, tocando fuera o con Escape. */
+let hojaAbierta = null;
+
+function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
+  if (hojaAbierta) return;
+  const anterior = document.activeElement;
+  const alTeclear = (e) => { if (e.key === 'Escape') cerrar(); };
+  const cerrar = () => {
+    if (hojaAbierta !== velo) return;
+    hojaAbierta = null;
+    document.removeEventListener('keydown', alTeclear);
+    velo.classList.add('saliendo');
+    setTimeout(() => {
+      velo.remove();
+      if (anterior && anterior.focus) anterior.focus();
+      if (alCerrar) alCerrar();
+    }, 220);
+  };
+  const boton = h('button', { type: 'button', class: 'boton', onclick: cerrar }, textoBoton || 'Cerrar');
+  const velo = h('div', { class: 'velo', onclick: (e) => { if (e.target === velo) cerrar(); } },
+    h('div', { class: 'dialogo', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titulo-hoja' },
+      h('h2', { id: 'titulo-hoja' }, titulo),
+      subtitulo ? h('p', { class: 'texto' }, subtitulo) : null,
+      contenido,
+      boton
+    )
+  );
+  hojaAbierta = velo;
+  document.body.append(velo);
+  document.addEventListener('keydown', alTeclear);
+  boton.focus();
+}
+
+/* Aviso breve con una marca que se dibuja. Desaparece solo. */
+let toastActual = null;
+
+function mostrarToast(texto) {
+  if (toastActual) toastActual.remove();
+  const t = h('div', { class: 'toast', role: 'status' }, icono('ok'), h('span', null, texto));
+  toastActual = t;
+  document.body.append(t);
+  setTimeout(() => {
+    t.classList.add('saliendo');
+    setTimeout(() => { t.remove(); if (toastActual === t) toastActual = null; }, 250);
+  }, 2200);
+}
+
+/* Aviso y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
+let avisoPendiente = null;
 
 function pie() { return h('p', { class: 'pie' }, 'Versión ' + APP_VERSION); }
 
@@ -179,18 +279,23 @@ function pantallaHoy() {
   const hoy = new Date().getDay();
   const n = datos.tareas.filter((t) => t.dias.includes(hoy)).length;
   const texto = n === 0
-    ? 'Todavía no tienes tareas para hoy. Créalas en la pestaña Rutina.'
-    : 'Hoy te tocan ' + n + (n === 1 ? ' tarea.' : ' tareas.') + ' La cadena de tareas llegará en la próxima versión.';
-  return h('main', null, cabecera('Hoy', textoFecha()), h('div', { class: 'tarjeta' }, h('p', null, texto)), pie());
+    ? 'Todavía no tienes tareas para hoy.'
+    : 'Hoy te tocan ' + n + (n === 1 ? ' tarea.' : ' tareas.');
+  return h('main', null, cabecera('Hoy', textoFecha(), AYUDAS.hoy), h('div', { class: 'tarjeta' }, h('p', null, texto)), pie());
 }
 
 function filaTarea(t) {
-  return h('li', null, h('a', { class: 'fila', href: '#/rutina/' + encodeURIComponent(t.id) },
+  const resaltar = avisoPendiente && avisoPendiente.resaltar === t.id;
+  return h('li', null, h('a', { class: 'fila' + (resaltar ? ' resaltada' : ''), href: '#/rutina/' + encodeURIComponent(t.id) },
     h('span', { class: 'fila-texto' },
       h('strong', null, t.nombre),
-      h('small', null, textoDias(t.dias) + (t.soloTrabajo ? ' · Solo días de trabajo' : ''))
+      h('span', { class: 'fila-dias', role: 'img', 'aria-label': textoDias(t.dias) },
+        DIAS.map((d) => h('span', { class: t.dias.includes(d.id) ? 'activo' : null, 'aria-hidden': 'true' }, d.corto)))
     ),
-    t.importante ? h('span', { class: 'etiqueta' }, 'Importante') : null
+    h('span', { class: 'etiquetas' },
+      t.importante ? h('span', { class: 'etiqueta' }, 'Importante') : null,
+      t.soloTrabajo ? h('span', { class: 'etiqueta suave' }, 'Solo trabajo') : null
+    )
   ));
 }
 
@@ -202,12 +307,8 @@ function pantallaRutina() {
       tareas.length ? h('ul', { class: 'lista' }, tareas.map(filaTarea)) : h('p', { class: 'vacio' }, 'Sin tareas en esta franja.')
     );
   });
-  const aviso = datos.tareas.length === 0
-    ? h('div', { class: 'tarjeta' }, h('p', null, 'Aquí construyes tu rutina: añade cada tarea con su franja y sus días.'))
-    : null;
   return h('main', null,
-    cabecera('Rutina', 'Las tareas que se repiten cada semana.'),
-    aviso,
+    cabecera('Rutina', null, AYUDAS.rutina),
     h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
     secciones,
     pie()
@@ -250,6 +351,7 @@ function pantallaFormulario(id) {
         return;
       }
       borrarTarea(existente.id);
+      avisoPendiente = { texto: 'Tarea eliminada' };
       location.hash = '#/rutina';
     },
   }, 'Eliminar tarea') : null;
@@ -258,8 +360,9 @@ function pantallaFormulario(id) {
     class: 'formulario', novalidate: true,
     onsubmit: (e) => {
       e.preventDefault();
-      const fallo = guardarTarea(existente ? existente.id : null, b);
-      if (fallo) { error.textContent = fallo; return; }
+      const resultado = guardarTarea(existente ? existente.id : null, b);
+      if (resultado.error) { error.textContent = resultado.error; return; }
+      avisoPendiente = { texto: existente ? 'Cambios guardados' : 'Tarea añadida', resaltar: resultado.id };
       location.hash = '#/rutina';
     },
   },
@@ -279,7 +382,7 @@ function pantallaFormulario(id) {
 
   return h('main', null,
     h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
-    cabecera(existente ? 'Editar tarea' : 'Nueva tarea'),
+    cabecera(existente ? 'Editar tarea' : 'Nueva tarea', null, AYUDAS.tarea),
     formulario
   );
 }
@@ -300,8 +403,14 @@ function render() {
   } else {
     contenido = pantallaHoy(); pestana = 'hoy';
   }
+  contenido.classList.add('entra');
   document.getElementById('app').replaceChildren(contenido, pestana ? barra(pestana) : '');
   window.scrollTo(0, 0);
+  if (avisoPendiente) {
+    const aviso = avisoPendiente;
+    avisoPendiente = null;
+    mostrarToast(aviso.texto);
+  }
 }
 
 window.addEventListener('hashchange', () => {
@@ -319,24 +428,21 @@ function mostrarNovedades() {
     .sort((a, b) => compararVersiones(b, a));
   if (versiones.length === 0) { localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION); return; }
 
-  const cerrar = () => { localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION); velo.remove(); };
-  const boton = h('button', { type: 'button', class: 'boton', onclick: cerrar }, 'Entendido');
-  const velo = h('div', { class: 'velo' },
-    h('div', { class: 'dialogo', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titulo-novedades' },
-      h('h2', { id: 'titulo-novedades' }, 'DailySil se ha actualizado'),
-      h('p', { class: 'texto' }, 'Versión ' + APP_VERSION),
-      versiones.map((v) => h('div', { class: 'novedad' },
-        versiones.length > 1 ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
-        h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
-      )),
-      boton
-    )
-  );
-  document.body.append(velo);
-  boton.focus();
+  abrirHoja({
+    titulo: 'DailySil se ha actualizado',
+    subtitulo: 'Versión ' + APP_VERSION,
+    contenido: versiones.map((v) => h('div', { class: 'novedad' },
+      versiones.length > 1 ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
+      h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
+    )),
+    textoBoton: 'Entendido',
+    alCerrar: () => localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION),
+  });
 }
 
 /* ---------- Actualización automática (ver docs/actualizaciones.md) ---------- */
+
+let registro = null; // registro del service worker, para poder buscar versión nueva a mano
 
 function registrarWorker() {
   if (!('serviceWorker' in navigator)) return;
@@ -350,6 +456,7 @@ function registrarWorker() {
     location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    registro = reg;
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') reg.update().catch(() => {});
@@ -357,6 +464,69 @@ function registrarWorker() {
   }).catch(() => {});
 }
 
+/* ---------- Arrastrar hacia abajo para actualizar ---------- */
+
+/* Con la pantalla arriba del todo, arrastrar hacia abajo vuelve a leer los datos y busca una versión nueva.
+   No se activa con un formulario o una hoja abiertos, para no perder lo escrito. */
+function iniciarArrastrarParaActualizar() {
+  const UMBRAL = 60; // distancia (ya amortiguada) a partir de la cual se actualiza
+  const rueda = icono('refrescar');
+  const indicador = h('div', { class: 'ptr', 'aria-hidden': 'true' }, rueda);
+  document.body.append(indicador);
+  const contenido = () => document.querySelector('#app > main');
+  let inicioY = null, distancia = 0, ocupado = false;
+
+  const colocar = (d, suave) => {
+    const c = contenido();
+    indicador.classList.toggle('suave', !!suave);
+    if (c) { c.classList.toggle('suave', !!suave); c.style.transform = d ? 'translateY(' + d + 'px)' : ''; }
+    indicador.style.opacity = String(Math.min(1, d / UMBRAL));
+    indicador.style.transform = 'translateY(' + d * 0.5 + 'px)';
+    if (!ocupado) rueda.style.transform = 'rotate(' + d * 4 + 'deg)';
+  };
+
+  async function actualizar() {
+    ocupado = true;
+    rueda.style.transform = '';
+    indicador.classList.add('girando');
+    colocar(UMBRAL, true);
+    const minimo = new Promise((r) => setTimeout(r, 700));
+    let nueva = false, fallo = false;
+    try {
+      if (registro) { await registro.update(); nueva = !!(registro.installing || registro.waiting); }
+    } catch (e) { fallo = true; }
+    await minimo;
+    if (!nueva) { datos = cargarDatos(); render(); }
+    indicador.classList.remove('girando');
+    ocupado = false;
+    colocar(0, true);
+    mostrarToast(nueva ? 'Instalando la versión nueva' : fallo ? 'Sin conexión: datos del móvil' : 'Todo al día');
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    const libre = !ocupado && !hojaAbierta && !hayFormularioAbierto() && window.scrollY <= 0 && e.touches.length === 1;
+    inicioY = libre ? e.touches[0].clientY : null;
+    distancia = 0;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (inicioY === null) return;
+    const dy = e.touches[0].clientY - inicioY;
+    if (window.scrollY > 0 || dy <= 0) { if (distancia > 0) colocar(0, true); distancia = 0; return; }
+    e.preventDefault(); // evita el rebote propio del navegador
+    distancia = Math.min(dy * 0.5, 100);
+    colocar(distancia, false);
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (inicioY === null) return;
+    inicioY = null;
+    if (distancia >= UMBRAL) actualizar(); else if (distancia > 0) colocar(0, true);
+    distancia = 0;
+  });
+}
+
 render();
 mostrarNovedades();
 registrarWorker();
+iniciarArrastrarParaActualizar();

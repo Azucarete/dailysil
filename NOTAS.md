@@ -10,8 +10,11 @@
 - 2026-12-20: confirmado en el iPhone que la 0.1.1 llega sola. El usuario pidió un aviso con las novedades al actualizar.
 - 2026-12-20: paso 2 hecho (versión 0.2.0): pestañas Hoy y Rutina, crear, editar y borrar tareas, aviso de novedades, recarga aplazada si hay formulario abierto. Probado en el navegador (validación, guardado, recarga, edición, borrado con doble pulsación).
 
+- 2026-12-20: versión 0.2.1 tras comentarios del usuario: botón «?» con hoja de ayuda en lugar de textos bajo el título, avisos y resaltado al guardar o borrar, arrastrar para actualizar, animaciones suaves (regla para todo el proyecto, en `docs/diseno.md`) y nueva fila de tarea con letras de días y etiquetas. Probado en el navegador; el gesto táctil se simuló con eventos, falta probarlo con el dedo en el iPhone.
+
 ## Pendiente
-- Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).
+- Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
+- (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).
 - Paso 3: pantalla "Hoy" con la cadena de tareas.
 - Paso 4: cierre de día e historial.
 - Paso 5: días libres y vacaciones.

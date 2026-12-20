@@ -26,3 +26,4 @@ Lista de fechas o rangos declarados. Solo se pueden añadir para hoy o el futuro
 - Un día cerrado no se edita.
 - El cierre se calcula con la hora del móvil (limitación aceptada).
 - La racha y las gráficas se calculan a partir del historial, no se guardan aparte.
+- El historial guarda **todas** las tareas del día (importantes y normales) con su marca de importancia, para que las gráficas las incluyan y puedan distinguirlas. Qué cuenta para la racha es una decisión aparte (ver `ESPECIFICACION.md`, dudas abiertas).

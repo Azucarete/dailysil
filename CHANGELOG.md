@@ -3,6 +3,19 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.1] - 2026-12-20
+
+### Añadido
+- Botón **«?»** en cada pantalla que abre una hoja con la explicación, en lugar de textos fijos bajo el título.
+- **Avisos breves** al añadir, guardar o eliminar una tarea (con una marca que se dibuja), y resaltado de la tarea guardada.
+- **Arrastrar hacia abajo para actualizar**: vuelve a leer los datos y busca una versión nueva. No actúa con un formulario o una hoja abiertos.
+- Animaciones suaves al cambiar de pantalla, al abrir y cerrar hojas y al pulsar botones. Se reducen al mínimo si el dispositivo tiene activado «reducir movimiento».
+
+### Cambiado
+- La lista de la rutina muestra los días como una fila de letras (L M X J V S D, con los activos rellenos) y «Solo trabajo» como etiqueta discreta, en lugar de una línea de texto.
+- Se eliminan los textos explicativos bajo los títulos de Hoy y Rutina (pasan a la ayuda).
+- El aviso de novedades usa la misma hoja que la ayuda.
+
 ## [0.2.0] - 2026-12-20
 
 ### Añadido

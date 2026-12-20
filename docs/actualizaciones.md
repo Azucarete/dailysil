@@ -14,6 +14,9 @@ Al actualizarse, `mostrarNovedades()` (en `app.js`) enseña una ventana con los 
 
 Limitación: no se distingue una primera instalación de una actualización, así que en una instalación nueva también saldrá la ventana una vez.
 
+## Actualizar a mano (arrastrar hacia abajo)
+Con la pantalla arriba del todo, arrastrar hacia abajo lanza `registro.update()` (busca una versión nueva), vuelve a leer los datos del móvil y repinta. Si hay versión nueva, el sistema normal la instala y recarga la app; si no, avisa «Todo al día». Sin conexión avisa de que se usan los datos del móvil. No actúa con formulario u hoja abiertos. Código: `iniciarArrastrarParaActualizar()` en `app.js` (iOS instalado no trae esta función de serie, por eso es propia).
+
 ## Recarga aplazada
 Si llega una versión nueva mientras hay un formulario abierto, la app no se recarga en ese momento (se perdería lo escrito): espera a que el usuario salga del formulario.
 
