@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.4] - 2026-12-20
+
+### Añadido
+- Botón **Novedades** en el pie de las pantallas Hoy y Rutina: abre la hoja con el historial de cambios, de la versión más reciente a la más antigua.
+
+### Corregido
+- Las hojas largas se abrían ya desplazadas hasta el botón del final; ahora empiezan arriba.
+
 ## [0.2.3] - 2026-12-20
 
 ### Corregido

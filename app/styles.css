@@ -62,7 +62,12 @@ h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.1; letter-spac
 .tarjeta { background: var(--nube); border-radius: 24px; padding: 20px; }
 .tarjeta p { margin: 0; }
 
-.pie { margin: 0; color: var(--gris); font-size: 14px; text-align: center; }
+.pie { display: flex; flex-direction: column; align-items: center; color: var(--gris); font-size: 14px; }
+.enlace {
+  min-height: 48px; padding: 0 16px; border: 0; background: transparent;
+  color: var(--tinta); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
 
 .icono { display: inline-flex; }
 

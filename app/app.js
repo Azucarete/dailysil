@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.2.3 = el fondo no se mueve con una hoja abierta. */
-const APP_VERSION = '0.2.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.4 = botón «Novedades» en el pie. */
+const APP_VERSION = '0.2.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
-/* Novedades que se muestran al actualizar. Añade una entrada por versión con cambios visibles. */
+/* Novedades que se muestran al actualizar (y en el botón «Novedades»). Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.4': [
+    'Nuevo botón «Novedades» al pie de las pantallas para volver a ver los cambios cuando quieras.',
+  ],
   '0.2.3': [
     'Con una ventana abierta (novedades o ayuda), la pantalla de detrás ya no se mueve.',
   ],
@@ -234,7 +237,7 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
   hojaAbierta = velo;
   document.body.append(velo);
   document.addEventListener('keydown', alTeclear);
-  boton.focus();
+  boton.focus({ preventScroll: true }); // sin esto, una hoja larga se abriría ya desplazada hasta el botón
 }
 
 /* Aviso breve con una marca que se dibuja. Desaparece solo. */
@@ -254,7 +257,13 @@ function mostrarToast(texto) {
 /* Aviso y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
 let avisoPendiente = null;
 
-function pie() { return h('p', { class: 'pie' }, 'Versión ' + APP_VERSION); }
+/* Pie de pantalla: versión y botón para volver a ver las novedades. */
+function pie() {
+  return h('div', { class: 'pie' },
+    h('span', null, 'Versión ' + APP_VERSION),
+    h('button', { type: 'button', class: 'enlace', onclick: verNovedades }, 'Novedades')
+  );
+}
 
 function barra(activa) {
   const pestana = (ruta, nombre, ic) => h('a', {
@@ -446,13 +455,23 @@ function mostrarNovedades() {
   abrirHoja({
     titulo: 'DailySil se ha actualizado',
     subtitulo: versiones.length > 1 ? null : 'Versión ' + APP_VERSION,
-    contenido: versiones.map((v) => h('div', { class: 'novedad' },
-      versiones.length > 1 ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
-      h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
-    )),
+    contenido: listaNovedades(versiones, versiones.length > 1),
     textoBoton: 'Entendido',
     alCerrar: () => localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION),
   });
+}
+
+function listaNovedades(versiones, conEncabezados) {
+  return versiones.map((v) => h('div', { class: 'novedad' },
+    conEncabezados ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
+    h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
+  ));
+}
+
+/* Botón «Novedades» del pie: todo el historial de cambios, de la versión más nueva a la más antigua. */
+function verNovedades() {
+  const versiones = Object.keys(NOVEDADES).sort((a, b) => compararVersiones(b, a));
+  abrirHoja({ titulo: 'Novedades', contenido: listaNovedades(versiones, true), textoBoton: 'Cerrar' });
 }
 
 /* ---------- Actualización automática (ver docs/actualizaciones.md) ---------- */

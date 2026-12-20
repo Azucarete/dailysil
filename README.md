@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.2.3) permite crear, editar y borrar las tareas de la rutina; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.2.4) permite crear, editar y borrar las tareas de la rutina; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -30,7 +30,7 @@ Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de
 
 - Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
 - Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
-- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades. También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
+- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (que se puede reabrir con el botón «Novedades» del pie). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
 - Cada pantalla tiene un botón «?» con su explicación, y las acciones dan respuesta visual con animaciones suaves: ver [docs/diseno.md](docs/diseno.md).
 
 Limitaciones conocidas: una web instalada en iPhone no puede bloquear el uso del móvil ni lanzar avisos a hora fija de forma fiable, y no es posible impedir que se cambie la hora del dispositivo.

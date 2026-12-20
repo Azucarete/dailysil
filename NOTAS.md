@@ -16,6 +16,8 @@
 
 - 2026-12-20: versión 0.2.3: el fondo ya no se mueve con una hoja abierta (novedades o ayuda). Revisada la fila de una tarea importante y de solo trabajo, también con nombre largo: se ve bien, sin cambios.
 
+- 2026-12-20: versión 0.2.4: botón «Novedades» en el pie; las hojas largas se abren arriba.
+
 ## Pendiente
 - Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
 - (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).
