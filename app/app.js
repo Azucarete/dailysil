@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.3.2 = marcar como hecha una tarea de «Después» sin completar antes la actual. */
-const APP_VERSION = '0.3.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.4.0 = cierre de día a la 01:00 e historial. */
+const APP_VERSION = '0.4.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.4.0': [
+    'Cada día se cierra a la 01:00: lo que hiciste queda guardado y ya no se puede cambiar.',
+    'Nueva pestaña Historial: ves todos los días cerrados, del más reciente al más antiguo, como cumplidos o fallados. Toca uno para ver qué tareas hiciste y cuáles no.',
+    'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
+  ],
   '0.3.2': [
     'En Hoy, cada tarea de «Después» tiene ahora un círculo con una marca: púlsalo para darla por hecha aunque no hayas completado antes la actual (por ejemplo, lavarte los dientes sin haber desayunado).',
     'La tarea actual sigue pendiente, y «Deshacer» también funciona con estas marcas.',
@@ -87,6 +92,8 @@ const ICONOS = {
   novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
   candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   arriba: '<path d="M6 15l6-6 6 6"/>',
   ordenar: '<path d="M8 20V4M8 4L4.5 7.5M8 4l3.5 3.5"/><path d="M16 4v16M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
 };
@@ -110,6 +117,15 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
+    ],
+  },
+  historial: {
+    titulo: 'Historial',
+    parrafos: [
+      'Aquí queda guardado cada día que ya ha terminado, del más reciente al más antiguo. Toca un día para ver qué tareas hiciste y cuáles no.',
+      'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
+      'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
+      'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
     ],
   },
   novedades: {
@@ -165,8 +181,10 @@ function compararVersiones(a, b) {
 
 /* ---------- Datos (ver docs/datos.md) ---------- */
 
-/* hechas: { 'AAAA-MM-DD': [id de tarea, ...] } con las tareas completadas cada día, en el orden en que se hicieron. */
-function datosVacios() { return { version: 1, tareas: [], hechas: {} }; }
+/* hechas: { 'AAAA-MM-DD': [id de tarea, ...] } con las tareas completadas del día que sigue abierto, en el orden en que se hicieron.
+   historial: días ya cerrados, del más antiguo al más nuevo: { fecha, tareas: [{ id, nombre, franja, importante, hecha }] }.
+   cerradoHasta: fecha del último día cerrado (null hasta el primer cierre). Ver docs/datos.md. */
+function datosVacios() { return { version: 1, tareas: [], hechas: {}, historial: [], cerradoHasta: null }; }
 
 function cargarDatos() {
   const texto = localStorage.getItem(CLAVE_DATOS);
@@ -176,6 +194,9 @@ function cargarDatos() {
     if (d && Array.isArray(d.tareas)) {
       // Migración 0.3.0: los datos anteriores no tenían «hechas»; se añade vacío sin tocar nada más.
       if (!d.hechas || typeof d.hechas !== 'object' || Array.isArray(d.hechas)) d.hechas = {};
+      // Migración 0.4.0: igual, se añaden el historial y la fecha del último cierre vacíos.
+      if (!Array.isArray(d.historial)) d.historial = [];
+      if (typeof d.cerradoHasta !== 'string') d.cerradoHasta = null;
       return d;
     }
   } catch (e) { /* se trata abajo */ }
@@ -319,6 +340,71 @@ function estadoHoy() {
   };
 }
 
+/* ---------- Cierre de días e historial (ver docs/historial.md) ---------- */
+
+function fechaDeClave(clave) { const [a, m, d] = clave.split('-').map(Number); return new Date(a, m - 1, d, 12); } // a mediodía: sin líos de cambio de hora
+function sumarDias(clave, n) { const f = fechaDeClave(clave); f.setDate(f.getDate() + n); return claveDia(f); }
+
+/* Guarda en el historial cómo quedó un día (tareas que tocaban y cuáles se hicieron) y lo quita de los días abiertos.
+   Usa la rutina tal como está al cerrar: por eso el día se cierra en cuanto llega la 01:00 y no mucho después. */
+function cerrarDia(clave) {
+  if (datos.historial.some((d) => d.fecha === clave)) return;
+  const diaSemana = fechaDeClave(clave).getDay();
+  const ids = datos.hechas[clave] || [];
+  const posicion = (t) => FRANJAS.findIndex((f) => f.id === t.franja);
+  const tareas = datos.tareas
+    .filter((t) => t.dias.includes(diaSemana))
+    .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden)
+    .map((t) => ({ id: t.id, nombre: t.nombre, franja: t.franja, importante: t.importante, hecha: ids.includes(t.id) }));
+  datos.historial.push({ fecha: clave, tareas });
+  delete datos.hechas[clave];
+}
+
+/* Cierra todos los días que ya terminaron y siguen abiertos (el de ayer, y los de antes si no se abrió la app).
+   Devuelve cuántos ha cerrado. La primera vez no inventa días anteriores: solo cierra los que tienen marcas guardadas. */
+function cerrarDiasPasados() {
+  const hoy = claveDia(diaLogico(ahora()));
+  let desde;
+  if (datos.cerradoHasta) {
+    desde = sumarDias(datos.cerradoHasta, 1);
+  } else {
+    const claves = Object.keys(datos.hechas).sort();
+    desde = claves.length ? claves[0] : hoy;
+  }
+  const limite = sumarDias(hoy, -366); // por si el reloj del móvil se descontrola: como mucho un año atrás
+  if (desde < limite) desde = limite;
+  let cerrados = 0;
+  for (let clave = desde; clave < hoy; clave = sumarDias(clave, 1)) { cerrarDia(clave); cerrados++; }
+  if (cerrados > 0 || !datos.cerradoHasta) {
+    datos.cerradoHasta = sumarDias(hoy, -1);
+    guardarDatos();
+  }
+  return cerrados;
+}
+
+/* Estado de un día cerrado: sin tareas, cumplido (todo hecho) o fallado (falta algo). */
+function estadoDia(dia) {
+  if (dia.tareas.length === 0) return 'sinTareas';
+  return dia.tareas.every((t) => t.hecha) ? 'cumplido' : 'fallado';
+}
+
+function resumenDia(dia) {
+  const importantes = dia.tareas.filter((t) => t.importante);
+  return {
+    total: dia.tareas.length, hechas: dia.tareas.filter((t) => t.hecha).length,
+    importantes: importantes.length, importantesHechas: importantes.filter((t) => t.hecha).length,
+  };
+}
+
+/* Avisa tras cerrar días al abrir la app o al llegar la 01:00 con ella abierta. */
+function avisarCierre(cerrados) {
+  if (!cerrados || hojaAbierta) return;
+  const ultimo = datos.historial[datos.historial.length - 1];
+  mostrarToast(cerrados === 1
+    ? 'Día cerrado: ' + (estadoDia(ultimo) === 'fallado' ? 'quedó incompleto' : estadoDia(ultimo) === 'cumplido' ? 'cumplido' : 'sin tareas')
+    : cerrados + ' días cerrados');
+}
+
 /* ---------- Piezas de pantalla ---------- */
 
 /* Título de pantalla con, a la derecha, el botón «?» que abre la ayuda. */
@@ -414,7 +500,8 @@ function barra(activa) {
     href: '#/' + ruta, class: 'pestana', 'aria-current': activa === ruta ? 'page' : null,
   }, icono(ic), h('span', null, nombre));
   return h('nav', { class: 'barra', 'aria-label': 'Secciones' },
-    pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'), pestana('novedades', 'Novedades', 'novedades'));
+    pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'),
+    pestana('historial', 'Historial', 'historial'), pestana('novedades', 'Novedades', 'novedades'));
 }
 
 /* Grupo de botones del que solo se elige uno. */
@@ -591,7 +678,12 @@ function deshacerTarea(clave, id) {
 /* Recarga Hoy cuando cambia la franja o el día (por ejemplo a las 14:00 o a la 01:00) sin tener que tocar nada. */
 function vigilarLaHora() {
   const revisar = () => {
-    if (!firmaHoy || hojaAbierta || completando) return;
+    if (completando) return;
+    // A la 01:00 el día termina: se cierra y, si no hay nada abierto encima, se redibuja la pantalla.
+    const cerrados = cerrarDiasPasados();
+    const libre = !hojaAbierta && !hayFormularioAbierto();
+    if (cerrados) { if (libre) render(); avisarCierre(cerrados); return; }
+    if (!firmaHoy || hojaAbierta) return;
     const e = estadoHoy();
     if (e.clave + '|' + e.franja !== firmaHoy) render();
   };
@@ -851,6 +943,8 @@ function render() {
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
+  } else if (partes[0] === 'historial') {
+    contenido = pantallaHistorial(); pestana = 'historial';
   } else if (partes[0] === 'novedades') {
     contenido = pantallaNovedades(); pestana = 'novedades';
   } else if (partes[0] === 'rutina') {
@@ -898,6 +992,57 @@ function listaNovedades(versiones, conEncabezados) {
     conEncabezados ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
     h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
   ));
+}
+
+/* Pantalla «Historial»: los días ya cerrados, del más reciente al más antiguo. Se toca uno para ver su detalle. */
+function textoFechaDia(clave, corta) {
+  const f = fechaDeClave(clave);
+  const opciones = { weekday: 'long', day: 'numeric', month: corta ? 'short' : 'long' };
+  if (f.getFullYear() !== diaLogico(ahora()).getFullYear()) opciones.year = 'numeric';
+  const t = f.toLocaleDateString('es-ES', opciones);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function etiquetaEstado(estado) {
+  if (estado === 'cumplido') return h('span', { class: 'etiqueta' }, 'Cumplido');
+  if (estado === 'fallado') return h('span', { class: 'etiqueta fallo' }, 'Fallado');
+  return h('span', { class: 'etiqueta suave' }, 'Sin tareas');
+}
+
+function filaDia(dia) {
+  const r = resumenDia(dia);
+  const estado = estadoDia(dia);
+  const detalle = estado === 'sinTareas' ? 'Ninguna tarea ese día'
+    : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
+  return h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia) },
+    h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
+    etiquetaEstado(estado)));
+}
+
+/* Hoja con las tareas de un día cerrado: las hechas con su marca y las que faltaron en rojo. */
+function abrirDetalleDia(dia) {
+  const estado = estadoDia(dia);
+  abrirHoja({
+    titulo: textoFechaDia(dia.fecha),
+    contenido: estado === 'sinTareas'
+      ? h('p', { class: 'parrafo' }, 'Ese día no tenías ninguna tarea en tu rutina.')
+      : h('ul', { class: 'lista' }, dia.tareas.map((t) => h('li', null,
+        h('div', { class: 'fila ' + (t.hecha ? 'cumplida' : 'faltada') },
+          icono(t.hecha ? 'ok' : 'cerrar'),
+          h('span', { class: 'fila-nombre' }, t.nombre),
+          t.importante ? h('span', { class: 'etiqueta' + (t.hecha ? ' suave' : '') }, 'Importante') : null)))),
+    textoBoton: 'Cerrar',
+  });
+}
+
+function pantallaHistorial() {
+  const dias = datos.historial.slice().reverse();
+  return h('main', null,
+    cabecera('Historial', null, AYUDAS.historial),
+    dias.length
+      ? h('ul', { class: 'lista' }, dias.map(filaDia))
+      : tarjetaMensaje('Todavía no hay días cerrados', 'Cada día se cierra a la 01:00 y aparecerá aquí.'),
+    pie());
 }
 
 /* Pantalla «Novedades»: todo el historial de cambios, de la versión más nueva a la más antigua. */
@@ -969,7 +1114,7 @@ function iniciarArrastrarParaActualizar() {
       if (registro) { await registro.update(); nueva = !!(registro.installing || registro.waiting); }
     } catch (e) { fallo = true; }
     await minimo;
-    if (!nueva) { datos = cargarDatos(); render(); }
+    if (!nueva) { datos = cargarDatos(); cerrarDiasPasados(); render(); }
     indicador.classList.remove('girando');
     ocupado = false;
     colocar(0, true);
@@ -1020,8 +1165,10 @@ function iniciarArrastrarParaActualizar() {
   });
 }
 
+const diasCerradosAlAbrir = cerrarDiasPasados(); // antes de dibujar: Hoy ya nace con el día nuevo
 render();
 mostrarNovedades();
+avisarCierre(diasCerradosAlAbrir);
 registrarWorker();
 iniciarArrastrarParaActualizar();
 vigilarLaHora();

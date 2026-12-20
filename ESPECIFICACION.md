@@ -48,6 +48,11 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Cierre del día:** a la 01:00 (fin de la franja de noche). A esa hora, lo no completado queda como fallado y no se puede cambiar.
 - **Racha:** un día suma a la racha de días seguidos si se completan **todas las tareas importantes**, aunque se falle alguna normal. Las gráficas y el historial incluyen siempre todas las tareas, importantes y normales.
 
+## Decisiones del paso 4 (2026-12-20)
+- **Días sin abrir la app:** al abrirla de nuevo, cada día pasado se cierra con todas sus tareas sin hacer (fallado). Lo que se busca es constancia.
+- **Estado del día:** cumplido (todo hecho) o fallado (falta algo, aunque sea una normal); la racha, aparte, solo mira las importantes. El historial muestra «importantes X de Y» en cada día.
+- **Historial:** nueva pestaña con la lista de días cerrados y su detalle, de solo lectura.
+
 ## Dudas abiertas
 - Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.

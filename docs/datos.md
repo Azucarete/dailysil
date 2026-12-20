@@ -1,13 +1,13 @@
-# Datos (la parte del historial es un borrador y se concreta en el paso 4)
+# Datos
 
 Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo `version`. Si cambia la forma, se escribe una migración y se sube a `v2`; nunca se descarta el historial. Si al leer los datos están dañados, se copian a `dailysil.datos.v1.corrupto` antes de empezar de cero.
 
 Otras claves: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario, y `dailysil.ui.v1`, preferencias de interfaz (por ahora `{ "franjasCerradas": ["manana", ...] }`, las franjas plegadas en Rutina). Esta última no son datos del usuario y se puede perder sin consecuencias.
 
-Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... } }`. El campo `hechas` se añadió en la 0.3.0 sin cambiar de versión de formato: al leer unos datos antiguos que no lo traen, `cargarDatos` lo crea vacío y no toca nada más (por eso sigue siendo `v1`).
+Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial": [ ... ], "cerradoHasta": "AAAA-MM-DD" | null }`. Los campos `hechas` (0.3.0), `historial` y `cerradoHasta` (0.4.0) se añadieron sin cambiar de versión de formato: al leer unos datos antiguos que no los traen, `cargarDatos` los crea vacíos y no toca nada más (por eso sigue siendo `v1`).
 
 ## Tareas hechas — implementado en 0.3.0
-`hechas` es un objeto `{ "AAAA-MM-DD": ["id-de-tarea", ...] }`: para cada día, los ids de las tareas completadas, en el orden en que se hicieron (así se puede deshacer la última). El día es el de la app, de 01:00 a 01:00 (ver `docs/hoy.md`). En el paso 4 se convertirá en el historial de días cerrados; hasta entonces los días pasados se conservan aquí sin tocar.
+`hechas` es un objeto `{ "AAAA-MM-DD": ["id-de-tarea", ...] }`: para cada día, los ids de las tareas completadas, en el orden en que se hicieron (así se puede deshacer la última). El día es el de la app, de 01:00 a 01:00 (ver `docs/hoy.md`). Solo contiene el día que sigue abierto: al cerrarse (0.4.0), sus marcas pasan al historial y se borran de aquí.
 
 ## Tarea (la rutina) — implementado en 0.2.0
 - `id` (texto único), `nombre` (hasta 60 caracteres)
@@ -17,16 +17,19 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... } }`. El campo
 - `soloTrabajo`: verdadero o falso (desaparece en días libres)
 - `orden`: posición dentro de su franja. Al cambiar de franja pasa al final de la nueva. Se cambia a mano con el modo «Ordenar» de Rutina (0.3.1): `moverTarea` intercambia dos vecinas y renumera la franja entera (1, 2, 3...), así nunca hay empates
 
-## Día cerrado (historial)
-- `fecha` (ISO, por ejemplo `2026-12-21`)
-- `estado`: `cumplido`, `fallado` o `libre`
-- `tareas`: para cada tarea que tocaba ese día, `id`, nombre en ese momento, importante o no, y si se completó. Se guarda una copia del nombre para que cambiar la rutina después no reescriba el pasado.
+## Día cerrado (historial) — implementado en 0.4.0
+`historial` es una lista de días cerrados, del más antiguo al más nuevo (la pantalla la muestra al revés):
+- `fecha` (por ejemplo `2026-12-21`), la del día de la app (de 01:00 a 01:00)
+- `tareas`: para cada tarea que tocaba ese día de la semana, `id`, `nombre` y `franja` en ese momento, `importante` y `hecha` (verdadero o falso). Se guarda una copia del nombre para que cambiar la rutina después no reescriba el pasado.
+- El estado del día (`sinTareas`, `cumplido` o `fallado`) **no se guarda**: se calcula con `estadoDia` a partir de las tareas. En el paso 5 se añadirá aquí el marcador de día libre.
+
+`cerradoHasta` es la fecha del último día cerrado (o `null` si aún no se ha cerrado ninguno). Ver `docs/historial.md` para las reglas de cierre.
 
 ## Días libres
 Lista de fechas o rangos declarados. Solo se pueden añadir para hoy o el futuro.
 
 ## Reglas de integridad
 - Un día cerrado no se edita.
-- El cierre se calcula con la hora del móvil (limitación aceptada).
+- El cierre se calcula con la hora del móvil (limitación aceptada). Un día con fecha anterior a `cerradoHasta` no se vuelve a abrir.
 - La racha y las gráficas se calculan a partir del historial, no se guardan aparte.
 - El historial guarda **todas** las tareas del día (importantes y normales) con su marca de importancia, para que las gráficas las incluyan y puedan distinguirlas. Para la racha, un día suma si se completan todas las tareas **importantes** (decidido; ver `ESPECIFICACION.md`).

@@ -3,6 +3,20 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.4.0] - 2026-12-20
+
+### Añadido
+- **Cierre de día a la 01:00.** Lo hecho queda guardado en el historial y el día ya no se puede cambiar. Se cierra solo con la app abierta y, si estaba cerrada, al abrirla.
+- **Pestaña Historial** con todos los días cerrados, del más reciente al más antiguo, con su estado (Cumplido, Fallado en rojo o Sin tareas) y cuántas tareas e importantes se hicieron. Al tocar un día se ven sus tareas, las hechas y las que faltaron.
+- **Días sin abrir la app:** al abrirla de nuevo, esos días se cierran con todas sus tareas sin hacer.
+- Aviso breve al cerrar un día («Día cerrado: quedó incompleto»).
+- Los datos guardan `historial` y `cerradoHasta`; los datos de versiones anteriores se leen sin cambios.
+- Documentación nueva en `docs/historial.md`.
+
+### Cambiado
+- La barra inferior tiene ahora cuatro pestañas: Hoy, Rutina, Historial y Novedades.
+- Las etiquetas («Importante», «Sin tareas»...) ya no se parten en dos líneas.
+
 ## [0.3.2] - 2026-12-20
 
 ### Añadido

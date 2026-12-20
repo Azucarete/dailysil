@@ -38,6 +38,11 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Barra inferior: Hoy, Rutina y Novedades, tres pantallas, siempre con icono y texto y el mismo ancho. Si se añade algo, mantener el patrón icono + texto.
 - Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
 
+## Historial
+- Cuarta pestaña de la barra (icono de calendario). Cada día cerrado es una fila-botón con fecha corta, «hechas de total · importantes» y su etiqueta de estado: Cumplido en negro, **Fallado en rojo** (`--rojo`) y Sin tareas en suave. Las etiquetas no se parten en dos líneas.
+- El detalle es una hoja: tareas hechas con marca y las que faltaron con borde y cruz en rojo.
+- Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
+
 ## Ordenar la rutina
 - Botón «Ordenar» junto a «Añadir tarea» (solo si alguna franja tiene dos o más tareas). Activo, pasa a «Listo». Se elige un botón con flechas y no arrastrar porque es más fiable con el dedo en iOS y cumple los 48 px.
 - En el modo, cada fila gana dos botones de 48 px (subir y bajar), oculta las etiquetas para hacerles sitio y deja de abrir la edición. Los botones de los extremos quedan deshabilitados. El modo se apaga al salir de la lista.

@@ -34,10 +34,13 @@
 
 - 2026-12-20: versión 0.3.2: a petición del usuario (hay días en que desayuna sin lavarse los dientes o al revés), cada tarea de «Después» tiene un círculo con una marca para darla por hecha sin completar antes la actual, que sigue pendiente; con «Deshacer». No se puede en franjas futuras. Probado en el navegador; falta probar con el dedo.
 
+- 2026-12-20: versión 0.4.0, paso 4: cierre de día a la 01:00 e historial (ver `docs/historial.md`). `cerrarDiasPasados` cierra los días terminados (al abrir, cada 15 s y al volver a la app); los días sin abrir la app quedan fallados. Nueva pestaña Historial con la lista y el detalle de cada día (solo lectura). Datos: `historial` y `cerradoHasta`, con migración sin cambio de versión. Probado con horas simuladas (migración, tres días sin abrir, límite exacto de la 01:00, idempotencia, cierre en vivo con la app abierta); falta probar con el dedo.
+
 ## Pendiente
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
-- Paso 4: cierre de día a la 01:00 e historial (convertir `hechas` en días cerrados; un día cerrado no se puede tocar; qué pasa con los días en que no se abrió la app).
+- Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
+- Calendario del mes en Historial (el usuario lo ha pedido; encaja con el paso 7).
 - Paso 5: días libres y vacaciones.
 - Paso 7: calendario, racha y estadísticas con gráficas.
 - Paso 8: copia de seguridad (exportar e importar).
