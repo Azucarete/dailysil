@@ -32,6 +32,8 @@
 
 - 2026-12-20: versión 0.3.1: orden de la rutina (paso 6 adelantado a petición del usuario): botón «Ordenar» en Rutina, flechas arriba y abajo dentro de cada franja, animación de deslizamiento, «Listo» con aviso «Orden guardado». Además, la barra de título pequeña de Hoy muestra la fecha. Probado en el navegador (orden guardado, reflejado en Hoy, flechas de extremos deshabilitadas, tocar fila no abre edición); falta probar con el dedo.
 
+- 2026-12-20: versión 0.3.2: a petición del usuario (hay días en que desayuna sin lavarse los dientes o al revés), cada tarea de «Después» tiene un círculo con una marca para darla por hecha sin completar antes la actual, que sigue pendiente; con «Deshacer». No se puede en franjas futuras. Probado en el navegador; falta probar con el dedo.
+
 ## Pendiente
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).

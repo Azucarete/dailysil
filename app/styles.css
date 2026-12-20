@@ -238,6 +238,17 @@ button.pestana:active { background: var(--nube); }
 .fila .icono { flex: none; }
 .fila-nombre { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .fila.bloqueada .etiqueta { flex: none; }
+.fila.saliendo { animation: sale-lado .22s ease-in forwards; pointer-events: none; }
+/* Círculo con la marca para dar por hecha una tarea de «Después» sin esperar a su turno (zona táctil de 48 px) */
+.fila-hecha {
+  flex: none; width: 48px; height: 48px; margin: -6px -8px -6px 0; padding: 0;
+  display: grid; place-items: center; border: 0; background: transparent; color: var(--gris); cursor: pointer;
+}
+.fila-hecha .icono {
+  width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--gris); transition: background-color .15s, transform .12s;
+}
+.fila-hecha:active .icono { background: var(--nube); transform: scale(.92); }
 
 /* Formulario */
 .formulario { display: flex; flex-direction: column; gap: 24px; }

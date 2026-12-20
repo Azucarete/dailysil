@@ -8,7 +8,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - Nombre: DailySil.
 
 ## Funciones imprescindibles (versión 1)
-1. **Tareas diarias en cadena.** Se ve la tarea actual; la siguiente no se desbloquea hasta completar la anterior.
+1. **Tareas diarias en cadena.** Se ve la tarea actual; la siguiente no se desbloquea hasta completar la anterior. Excepción decidida con el usuario (0.3.2): una tarea de «Después» puede marcarse como hecha sin completar la actual, para los días en que el orden real es otro; la actual sigue pendiente.
 2. **Tareas por día de la semana.** Cada tarea indica en qué días aparece (por ejemplo, ir a trabajar solo de lunes a viernes).
 3. **Franjas del día.** Mañana (6:00 a 14:00), tarde (14:00 a 20:00) y noche (20:00 a 01:00 como muy tarde). Cada tarea pertenece a una franja. Las 14:00 son **provisionales** (es la hora a la que sale del trabajo) y pueden cambiar; los horarios están en la lista `FRANJAS` de `app/app.js` y en el texto de ayuda `AYUDAS.tarea`.
 4. **Importante o normal.** Cada tarea se marca con una de las dos. Las importantes se ven de forma muy clara y son las que "sí o sí" hay que hacer.

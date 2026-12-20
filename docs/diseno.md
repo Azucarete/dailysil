@@ -45,7 +45,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 
 ## Pantalla Hoy
 - La tarea actual es una tarjeta grande: clara si es normal y **negra** (carbón con texto blanco, botón blanco) si es importante, además de la etiqueta «Importante». Es la forma de que lo importante se note sin añadir textos.
-- Lo bloqueado se ve con borde fino y candado; lo hecho, con marca y texto tachado. Las etiquetas «Importante» de lo ya hecho van en suave para no competir con lo pendiente.
+- Lo bloqueado se ve con borde fino y candado, y a la derecha un círculo con una marca (zona táctil de 48 px) para darlo por hecho sin esperar a su turno; lo hecho, con marca y texto tachado. Las etiquetas «Importante» de lo ya hecho van en suave para no competir con lo pendiente.
 - Al marcar «Hecho», la tarjeta sale hacia la izquierda, entra la siguiente desde la derecha y la barra de progreso avanza desde donde estaba. Todo con `transform` y `opacity` (260-450 ms).
 - Reglas completas en `docs/hoy.md`.
 

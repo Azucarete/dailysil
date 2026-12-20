@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.3.2] - 2026-12-20
+
+### Añadido
+- **Marcar como hecha una tarea de «Después» sin completar antes la actual.** Cada fila bloqueada lleva un círculo con una marca. Sirve para los días en que el orden real no es el de la lista, por ejemplo lavarse los dientes sin haber desayunado. La tarea actual sigue pendiente, «Deshacer» también funciona con estas marcas y no se puede hacer con tareas de franjas que aún no han llegado.
+
+### Cambiado
+- La tarjeta de la tarea actual solo se anima al entrar cuando la tarea actual cambia de verdad; marcar una de «Después» ya no la vuelve a animar.
+
 ## [0.3.1] - 2026-12-20
 
 ### Añadido

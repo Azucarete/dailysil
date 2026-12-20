@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.3.1 = cambiar el orden de la rutina con flechas. */
-const APP_VERSION = '0.3.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.3.2 = marcar como hecha una tarea de «Después» sin completar antes la actual. */
+const APP_VERSION = '0.3.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.3.2': [
+    'En Hoy, cada tarea de «Después» tiene ahora un círculo con una marca: púlsalo para darla por hecha aunque no hayas completado antes la actual (por ejemplo, lavarte los dientes sin haber desayunado).',
+    'La tarea actual sigue pendiente, y «Deshacer» también funciona con estas marcas.',
+  ],
   '0.3.1': [
     'Ya puedes cambiar el orden de tu rutina: en Rutina pulsa «Ordenar» y mueve cada tarea hacia arriba o hacia abajo con las flechas.',
     'Ese orden es el que verás en Hoy.',
@@ -95,6 +99,7 @@ const AYUDAS = {
       'Aquí ves la tarea que toca ahora. Cuando la hagas, pulsa «Hecho» y se desbloquea la siguiente.',
       'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente y no te deja avanzar.',
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
+      'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'El día se cierra a la 01:00.',
     ],
   },
@@ -444,12 +449,16 @@ let firmaHoy = '';        // «día|franja» de lo que se está mostrando; si ca
 let completando = false;  // evita que un doble toque en «Hecho» marque dos tareas
 let animarCambio = false; // la próxima pantalla Hoy se dibuja con la animación de «tarea hecha / deshecha»
 let progresoPrevio = 0;   // para que la barra de progreso se mueva desde donde estaba
+let idActualMostrada = null; // tarea actual que se dibujó la última vez
 
 function pantallaHoy() {
   const e = estadoHoy();
   firmaHoy = e.clave + '|' + e.franja;
   const animar = animarCambio;
   animarCambio = false;
+  // La tarjeta solo entra con animación si la tarea actual ha cambiado (marcar una de «Después» no la cambia).
+  const tarjetaNueva = animar && !!e.actual && e.actual.id !== idActualMostrada;
+  idActualMostrada = e.actual ? e.actual.id : null;
   const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
   if (e.total > 0) partes.push(progresoDelDia(e, animar));
   if (datos.tareas.length === 0) {
@@ -458,7 +467,7 @@ function pantallaHoy() {
   } else if (e.total === 0) {
     partes.push(tarjetaMensaje('Hoy no tienes tareas', 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
-    partes.push(tarjetaActual(e, animar));
+    partes.push(tarjetaActual(e, tarjetaNueva));
     if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada'));
   } else if (e.visibles.length === 0) {
     partes.push(tarjetaMensaje('Aún no toca nada', textoProxima(e.proxima)));
@@ -524,28 +533,39 @@ function tarjetaMensaje(titulo, texto, accion, sello) {
     accion);
 }
 
-/* Filas de solo lectura: «Después» (bloqueadas, con candado) y «Hechas» (con la marca). */
+/* Filas: «Después» (bloqueadas, con candado y un botón para marcarlas como hechas sin esperar a su turno)
+   y «Hechas» (con la marca). */
 function grupoDeFilas(titulo, tareas, tipo) {
+  const fila = (t) => {
+    const div = h('div', { class: 'fila ' + tipo },
+      icono(tipo === 'hecha' ? 'ok' : 'candado'),
+      h('span', { class: 'fila-nombre' }, t.nombre),
+      t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null,
+      tipo === 'bloqueada' ? h('button', {
+        type: 'button', class: 'fila-hecha', 'aria-label': 'Marcar «' + t.nombre + '» como hecha',
+        onclick: () => completarTarea(t.id, div),
+      }, icono('ok')) : null);
+    return h('li', null, div);
+  };
   return h('section', { class: 'grupo' },
     h('h3', { class: 'grupo-titulo' }, titulo),
-    h('ul', { class: 'lista' }, tareas.map((t) => h('li', null,
-      h('div', { class: 'fila ' + tipo },
-        icono(tipo === 'hecha' ? 'ok' : 'candado'),
-        h('span', { class: 'fila-nombre' }, t.nombre),
-        t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null)))));
+    h('ul', { class: 'lista' }, tareas.map(fila)));
 }
 
-/* Marca la tarea actual como hecha: se guarda al instante y la tarjeta sale antes de entrar la siguiente. */
-function completarTarea(id, tarjeta) {
+/* Marca una tarea como hecha: se guarda al instante y el elemento sale antes de redibujar la pantalla.
+   Puede ser la actual (su tarjeta) o una de «Después» (su fila), para los días en que el orden real es otro:
+   la actual, si no era ella, sigue pendiente. Nunca una tarea de una franja que aún no ha llegado. */
+function completarTarea(id, elemento) {
   if (completando) return;
   const e = estadoHoy();
-  if (!e.actual || e.actual.id !== id) return; // solo se puede hacer la que toca
+  const tarea = e.actual && e.actual.id === id ? e.actual : e.siguientes.find((t) => t.id === id);
+  if (!tarea) return;
   completando = true;
   if (!datos.hechas[e.clave]) datos.hechas[e.clave] = [];
   datos.hechas[e.clave].push(id);
   guardarDatos();
-  tarjeta.classList.add('saliendo');
-  tarjeta.querySelector('button').disabled = true;
+  elemento.classList.add('saliendo');
+  elemento.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   setTimeout(() => {
     completando = false;
     animarCambio = true;
