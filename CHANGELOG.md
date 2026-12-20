@@ -3,6 +3,16 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.7.0] - 2026-12-20
+
+### Añadido
+- **Racha de días seguidos.** Un día suma si se completan todas las tareas importantes, aunque falle alguna normal. Falta una importante: la racha vuelve a cero. Los días libres de tareas, los días sin tareas y los que no tienen ninguna importante ni suman ni rompen. Los días sin trabajo cuentan como cualquier otro.
+- **Pantalla Estadísticas** (dentro de Historial, con una fila de acceso que resume la racha): racha actual y mejor racha, cumplimiento del año, cumplimiento por mes con barras y las cinco tareas que más se fallan. Las cifras incluyen todas las tareas, importantes y normales.
+- Cambio de año con flechas, con una animación suave, y mensaje cuando un año no tiene datos.
+- La racha actual aparece en Hoy cuando es de un día o más. El día de hoy suma en cuanto se hacen sus importantes y se resta si se pulsa «Deshacer».
+- Botón «?» con la explicación de las estadísticas.
+- Todo se calcula del historial existente: no cambia el formato de los datos.
+
 ## [0.6.0] - 2026-12-20
 
 ### Cambiado

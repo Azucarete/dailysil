@@ -22,7 +22,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 10. **Presión visible.** Pantalla de inicio con las tareas importantes pendientes y la racha de días seguidos; los días fallados se ven en rojo en el calendario y no se pueden cambiar.
 
 ## Funciones para más adelante
-- Estadísticas y gráficas anuales (porcentaje de cumplimiento, rachas, tareas que más se fallan, comparación por mes y por franja). **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
+- Estadísticas y gráficas anuales: **ya están** el porcentaje de cumplimiento, las rachas, las tareas que más se fallan y la comparación por mes (0.7.0). Falta la comparación por franja. **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
 - Copia de seguridad: exportar e importar los datos en un archivo.
 - Atajo de iPhone que abra la app sola a una hora fija por la mañana.
 - Tema oscuro.

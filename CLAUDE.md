@@ -20,7 +20,7 @@ CLAUDE.md           Este archivo
 NOTAS.md            Lo hecho y lo pendiente (actualizar al final de cada sesión)
 README.md           Presentación pública del proyecto; CHANGELOG.md historial de versiones
 app/                La app (index.html, styles.css, app.js, sw.js, manifest, icons/)
-docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md
+docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md
 scripts/            generar_iconos.py
 ```
 Lee los archivos de `docs/` solo cuando haga falta.

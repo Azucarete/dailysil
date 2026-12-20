@@ -475,3 +475,23 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .pista { color: var(--gris); font-size: 14px; }
 .cal-dia.sin-trabajo > span { border: 1.5px dashed var(--gris); color: var(--gris); }
 .leyenda-punto.sinTrabajo { border: 1.5px dashed var(--gris); }
+
+/* Racha y estadísticas */
+.racha { display: flex; align-items: center; gap: 8px; color: var(--gris); }
+.racha strong { color: var(--tinta); font-weight: 600; }
+.cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cifra { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 24px; background: var(--nube); }
+.cifra.oscura { background: var(--carbon); color: #fff; }
+.cifra-etiqueta { font-size: 14px; color: var(--gris); }
+.cifra.oscura .cifra-etiqueta { color: rgba(255, 255, 255, .78); }
+.cifra strong { font-size: 34px; line-height: 1.1; letter-spacing: -.6px; font-weight: 600; }
+.cifra strong small { font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: .7; }
+.est-anio { display: flex; flex-direction: column; gap: 24px; }
+.est-anio.desde-der { animation: entra-lado .28s cubic-bezier(.2, .8, .2, 1); }
+.est-anio.desde-izq { animation: entra-lado-inv .28s cubic-bezier(.2, .8, .2, 1); }
+.est-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.est-fila { display: flex; flex-direction: column; gap: 8px; }
+.est-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.est-cab > span:last-child { flex: none; color: var(--gris); font-weight: 500; }
+.est-nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.progreso-relleno.fallo { background: var(--rojo); }

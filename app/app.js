@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.6.0 = dos tipos de día libre: sin trabajo y libre de tareas. */
-const APP_VERSION = '0.6.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.7.0 = racha y estadísticas del año. */
+const APP_VERSION = '0.7.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.7.0': [
+    'Nueva pantalla de Estadísticas, dentro de Historial: tu racha actual, tu mejor racha y el cumplimiento del año.',
+    'Verás el porcentaje de tareas hechas mes a mes y las tareas que más fallas, con flechas para cambiar de año.',
+    'En Hoy aparece tu racha de días seguidos. La racha cuenta los días en que haces todas las tareas importantes; los días libres no la rompen ni la suman.',
+  ],
   '0.6.0': [
     'Los días libres ahora son de dos tipos. «Sin trabajo» es para vacaciones o días en que no vas a trabajar: las tareas de solo días de trabajo desaparecen y el resto de tu rutina cuenta como siempre, para acierto o fallo.',
     '«Libre de tareas» es para los días en que prefieres dedicarte el día sin rutina: no aparece ninguna tarea y el día no cuenta como fallo ni como acierto.',
@@ -118,6 +123,7 @@ const ICONOS = {
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
+  racha: '<path d="M12 3c.6 3.2 5 4.8 5 9.5a5 5 0 0 1-10 0c0-1.9.9-3.1 2-4.1.1 1.8.9 2.6 1.8 2.6C10.4 8 11 5.6 12 3z"/>',
   libre: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
   sinTrabajo: '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13.5h18"/>',
   manana: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
@@ -170,6 +176,16 @@ const AYUDAS = {
       'Debajo del calendario tienes una leyenda con el significado de cada color.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
       'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
+    ],
+  },
+  estadisticas: {
+    titulo: 'Estadísticas',
+    parrafos: [
+      'La racha cuenta los días seguidos en que has hecho todas las tareas importantes. Un día en que falta alguna importante la corta.',
+      'Los días libres de tareas, los días sin tareas y los días sin ninguna tarea importante ni la cortan ni la suman. Los días sin trabajo cuentan como cualquier otro.',
+      'El día de hoy suma a la racha en cuanto haces todas sus importantes. Si no llegas, no suma, y a la 01:00 el día se cierra y la corta.',
+      'El cumplimiento es el porcentaje de tareas hechas sobre las que te tocaban, importantes y normales. No cuentan los días libres de tareas ni los días sin tareas.',
+      'Las tareas que más fallas se cuentan por días cerrados. Con las flechas cambias de año.',
     ],
   },
   novedades: {
@@ -643,6 +659,8 @@ function pantallaHoy() {
   const tarjetaNueva = animar && !!e.actual && e.actual.id !== idActualMostrada;
   idActualMostrada = e.actual ? e.actual.id : null;
   const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
+  const racha = calcularRacha(e);
+  if (racha.actual > 0) partes.push(filaRacha(racha.actual));
   if (e.sinTrabajo) partes.push(bandaSinTrabajo());
   if (e.total > 0) partes.push(progresoDelDia(e, animar));
   if (e.libre) {
@@ -1202,12 +1220,15 @@ function render() {
   firmaHoy = ''; // solo la pantalla Hoy la rellena
   if (!/^#?\/?rutina\/?$/.test(location.hash)) { ordenando = false; ordenCambiado = false; } // el modo Ordenar no sobrevive a salir de la lista
   if (!/^#?\/?historial\/?$/.test(location.hash)) mesVisto = null; // el calendario vuelve al mes actual al salir del Historial
+  if (!/^#?\/?estadisticas\/?$/.test(location.hash)) anioVisto = null; // y las estadísticas, al año actual
   const partes = location.hash.replace(/^#\/?/, '').split('/');
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
   } else if (partes[0] === 'libres') {
     contenido = pantallaLibres(); pestana = 'rutina';
+  } else if (partes[0] === 'estadisticas') {
+    contenido = pantallaEstadisticas(); pestana = 'historial';
   } else if (partes[0] === 'historial') {
     contenido = pantallaHistorial(); pestana = 'historial';
   } else if (partes[0] === 'novedades') {
@@ -1390,7 +1411,156 @@ function seccionMes(direccion) {
 function pantallaHistorial() {
   return h('main', null,
     cabecera('Historial', null, AYUDAS.historial),
+    enlaceEstadisticas(),
     seccionMes(0),
+    pie());
+}
+
+/* ---------- Racha y estadísticas (ver docs/estadisticas.md) ---------- */
+
+/* Cómo cuenta un día cerrado para la racha: 'suma' (todas las importantes hechas), 'rompe' (falta alguna importante)
+   o null (neutro: día libre de tareas, día sin tareas o día sin ninguna tarea importante). */
+function efectoEnRacha(dia) {
+  if (dia.libre || dia.tareas.length === 0) return null;
+  const importantes = dia.tareas.filter((t) => t.importante);
+  if (importantes.length === 0) return null;
+  return importantes.every((t) => t.hecha) ? 'suma' : 'rompe';
+}
+
+/* Racha actual y mejor racha, en días. El día de hoy, que sigue abierto, suma en cuanto están hechas todas sus importantes. */
+function calcularRacha(estado) {
+  const hoy = estado || estadoHoy();
+  let corrida = 0, mejor = 0;
+  datos.historial.slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).forEach((dia) => {
+    const efecto = efectoEnRacha(dia);
+    if (efecto === 'suma') { corrida++; if (corrida > mejor) mejor = corrida; } else if (efecto === 'rompe') corrida = 0;
+  });
+  const hoySuma = !hoy.libre && hoy.hayImportantes && hoy.importantesPendientes === 0;
+  const actual = corrida + (hoySuma ? 1 : 0);
+  return { actual, mejor: Math.max(mejor, actual) };
+}
+
+/* Fila de la pantalla Hoy con la racha actual. */
+function filaRacha(n) {
+  return h('div', { class: 'racha' }, icono('racha'), h('span', null, 'Racha de ', h('strong', null, String(n)), n === 1 ? ' día' : ' días'));
+}
+
+/* Fila de Historial que lleva a las estadísticas y resume la racha. */
+function enlaceEstadisticas() {
+  const r = calcularRacha();
+  const resumen = datos.historial.length
+    ? 'Racha de ' + r.actual + (r.actual === 1 ? ' día' : ' días') + ' · mejor ' + r.mejor
+    : 'Racha y cumplimiento del año';
+  return h('a', { class: 'fila fila-enlace', href: '#/estadisticas' },
+    h('span', { class: 'fila-texto' }, h('strong', null, 'Estadísticas'), h('span', { class: 'texto' }, resumen)),
+    icono('adelante'));
+}
+
+const NOMBRES_MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+let anioVisto = null; // año que enseñan las estadísticas; null = el actual
+
+/* Cifras de un año a partir de los días cerrados. Solo cuentan los días cumplidos o fallados: no los libres de tareas ni los sin tareas. */
+function estadisticasDelAnio(anio) {
+  const meses = [], tareas = {};
+  let diasCumplidos = 0, diasFallados = 0, hechas = 0, total = 0;
+  datos.historial.slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).forEach((dia) => {
+    if (dia.fecha.slice(0, 4) !== String(anio)) return;
+    const estado = estadoDia(dia);
+    if (estado !== 'cumplido' && estado !== 'fallado') return;
+    const m = Number(dia.fecha.slice(5, 7)) - 1;
+    if (!meses[m]) meses[m] = { cumplidos: 0, fallados: 0, hechas: 0, total: 0 };
+    const mes = meses[m];
+    if (estado === 'cumplido') { mes.cumplidos++; diasCumplidos++; } else { mes.fallados++; diasFallados++; }
+    dia.tareas.forEach((t) => {
+      mes.total++; total++;
+      if (t.hecha) { mes.hechas++; hechas++; }
+      if (!tareas[t.id]) tareas[t.id] = { id: t.id, nombre: t.nombre, importante: t.importante, dias: 0, fallos: 0 };
+      const x = tareas[t.id];
+      x.nombre = t.nombre; x.importante = t.importante; x.dias++; // se queda con el nombre más reciente
+      if (!t.hecha) x.fallos++;
+    });
+  });
+  return { meses, tareas: Object.values(tareas), diasCumplidos, diasFallados, hechas, total };
+}
+
+/* Barra horizontal que se llena con una animación suave. */
+function barraEstadistica(fraccion, etiqueta, esFallo) {
+  const relleno = h('span', { class: 'progreso-relleno' + (esFallo ? ' fallo' : '') });
+  relleno.style.transform = 'scaleX(0)';
+  requestAnimationFrame(() => requestAnimationFrame(() => { relleno.style.transform = 'scaleX(' + fraccion + ')'; }));
+  return h('div', {
+    class: 'progreso-pista', role: 'progressbar', 'aria-label': etiqueta,
+    'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(fraccion * 100)),
+  }, relleno);
+}
+
+function cifra(etiqueta, valor, unidad, oscura) {
+  return h('div', { class: 'cifra' + (oscura ? ' oscura' : '') },
+    h('span', { class: 'cifra-etiqueta' }, etiqueta),
+    h('strong', null, String(valor), unidad ? h('small', null, ' ' + unidad) : null));
+}
+
+function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+
+/* Parte de la pantalla que depende del año: cumplimiento, meses y tareas que más fallas.
+   «direccion» (-1, 0 o 1) = hacia dónde se desliza al cambiar de año. */
+function seccionAnio(direccion, anios) {
+  const e = estadisticasDelAnio(anioVisto);
+  const cambiarAnio = (delta) => {
+    anioVisto = anios[anios.indexOf(anioVisto) + delta];
+    seccion.replaceWith(seccionAnio(delta, anios));
+  };
+  const i = anios.indexOf(anioVisto);
+  const flecha = (delta, ic, texto, desactivada) => h('button', {
+    type: 'button', 'aria-label': texto, disabled: desactivada, onclick: () => cambiarAnio(delta),
+  }, icono(ic));
+  const nav = h('div', { class: 'cal-nav' },
+    flecha(-1, 'atras', 'Año anterior', i <= 0),
+    h('span', { class: 'cal-titulo', 'aria-live': 'polite' }, String(anioVisto)),
+    flecha(1, 'adelante', 'Año siguiente', i >= anios.length - 1));
+  const partes = [nav];
+  if (e.total === 0) {
+    partes.push(tarjetaMensaje('Sin datos en ' + anioVisto, 'Aquí aparecerán los días cumplidos y fallados cuando se cierren.'));
+  } else {
+    const pct = Math.round(e.hechas / e.total * 100);
+    partes.push(h('div', { class: 'cifra' },
+      h('span', { class: 'cifra-etiqueta' }, 'Cumplimiento de ' + anioVisto),
+      h('strong', null, pct + ' %'),
+      h('span', { class: 'texto' }, plural(e.diasCumplidos, 'día cumplido', 'días cumplidos') + ' · ' + plural(e.diasFallados, 'día fallado', 'días fallados'))));
+    const filasMes = [];
+    e.meses.forEach((mes, m) => {
+      const p = mes.hechas / mes.total;
+      filasMes.push(h('li', { class: 'est-fila' },
+        h('div', { class: 'est-cab' }, h('strong', null, NOMBRES_MES[m]), h('span', null, Math.round(p * 100) + ' %')),
+        barraEstadistica(p, 'Cumplimiento de ' + NOMBRES_MES[m].toLowerCase(), false),
+        h('span', { class: 'texto' }, plural(mes.cumplidos, 'cumplido', 'cumplidos') + ' · ' + plural(mes.fallados, 'fallado', 'fallados'))));
+    });
+    partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Cumplimiento por mes'), h('ul', { class: 'est-lista' }, filasMes)));
+    const falladas = e.tareas.filter((x) => x.fallos > 0)
+      .sort((a, b) => b.fallos - a.fallos || b.fallos / b.dias - a.fallos / a.dias || a.nombre.localeCompare(b.nombre, 'es')).slice(0, 5);
+    partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Tareas que más fallas'),
+      falladas.length
+        ? h('ul', { class: 'est-lista' }, falladas.map((x) => h('li', { class: 'est-fila' },
+          h('div', { class: 'est-cab' },
+            h('span', { class: 'est-nombre' }, h('strong', null, x.nombre), x.importante ? h('span', { class: 'etiqueta' }, 'Importante') : null),
+            h('span', null, x.fallos + ' de ' + x.dias + (x.dias === 1 ? ' día' : ' días'))),
+          barraEstadistica(x.fallos / x.dias, 'Días fallados de «' + x.nombre + '»', true))))
+        : h('p', { class: 'vacio' }, 'Ninguna tarea fallada este año.')));
+  }
+  const seccion = h('div', { class: 'est-anio' + (direccion > 0 ? ' desde-der' : direccion < 0 ? ' desde-izq' : '') }, partes);
+  return seccion;
+}
+
+function pantallaEstadisticas() {
+  const actual = diaLogico(ahora()).getFullYear();
+  const anios = [...new Set(datos.historial.map((d) => Number(d.fecha.slice(0, 4))).concat(actual))].sort((a, b) => a - b);
+  if (anioVisto === null || !anios.includes(anioVisto)) anioVisto = actual;
+  const racha = calcularRacha();
+  return h('main', null,
+    h('a', { class: 'volver', href: '#/historial' }, icono('atras'), 'Historial'),
+    cabecera('Estadísticas', null, AYUDAS.estadisticas),
+    h('div', { class: 'cifras' }, cifra('Racha actual', racha.actual, racha.actual === 1 ? 'día' : 'días', true), cifra('Mejor racha', racha.mejor, racha.mejor === 1 ? 'día' : 'días')),
+    seccionAnio(0, anios),
     pie());
 }
 

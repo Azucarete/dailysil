@@ -19,7 +19,7 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 - `sinTareas`: ese día no había ninguna tarea.
 - `cumplido`: todas las tareas hechas. Un día **sin trabajo** entra aquí o en `fallado` como cualquier otro.
 - `fallado`: falta alguna, aunque solo sea una normal (es lo que pide la especificación: día incompleto = fallado).
-- El estado **no se guarda**, se calcula desde las tareas. La racha (paso 7) se calculará aparte con el criterio decidido: un día suma si todas las **importantes** están hechas; los días `libre` y `sinTareas` ni suman ni rompen. Por eso cada fila del historial muestra también «importantes X de Y».
+- El estado **no se guarda**, se calcula desde las tareas. La racha (0.7.0, ver `docs/estadisticas.md`) se calcula aparte: un día suma si todas las **importantes** están hechas; los días `libre`, `sinTareas` y los que no tienen importantes ni suman ni rompen. Por eso cada fila del historial muestra también «importantes X de Y».
 
 ## Pantalla Historial
 - Cuarta pestaña de la barra. Se organiza **por meses** (`seccionMes`): arriba el calendario del mes y debajo la lista de los días cerrados de ese mes, del más reciente al más antiguo.
@@ -35,4 +35,4 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 Con `window.__ahoraPrueba = '2026-12-25T01:01'` y `cerrarDiasPasados()` en la consola del navegador se pueden simular cierres (ver `docs/hoy.md`).
 
 ## Pendiente
-Racha y gráficas (paso 7). Los días libres (0.5.0) se guardan en el día cerrado con `libre: true`; la racha y las gráficas deben tratarlos aparte.
+La racha y las estadísticas del año ya están (0.7.0, `docs/estadisticas.md`); se llega desde la fila «Estadísticas» que hay al principio de esta pantalla. Las gráficas por franja (comparar mañana, tarde y noche) quedan como idea para más adelante.
