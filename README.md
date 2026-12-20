@@ -1,0 +1,77 @@
+# DailySil
+
+Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
+
+**Estado:** en desarrollo. La versión actual (0.1.0) es el esqueleto instalable; las funciones llegarán por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+
+Web: <https://azucarete.github.io/dailysil/>
+
+## Qué hará
+
+- Tareas diarias en cadena, organizadas por franja (mañana, tarde y noche) y por día de la semana.
+- Cada tarea se marca como importante o normal; las importantes se destacan.
+- Tareas semanales fijas en un día concreto.
+- Cierre de día: un día incompleto queda registrado como fallado y no puede modificarse después.
+- Días libres y vacaciones, declarados con antelación, que no cuentan como fallo ni como acierto.
+- Racha, calendario y gráficas anuales.
+- Copia de seguridad de los datos.
+
+La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).
+
+## Instalación en iPhone
+
+1. Abrir <https://azucarete.github.io/dailysil/> en **Safari**.
+2. Pulsar el botón de compartir y elegir **Añadir a pantalla de inicio**.
+3. Abrir DailySil desde el icono que aparece en la pantalla de inicio.
+
+Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de uso.
+
+## Cómo funciona
+
+- Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
+- Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
+- Funciona sin conexión. Con conexión se actualiza sola: ver [docs/actualizaciones.md](docs/actualizaciones.md).
+
+Limitaciones conocidas: una web instalada en iPhone no puede bloquear el uso del móvil ni lanzar avisos a hora fija de forma fiable, y no es posible impedir que se cambie la hora del dispositivo.
+
+## Desarrollo local
+
+Requisitos: Python 3 (solo para servir los archivos).
+
+```powershell
+python -m http.server 8766 --directory app
+```
+
+Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/generar_iconos.py`.
+
+## Estructura
+
+```
+app/                 La aplicación (es lo que se publica)
+docs/                Documentación de diseño, datos y actualizaciones
+scripts/             Utilidades (generación de iconos)
+.github/workflows/   Publicación automática en GitHub Pages
+ESPECIFICACION.md    Qué hace la app y decisiones tomadas
+NOTAS.md             Estado del trabajo y tareas pendientes
+CHANGELOG.md         Historial de versiones
+```
+
+## Publicación
+
+Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente en GitHub Pages mediante el workflow [pages.yml](.github/workflows/pages.yml). Cada versión nueva sube `CACHE` en `app/sw.js` y `APP_VERSION` en `app/app.js`, y añade su entrada al [CHANGELOG](CHANGELOG.md).
+
+## Hoja de ruta
+
+1. Esqueleto instalable (versión 0.1.0).
+2. Crear y editar tareas.
+3. Pantalla «Hoy» con la cadena de tareas.
+4. Cierre de día e historial.
+5. Días libres y vacaciones.
+6. Reordenar la rutina.
+7. Calendario, racha y estadísticas.
+8. Copia de seguridad.
+9. Pulido y atajo para abrir la app por la mañana.
+
+## Licencia
+
+[MIT](LICENSE).

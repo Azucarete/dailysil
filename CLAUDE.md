@@ -1,0 +1,46 @@
+# DailySil
+
+App personal de rutinas diarias para iPhone. Tareas en cadena: no se pasa a la siguiente sin completar la anterior. Historial anual con gráficas. Lee `ESPECIFICACION.md` para el detalle y `NOTAS.md` para saber en qué punto estamos.
+
+## Tecnologías
+- Web app instalable (PWA) en HTML, CSS y JavaScript planos. Sin frameworks ni paso de compilación.
+- Datos en `localStorage` del móvil. Sin servidor ni cuentas.
+- Publicada en GitHub Pages desde la carpeta `app/` con un workflow (`.github/workflows/pages.yml`): <https://azucarete.github.io/dailysil/>.
+
+## Cómo ejecutar
+```powershell
+python -m http.server 8766 --directory app
+```
+Abrir `http://localhost:8766` en el navegador.
+
+## Estructura
+```
+ESPECIFICACION.md   Qué hace la app y decisiones tomadas
+CLAUDE.md           Este archivo
+NOTAS.md            Lo hecho y lo pendiente (actualizar al final de cada sesión)
+README.md           Presentación pública del proyecto; CHANGELOG.md historial de versiones
+app/                La app (index.html, styles.css, app.js, sw.js, manifest, icons/)
+docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md
+scripts/            generar_iconos.py
+```
+Lee los archivos de `docs/` solo cuando haga falta.
+
+## Reglas del proyecto
+- Explícame TODO en español, de forma sencilla y sin jerga. Sin excepciones. El usuario no sabe programar.
+- Avanza por partes pequeñas: primero lo mínimo que funcione y después se añade.
+- Antes de tocar nada, di qué archivo y qué parte vas a cambiar y por qué, y espera confirmación.
+- Al modificar código existente, muestra solo las funciones cambiadas con su contexto mínimo, no el archivo entero.
+- Si algo falla al compilar o ejecutar, da solo los errores relevantes, no todo el registro.
+- Al acabar una tarea, recuerda al usuario hacer /clear (y /compact si la sesión se alarga).
+- GitHub (`Azucarete/dailysil`, público): el usuario autorizó que hagas commit, push y publicación sin pedirlo cada vez. Mensajes de commit claros y en español. Nunca subas datos personales.
+- Mantén GitHub al día y profesional: `README.md`, `CHANGELOG.md` (una entrada por versión), etiqueta `vX.Y.Z` y release con las mismas notas. Sin emojis en nada de esto.
+- Actualiza `NOTAS.md` al final de cada sesión, y README o estos archivos si cambia algo de uso o mantenimiento.
+
+## Reglas técnicas
+- Idioma de la app, comentarios y documentación: español.
+- Sin emojis en ningún sitio. Iconos SVG propios definidos en el código.
+- Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML`.
+- Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1.
+- Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).
+- Los datos guardados llevan versión (`dailysil.datos.v1`). Si cambia su forma, escribir una migración: nunca perder el historial del usuario.
+- Un día cerrado no se puede modificar. Los días libres solo se declaran antes o el mismo día.

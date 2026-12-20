@@ -1,0 +1,12 @@
+# Changelog
+
+Todos los cambios relevantes de este proyecto se documentan aquí.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
+
+## [0.1.0] - 2026-12-20
+
+### Añadido
+- Esqueleto de la aplicación instalable (PWA): pantalla inicial, manifiesto, iconos y service worker.
+- Sistema de actualización automática: la app busca versión nueva al abrirse y se recarga sola.
+- Publicación automática en GitHub Pages.
+- Documentación inicial: especificación, notas de trabajo y guías de diseño, datos y actualizaciones.

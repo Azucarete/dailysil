@@ -1,0 +1,50 @@
+# DailySil: especificación
+
+## Objetivo
+App personal para el móvil que recuerda cada día las tareas de la rutina (lavarse los dientes, hacer la cama, ir a trabajar...) y **no deja avanzar a la siguiente hasta completar la anterior**. Sirve para crear hábito y, a final de año, tener un historial con gráficas de lo que se ha cumplido y lo que no.
+
+- Usuario: solo yo, de momento.
+- Dispositivo: iPhone. Se usa casi siempre en el móvil.
+- Nombre: DailySil.
+
+## Funciones imprescindibles (versión 1)
+1. **Tareas diarias en cadena.** Se ve la tarea actual; la siguiente no se desbloquea hasta completar la anterior.
+2. **Tareas por día de la semana.** Cada tarea indica en qué días aparece (por ejemplo, ir a trabajar solo de lunes a viernes).
+3. **Franjas del día.** Mañana (6:00 a 13:00), tarde (13:00 a 20:00) y noche (20:00 a 01:00 como muy tarde). Cada tarea pertenece a una franja.
+4. **Importante o normal.** Cada tarea se marca con una de las dos. Las importantes se ven de forma muy clara y son las que "sí o sí" hay que hacer.
+5. **Tareas semanales fijas.** Son tareas con un único día de la semana asignado (es la misma función que el punto 2, no necesita un tipo aparte).
+6. **Orden fijo pero editable.** Yo decido el orden y puedo cambiarlo cuando mi rutina cambie.
+7. **Cierre de día.** Si no se completa todo, el día queda cerrado y se marca como fallado. No se puede marcar nada de un día ya pasado (para no hacer trampa).
+8. **Historial.** Se guarda cada día: qué tareas se hicieron y cuáles no.
+9. **Días libres y vacaciones.** Se declaran **antes** o el mismo día, nunca después. No cuentan como fallo ni como acierto y salen aparte en las gráficas. Se puede marcar un día suelto o un rango. Las tareas pueden marcarse como "solo días de trabajo" (en un día libre desaparecen, y siguen las demás).
+10. **Presión visible.** Pantalla de inicio con las tareas importantes pendientes y la racha de días seguidos; los días fallados se ven en rojo en el calendario y no se pueden cambiar.
+
+## Funciones para más adelante
+- Estadísticas y gráficas anuales (porcentaje de cumplimiento, rachas, tareas que más se fallan, comparación por mes y por franja).
+- Copia de seguridad: exportar e importar los datos en un archivo.
+- Atajo de iPhone que abra la app sola a una hora fija por la mañana.
+- Tema oscuro.
+
+## Lo que NO haremos
+- Bloquear el móvil o impedir usar otras apps: iOS no lo permite.
+- Avisos a horas programadas desde la propia app: una web instalada en iPhone no puede hacerlo de forma fiable.
+- Marcar tareas o días ya pasados.
+- Sincronizar con otros dispositivos o cuentas (los datos están solo en el móvil).
+
+## Decisiones tomadas
+| Tema | Decisión |
+|------|----------|
+| Tipo de app | Web app instalable (PWA), como Buschedule. Sin App Store. |
+| Tecnología | HTML, CSS y JavaScript planos, sin frameworks ni compilación. |
+| Datos | En el propio móvil (`localStorage`). Sin servidor, sin cuentas. |
+| Idioma | Español. |
+| Estilo | Referencia Bevel (`refero-styles/bevel-c0717d1a.md`). Sin emojis; iconos SVG propios. Detalles en `docs/diseno.md`. |
+| Actualizaciones | Mismo sistema que Buschedule (ver `docs/actualizaciones.md`). |
+| Presión | Sin bloqueo: pantalla de tarea única, importantes muy visibles, racha, calendario con días fallados. |
+| Avisos | Opcional: atajo de iPhone para abrir la app al levantarme. |
+
+## Dudas abiertas (se resuelven al llegar al paso correspondiente)
+- ¿Cuándo se cierra el día exactamente? Propuesta: a la 01:00 (fin de la franja de noche).
+- Una tarea de tarde, ¿se ve bloqueada por la mañana o directamente no aparece hasta su franja?
+- ¿Un día se considera cumplido con todas las tareas, o solo con las importantes? Propuesta: la racha cuenta solo las importantes y las gráficas muestran las dos.
+- Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.

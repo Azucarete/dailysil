@@ -1,0 +1,52 @@
+/* DailySil: estilos. Referencia visual: Bevel (ver docs/diseno.md). */
+:root {
+  --papel: #ffffff;
+  --tinta: #222326;
+  --carbon: #1f2025;
+  --nube: #ebf0f8;
+  --gris: #5f6165;        /* texto secundario: contraste suficiente sobre blanco */
+  --verde: #31ce01;
+  --fuente: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.2px;
+}
+
+.texto { margin: 0; color: var(--gris); }
+
+.tarjeta {
+  background: var(--nube);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.tarjeta p { margin: 0; }
+
+.pie { color: var(--gris); font-size: 14px; text-align: center; padding-top: 16px; }
