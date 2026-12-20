@@ -39,7 +39,8 @@ Lee los archivos de `docs/` solo cuando haga falta.
 ## Reglas técnicas
 - Idioma de la app, comentarios y documentación: español.
 - Sin emojis en ningún sitio. Iconos SVG propios definidos en el código.
-- Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML`.
+- Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML` (única excepción: el marcado SVG estático de `icono()` en `app.js`; los iconos nuevos se añaden al objeto `ICONOS`).
+- Cada versión con cambios visibles añade su entrada en `NOVEDADES` (`app.js`): es el texto del aviso que ve el usuario al actualizar.
 - Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1.
 - Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).
 - Los datos guardados llevan versión (`dailysil.datos.v1`). Si cambia su forma, escribir una migración: nunca perder el historial del usuario.

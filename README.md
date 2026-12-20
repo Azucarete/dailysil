@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.1.0) es el esqueleto instalable; las funciones llegarán por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.2.0) permite crear, editar y borrar las tareas de la rutina; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -30,7 +30,7 @@ Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de
 
 - Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
 - Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
-- Funciona sin conexión. Con conexión se actualiza sola: ver [docs/actualizaciones.md](docs/actualizaciones.md).
+- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades: ver [docs/actualizaciones.md](docs/actualizaciones.md).
 
 Limitaciones conocidas: una web instalada en iPhone no puede bloquear el uso del móvil ni lanzar avisos a hora fija de forma fiable, y no es posible impedir que se cambie la hora del dispositivo.
 
@@ -62,8 +62,8 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 
 ## Hoja de ruta
 
-1. Esqueleto instalable (versión 0.1.0).
-2. Crear y editar tareas.
+1. Esqueleto instalable (versión 0.1.0). Hecho.
+2. Crear y editar tareas, y aviso de novedades al actualizar (versión 0.2.0). Hecho.
 3. Pantalla «Hoy» con la cadena de tareas.
 4. Cierre de día e historial.
 5. Días libres y vacaciones.

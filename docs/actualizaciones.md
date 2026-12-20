@@ -9,7 +9,16 @@ Se copia el sistema de Buschedule (`D:\Proyectos CLAUDE\Buschedule`), que ya fun
 4. Al abrir la app y cada vez que vuelve a primer plano se llama a `reg.update()`, que busca versión nueva.
 5. Cuando se activa un service worker nuevo (`controllerchange`), la app se **recarga sola**. En la primera instalación no se recarga.
 
+## Aviso de novedades
+Al actualizarse, `mostrarNovedades()` (en `app.js`) enseña una ventana con los cambios. Guarda en `localStorage` (`dailysil.version.vista`) la última versión que el usuario ya vio, y muestra las novedades de todas las versiones posteriores a esa. El texto sale del objeto `NOVEDADES` de `app.js`: **en cada versión con cambios visibles hay que añadir su entrada**, en español y con frases sencillas. Una versión sin entrada no muestra ventana.
+
+Limitación: no se distingue una primera instalación de una actualización, así que en una instalación nueva también saldrá la ventana una vez.
+
+## Recarga aplazada
+Si llega una versión nueva mientras hay un formulario abierto, la app no se recarga en ese momento (se perdería lo escrito): espera a que el usuario salga del formulario.
+
 ## Lo que hay que hacer en cada versión
+- Añadir la entrada en `NOVEDADES` (`app.js`) si hay cambios que el usuario deba conocer.
 - Subir `CACHE` en `sw.js` (por ejemplo `dailysil-v2`). Si no cambia, el iPhone puede no detectar la versión nueva.
 - Subir `APP_VERSION` en `app.js` (se muestra en el pie, así se comprueba de un vistazo qué versión tiene el móvil).
 - Si cambia la lista `SHELL` de archivos, añadir los nuevos.

@@ -1,14 +1,18 @@
-# Datos (borrador, se concreta en los pasos 2 y 4)
+# Datos (la parte del historial es un borrador y se concreta en el paso 4)
 
-Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo `version`. Si cambia la forma, se escribe una migración y se sube a `v2`; nunca se descarta el historial.
+Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo `version`. Si cambia la forma, se escribe una migración y se sube a `v2`; nunca se descarta el historial. Si al leer los datos están dañados, se copian a `dailysil.datos.v1.corrupto` antes de empezar de cero.
 
-## Tarea (la rutina)
-- `id`, `nombre`
+Otra clave: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario.
+
+Forma actual: `{ "version": 1, "tareas": [ ... ] }`.
+
+## Tarea (la rutina) — implementado en 0.2.0
+- `id` (texto único), `nombre` (hasta 60 caracteres)
 - `franja`: `manana` (6:00-13:00), `tarde` (13:00-20:00), `noche` (20:00-01:00)
-- `dias`: lista de días de la semana en que aparece (una tarea semanal fija tiene solo uno)
-- `importante`: sí o no
-- `soloTrabajo`: sí o no (desaparece en días libres)
-- `orden`: posición dentro del día
+- `dias`: lista de números de día de JavaScript (0 = domingo, 1 = lunes ... 6 = sábado). Una tarea semanal fija tiene solo uno
+- `importante`: verdadero o falso
+- `soloTrabajo`: verdadero o falso (desaparece en días libres)
+- `orden`: posición dentro de su franja. Al cambiar de franja pasa al final de la nueva. El cambio manual de orden llega en el paso 6
 
 ## Día cerrado (historial)
 - `fecha` (ISO, por ejemplo `2026-12-21`)
