@@ -5,8 +5,10 @@
 - 2026-12-20: paso 1 hecho (versión 0.1.0). Esqueleto instalable en `app/` (pantalla mínima, manifiesto, service worker copiado del modelo de Buschedule, iconos generados con `scripts/generar_iconos.py`). Probado en local: el service worker se activa y la caché `dailysil-v1` se crea.
 - 2026-12-20: repositorio `Azucarete/dailysil` con README, CHANGELOG, licencia MIT y workflow de GitHub Pages.
 
+- 2026-12-20: app instalada en el iPhone. Publicada la 0.1.1 como prueba de actualización automática.
+
 ## Pendiente
-- Comprobar en el iPhone: instalar desde Safari y, después, probar una actualización (subir a 0.1.1 y ver que llega sola).
+- Confirmar en el iPhone que la 0.1.1 llega sola (el pie debe decir "Versión 0.1.1").
 - Paso 2: crear y editar tareas (nombre, franja, días, importante o normal, solo días de trabajo).
 - Paso 3: pantalla "Hoy" con la cadena de tareas.
 - Paso 4: cierre de día e historial.

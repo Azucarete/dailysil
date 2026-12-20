@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.1.1] - 2026-12-20
+
+### Cambiado
+- Versión de prueba para comprobar que la actualización automática llega al iPhone sin reinstalar. Sin cambios visibles salvo el número de versión.
+
 ## [0.1.0] - 2026-12-20
 
 ### Añadido

@@ -1,5 +1,5 @@
 /* DailySil: aplicación. Versión 0.1.0 = esqueleto instalable (sin funciones todavía). */
-const APP_VERSION = '0.1.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+const APP_VERSION = '0.1.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Crea un elemento. El texto siempre se inserta con textContent, nunca con innerHTML. */
 function h(etiqueta, atributos, ...hijos) {
