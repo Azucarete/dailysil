@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.2.7 = Novedades pasa a ser una pantalla propia. */
-const APP_VERSION = '0.2.7'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.8 = título compacto fijo (con «?») al bajar en cualquier pantalla. */
+const APP_VERSION = '0.2.8'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
-/* Novedades que se muestran al actualizar y en la pantalla «Novedades». Añade una entrada por versión con cambios visibles. */
+/* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.2.8': [
+    'Al bajar por una pantalla, el título se queda arriba en una barra fina, con su botón «?» pequeño.',
+  ],
   '0.2.7': [
     'Novedades ahora es una pantalla propia de la barra inferior, con una tarjeta por versión, en lugar de una ventana.',
   ],
@@ -218,16 +221,19 @@ function textoFecha() {
 /* ---------- Piezas de pantalla ---------- */
 
 /* Título de pantalla con, a la derecha, el botón «?» que abre la ayuda. */
+let cabeceraActual = null; // título y ayuda de la pantalla visible, para la barra de título compacto
+
 function cabecera(titulo, subtitulo, ayuda) {
+  cabeceraActual = { titulo, ayuda };
   return h('header', { class: 'cabecera' },
     h('div', { class: 'cabecera-fila' }, h('h1', null, titulo), ayuda ? botonAyuda(ayuda) : null),
     subtitulo ? h('p', { class: 'texto' }, subtitulo) : null
   );
 }
 
-function botonAyuda(ayuda) {
+function botonAyuda(ayuda, pequeno) {
   return h('button', {
-    type: 'button', class: 'ayuda', 'aria-label': 'Ayuda sobre esta pantalla',
+    type: 'button', class: 'ayuda' + (pequeno ? ' pequeno' : ''), 'aria-label': 'Ayuda sobre esta pantalla',
     onclick: () => abrirHoja({ titulo: ayuda.titulo, contenido: ayuda.parrafos.map((p) => h('p', { class: 'parrafo' }, p)), textoBoton: 'Entendido' }),
   }, h('span', { 'aria-hidden': 'true' }, '?'));
 }
@@ -483,7 +489,31 @@ function hayFormularioAbierto() { return /^#\/rutina\/./.test(location.hash); }
 
 let recargaPendiente = false;
 
+/* Barra fina con el título pequeño y el «?», que aparece cuando el título grande sale de la pantalla al bajar. */
+let observadorTitulo = null;
+
+function iniciarTituloCompacto(contenido) {
+  if (observadorTitulo) observadorTitulo.disconnect();
+  const anterior = document.querySelector('.titulo-fijo');
+  if (anterior) anterior.remove();
+  const titulo = contenido.querySelector('h1');
+  if (!cabeceraActual || !titulo || !('IntersectionObserver' in window)) return;
+  const barraTitulo = h('div', { class: 'titulo-fijo' },
+    h('span', { class: 'titulo-fijo-texto', 'aria-hidden': 'true' }, cabeceraActual.titulo),
+    cabeceraActual.ayuda ? botonAyuda(cabeceraActual.ayuda, true) : null
+  );
+  barraTitulo.inert = true; // mientras está oculta no se puede tocar ni enfocar
+  document.body.append(barraTitulo);
+  observadorTitulo = new IntersectionObserver(([e]) => {
+    const visible = !e.isIntersecting && e.boundingClientRect.top < 0;
+    barraTitulo.classList.toggle('visible', visible);
+    barraTitulo.inert = !visible;
+  }, { rootMargin: '-60px 0px 0px 0px' }); // 60 px = alto de la barra compacta
+  observadorTitulo.observe(titulo);
+}
+
 function render() {
+  cabeceraActual = null;
   const partes = location.hash.replace(/^#\/?/, '').split('/');
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
@@ -498,6 +528,7 @@ function render() {
   contenido.classList.add('entra');
   document.getElementById('app').replaceChildren(contenido, pestana ? barra(pestana) : '');
   window.scrollTo(0, 0);
+  iniciarTituloCompacto(contenido);
   if (avisoPendiente) {
     const aviso = avisoPendiente;
     avisoPendiente = null;

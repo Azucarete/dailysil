@@ -38,6 +38,11 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Barra inferior: Hoy, Rutina y Novedades, tres pantallas, siempre con icono y texto y el mismo ancho. Si se añade algo, mantener el patrón icono + texto.
 - Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
 
+## Título compacto
+- El título grande se desplaza con la pantalla. Cuando sale de la vista, aparece una barra fina fija arriba con el título pequeño y el «?» pequeño (`iniciarTituloCompacto` en `app.js`, con `IntersectionObserver`). Se anima con `opacity` y `transform`.
+- Toda pantalla que use `cabecera()` lo recibe sola; no hay que añadir nada. Mientras está oculta es `inert`.
+- No se usa un título fijo permanente: ocuparía sitio en pantallas cortas y repetiría lo que ya indica la barra inferior.
+
 ## Listas
 - En las filas de tareas, los días se muestran como siete letras pequeñas (L M X J V S D) con los activos rellenos; las propiedades («Importante», «Solo trabajo») son etiquetas a la derecha. Nada de frases con puntos medios.
 

@@ -24,6 +24,8 @@
 
 - 2026-12-20: versión 0.2.7: Novedades es una pantalla propia; añadida la entrada de la 0.2.6 que faltaba (regla nueva: toda versión lleva entrada en `NOVEDADES`).
 
+- 2026-12-20: versión 0.2.8: barra de título compacta con «?» pequeño al bajar. Probado en el navegador (aparece, desaparece, abre la ayuda, una sola barra por pantalla).
+
 ## Pendiente
 - Paso 3 (pantalla Hoy): dudas resueltas (ver `ESPECIFICACION.md`): las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Queda por decidir al diseñarla qué pasa con las tareas de una franja pasada. Además, el usuario pregunta si conviene un título fijo arriba en todas las pantallas (ver propuesta en la conversación).
 - Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).

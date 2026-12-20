@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.8] - 2026-12-20
+
+### Añadido
+- **Barra de título compacta**: al bajar por cualquier pantalla, cuando el título grande sale de la vista, aparece arriba una barra fina y desenfocada con el título pequeño y un botón «?» pequeño. Al volver arriba desaparece. Mientras está oculta no se puede tocar.
+
 ## [0.2.7] - 2026-12-20
 
 ### Cambiado
