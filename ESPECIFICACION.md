@@ -24,7 +24,6 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 ## Funciones para más adelante
 - Estadísticas y gráficas anuales: **ya están** el porcentaje de cumplimiento, las rachas, las tareas que más se fallan y la comparación por mes (0.7.0). Falta la comparación por franja. **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
 - Copia de seguridad: **hecha** (0.8.0): guardar y restaurar un archivo con los datos, y borrar el historial de prueba conservando rutina y días libres.
-- Atajo de iPhone que abra la app sola a una hora fija por la mañana.
 - Tema oscuro.
 
 ## Lo que NO haremos
@@ -43,7 +42,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 | Estilo | Referencia Bevel (`refero-styles/bevel-c0717d1a.md`). Sin emojis; iconos SVG propios. Detalles en `docs/diseno.md`. |
 | Actualizaciones | Mismo sistema que Buschedule (ver `docs/actualizaciones.md`). |
 | Presión | Sin bloqueo: pantalla de tarea única, importantes muy visibles, racha, calendario con días fallados. |
-| Avisos | Opcional: atajo de iPhone para abrir la app al levantarme. |
+| Avisos | Ninguno: el usuario abre la app a diario (decidido el 2026-12-20, sin atajo de iPhone). |
 
 ## Decisiones del paso 3 (tomadas el 2026-12-20)
 - **Tareas de otras franjas:** una tarea aparece en la pantalla Hoy cuando llega su franja. Por la mañana solo se ven las tareas de la mañana; las de tarde y noche aparecen a su hora.
@@ -58,10 +57,15 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 ## Decisiones del paso 5 (2026-12-20)
 - **Dos tipos de día libre** (corregido el mismo día por el usuario; la 0.5.x los trataba como uno solo y neutro). «Sin trabajo» cuenta como cualquier día salvo que desaparecen las tareas «solo días de trabajo». «Libre de tareas» no tiene rutina y no cuenta como fallo ni como acierto. Si un día es de los dos tipos, gana «libre de tareas».
 - **Solo hoy o el futuro**, nunca días pasados. El día de hoy, solo antes de las 12:00 (para los dos tipos).
-- **Dónde:** pantalla «Días libres» dentro de Rutina, con selector de tipo, botón rápido para hoy y formulario Desde/Hasta para vacaciones.
+- **Dónde:** pantalla «Días libres», dentro de «Más» (desde la 0.9.0), con dos botones rápidos para hoy (uno por tipo) y un formulario Desde/Hasta con selector de tipo para varios días.
 - Fines de semana: si ninguna tarea los incluye, son días «sin tareas» (neutros), no días libres.
 - Se puede **quitar** un día programado (con doble confirmación). Los que ya pasaron quedan en el historial.
 
 ## Dudas abiertas
 - Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.
+
+## Decisiones del paso 9 (2026-12-20)
+- **Barra inferior:** Hoy, Rutina, Historial y **Más**. Más reúne lo que no se usa a diario (Días libres, Copia de seguridad y Novedades); Rutina queda solo con las tareas.
+- **Icono definitivo:** la cadena de tareas (hecho, el que toca, bloqueado). Ver `docs/diseno.md`.
+- **Sin atajo de iPhone** para abrir la app por la mañana: el usuario la abre a diario por su cuenta.

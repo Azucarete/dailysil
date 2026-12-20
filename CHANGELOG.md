@@ -3,6 +3,22 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.9.0] - 2026-12-20
+
+### Añadido
+- **Botón «Más»** en la barra inferior (Hoy, Rutina, Historial y Más). Reúne Días libres, Copia de seguridad y Novedades; Rutina queda solo con las tareas. Las pantallas que cuelgan de «Más» llevan su enlace de vuelta.
+- **Icono definitivo**: la cadena de tareas (el punto hecho, el que toca y el bloqueado). Se genera con `scripts/generar_iconos.py`. En el iPhone hay que quitar la app de la pantalla de inicio y volver a añadirla para verlo.
+- **Dos botones rápidos para hoy** en Días libres, uno por tipo («Hoy: sin trabajo» y «Hoy: libre de tareas»), y un bloque «Varios días» con el selector de tipo y el formulario Desde/Hasta. Los botones se apagan según cómo esté hoy y, pasadas las 12:00, sale una sola nota.
+
+### Cambiado
+- Las franjas de Rutina se pliegan con una animación más fluida: una sola curva para la altura, el fundido y el deslizamiento, con las filas entrando una tras otra.
+- Los títulos de franja tienen esquinas redondeadas y un fondo suave al pulsarlos.
+- Se desactiva el recuadro gris de pulsación del iPhone, que se veía como un bloque oscuro.
+- Los nombres son coherentes en toda la app: «Libre de tareas» en la lista del Historial y en el resumen del calendario (antes «Libre»).
+- Las ayudas «?» están al día: la de Hoy explica la racha, la de Historial la fila de Estadísticas, la de Rutina remite a «Más» y la de Días libres explica los dos botones. Nueva ayuda para «Más».
+- En la copia de seguridad, el bloque del historial se llama «Empezar de cero», para no confundirlo con la pestaña.
+- Retirado de la especificación el atajo de iPhone para abrir la app por la mañana.
+
 ## [0.8.0] - 2026-12-20
 
 ### Añadido

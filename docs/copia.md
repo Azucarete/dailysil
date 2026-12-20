@@ -1,6 +1,6 @@
 # Copia de seguridad y borrado del historial
 
-Implementado en la 0.8.0 (`validarCopia`, `exportarCopia`, `restaurarCopia`, `borrarHistorial`, `pantallaCopia`, `enlaceCopia` en `app/app.js`). Se llega desde una fila «Copia de seguridad» en **Rutina** (`#/copia`; la pestaña activa sigue siendo Rutina).
+Implementado en la 0.8.0 (`validarCopia`, `exportarCopia`, `restaurarCopia`, `borrarHistorial`, `pantallaCopia`, `enlaceCopia` en `app/app.js`). Se llega desde una fila «Copia de seguridad» en **Más** (`#/copia`; antes de la 0.9.0, desde Rutina; la pestaña activa es Más).
 
 ## Por qué
 Los datos viven solo en el `localStorage` del móvil. Si el navegador los borra o se cambia de teléfono, se perderían tras un año de constancia. La copia es un archivo que la persona guarda donde quiera (en el iPhone, en la app Archivos).
@@ -15,7 +15,7 @@ Los datos viven solo en el `localStorage` del móvil. Si el navegador los borra 
 
 ## Guardar
 - `exportarCopia` crea el archivo y, si el navegador lo permite (`navigator.canShare` con archivos), abre el **menú de compartir**; en el iPhone se elige «Guardar en Archivos». Si no, lo descarga con un enlace temporal.
-- Si la persona cierra el menú de compartir no pasa nada y no se anota copia. Si sale bien, se guarda la fecha en `dailysil.copia.ultima` (clave aparte, no forma parte de los datos) y se muestra en la pantalla y en la fila de Rutina («Última copia: 20 dic»).
+- Si la persona cierra el menú de compartir no pasa nada y no se anota copia. Si sale bien, se guarda la fecha en `dailysil.copia.ultima` (clave aparte, no forma parte de los datos) y se muestra en la pantalla y en la fila de Más («Última copia: 20 dic»).
 - No hay recordatorios automáticos.
 
 ## Restaurar
@@ -25,6 +25,7 @@ Los datos viven solo en el `localStorage` del móvil. Si el navegador los borra 
 4. Al confirmar, `restaurarCopia` guarda lo de antes en `dailysil.datos.v1.anterior`, pone los datos de la copia y llama a `cerrarDiasPasados`: los días entre `cerradoHasta` de la copia y hoy se cierran **como no hechos**, igual que cuando no se abre la app (decisión coherente con la constancia; la tarjeta avisa de cuántos son).
 
 ## Borrar historial
+El bloque se llama «Empezar de cero» (para no confundirlo con la pestaña Historial).
 Para empezar de cero tras las pruebas (uso real desde enero de 2027, ver `NOTAS.md`). En el mismo sitio, con doble toque («Borrar» y luego «Confirmar», que se desarma a los 3 segundos). `borrarHistorial` guarda antes lo de antes en `dailysil.datos.v1.anterior`, y vacía `historial` y `hechas` y pone `cerradoHasta` a `null`. **No toca la rutina ni los días libres.** Al abrir la app no se inventan días: el primer cierre es el de hoy.
 
 ## Recuperar algo borrado por error

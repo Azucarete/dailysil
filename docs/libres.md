@@ -31,8 +31,10 @@ Migración 0.6.0: los rangos de la 0.5.x no tenían tipo y pasan a ser «sin tra
 - Como máximo un año seguido.
 
 ## Pantalla
-- Se llega desde **Rutina**, con una fila «Días libres» que resume lo próximo («Ahora: Lun, 21 dic (sin trabajo)»). No es una pestaña: la pestaña Rutina sigue marcada.
-- Arriba, un selector **Tipo de día** («Sin trabajo» / «Libre de tareas») con una línea que explica el tipo elegido, un botón rápido **«Hoy: sin trabajo»** o **«Hoy: libre de tareas»** (según el tipo; desactivado si hoy ya lo es) y un formulario **Desde / Hasta** con el selector de fecha del sistema. Si «Desde» pasa de «Hasta», este se ajusta solo.
+- Se llega desde **Más** (desde la 0.9.0; antes, desde Rutina), con una fila «Días libres» que resume lo próximo («Ahora: Lun, 21 dic (sin trabajo)»). No es una pestaña: la pestaña Más sigue marcada y el enlace de vuelta es «Más».
+- Bloque **Hoy** (desde la 0.9.0): dos botones, **«Hoy: sin trabajo»** y **«Hoy: libre de tareas»**, independientes del selector de abajo. Cada uno se apaga si hoy ya es de ese tipo («Hoy ya es un día sin trabajo»); si hoy ya es libre de tareas, también se apaga el de sin trabajo, porque «libre de tareas» manda. Se puede subir de «sin trabajo» a «libre de tareas». Pasadas las 12:00 se apagan los dos y sale una nota «Para hoy, solo hasta las 12:00.».
+- Bloque **Varios días**: un selector **Tipo de día** («Sin trabajo» / «Libre de tareas») con una línea que explica el tipo elegido y un formulario **Desde / Hasta** con el selector de fecha del sistema. Si «Desde» pasa de «Hasta», este se ajusta solo.
+- Un día puede tener a la vez un rango «sin trabajo» y otro «libre de tareas» (por ejemplo, unas vacaciones con un día de descanso): aparecen como dos filas y manda «libre de tareas».
 - Debajo, **Programados**: los rangos que no han terminado, con su tipo y los días («En curso · Sin trabajo · 8 días»), cada uno con **Quitar** (se pulsa dos veces; la segunda pide «Confirmar» durante 3 segundos).
 - Al añadir o quitar sale un aviso y el rango recién añadido se resalta (aunque se haya unido a otro).
 - Mientras se está en esta pantalla, la app no se redibuja sola al cambiar la franja o cerrar un día, para no borrar lo que se escribe (`hayFormularioAbierto`).

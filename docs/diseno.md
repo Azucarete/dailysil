@@ -35,8 +35,8 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 
 ## Hojas, barra y secciones plegables
 - Hojas (`abrirHoja`): el título y el botón principal («Cerrar» o «Entendido») quedan fijos y solo se desplaza el cuerpo (`.dialogo-cuerpo`). El usuario nunca debe tener que desplazarse para encontrar el botón. Las zonas con desplazamiento no muestran barra visible (`scrollbar-width: none`).
-- Barra inferior: Hoy, Rutina y Novedades, tres pantallas, siempre con icono y texto y el mismo ancho. Si se añade algo, mantener el patrón icono + texto.
-- Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
+- Barra inferior (desde 0.9.0): **Hoy, Rutina, Historial y Más**, siempre con icono y texto y el mismo ancho (86 px cada una). «Más» (icono de tres puntos) es una lista con lo que no se usa cada día: Días libres, Copia de seguridad y Novedades, que cuelgan de ella (la pestaña Más sigue marcada y su enlace de vuelta es «Más»). Rutina queda solo con las tareas. Si se añade una pantalla nueva, decidir si es de uso diario (pestaña) o no (fila de Más); mantener el patrón icono + texto.
+- Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. Desde 0.9.0 todo va con la misma curva (`cubic-bezier(.32, .72, 0, 1)`, 380 ms): la altura, el fundido y un pequeño deslizamiento vertical de las filas; al abrir cada fila entra 30 ms después de la anterior y al cerrar salen todas a la vez, más rápido (160 ms). Antes la altura y el fundido tenían tiempos distintos y las tareas desaparecían antes de que terminara el pliegue. El título de la franja es un botón de ancho completo con esquinas redondeadas y fondo suave mientras se pulsa. El estado se recuerda en `dailysil.ui.v1`.
 
 ## Historial
 - Cuarta pestaña de la barra (icono de calendario). Cada día cerrado es una fila-botón con fecha corta, «hechas de total · importantes» y su etiqueta de estado: Cumplido en negro, **Fallado en rojo** (`--rojo`) y Sin tareas en suave. Las etiquetas no se parten en dos líneas.
@@ -48,7 +48,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Hay dos tipos y se distinguen por el icono y el contorno, nunca por un color nuevo. **Sin trabajo**: icono de maletín (`sinTrabajo`) y, en el calendario, contorno gris **discontinuo**. **Libre de tareas**: icono de sombrilla (`libre`) y contorno gris **continuo**.
 - Banda «Día sin trabajo» en Hoy: fondo suave con contorno gris y el maletín. El día libre de tareas es una tarjeta de mensaje, no una banda, porque no hay cadena debajo.
 - En el calendario, un día libre de tareas es un círculo con contorno gris; si es hoy, contorno oscuro sobre fondo suave. Los días sin trabajo ya cerrados se ven como cualquier día (negro o rojo).
-- Pantalla `#/libres` (se llega desde Rutina): selector de tipo (con una línea que cambia según el tipo, como las ayudas del interruptor del formulario), botón de hoy que cambia de texto, dos selectores de fecha en dos columnas y la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
+- Pantalla `#/libres` (se llega desde Más). Bloque **Hoy**: dos botones claros, uno por tipo («Hoy: sin trabajo» y «Hoy: libre de tareas»), que se apagan solos si hoy ya es de ese tipo («Hoy ya es un día sin trabajo») y, pasadas las 12:00, con una sola nota «Para hoy, solo hasta las 12:00». Bloque **Varios días**: selector de tipo (con una línea que cambia según el tipo), dos selectores de fecha en dos columnas y «Añadir días libres». Debajo, la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
 
 ## Iconos de franja y etiqueta «Atrasada» (0.5.2)
 - Cada franja lleva un icono pequeño y gris de 20 px: sol (`manana`), sol bajo (`tarde`) y luna (`noche`). Se ven en el título de cada franja de Rutina (junto a la flecha, que es lo único que gira al plegar) y en la cabecera de la tarjeta de Hoy. No se usa ningún color por franja: el color solo significa cumplido, fallado o importante.
@@ -85,3 +85,11 @@ Una línea pequeña (13 px, gris) con cuatro puntos de 14 px que repiten los est
 - Una sola cosa principal por pantalla: en "Hoy", la tarea actual.
 - Las tareas importantes se distinguen sin depender solo del color (etiqueta de texto o forma).
 - Tema claro primero; oscuro más adelante.
+
+## Icono de la app (0.9.0)
+- Una cadena vertical de tres puntos sobre el carbón: arriba el **hecho** (círculo blanco con una marca), en medio el que **toca** (aro blanco) y abajo el **bloqueado** (aro tenue, 38 % de opacidad). La unión de arriba, ya recorrida, es blanca; la que llega al bloqueado comparte capa y opacidad con su aro (se pinta una sola vez para que no se sumen donde se tocan). Mismo grosor (3,6 sobre 100) en aros, uniones y marca.
+- Se genera con `python scripts/generar_iconos.py` (solo biblioteca estándar): `icon-192`, `icon-512`, `icon-maskable-512` (dibujo al 78 %, dentro de la zona segura) y `apple-touch-icon` (180, sin esquinas: iOS las redondea). Con un argumento escribe solo una vista previa.
+- El iPhone guarda el icono al añadir la app a la pantalla de inicio: para ver uno nuevo hay que quitarla y volver a añadirla, lo que puede borrar sus datos. Guardar antes una copia (`docs/copia.md`).
+
+## Pulsación en el iPhone
+- `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.

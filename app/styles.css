@@ -9,7 +9,7 @@
   --fuente: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } /* sin el recuadro gris que el iPhone dibuja al tocar: cada elemento tiene su propio efecto al pulsar */
 
 html, body {
   margin: 0;
@@ -126,23 +126,33 @@ button.pestana:active { background: var(--nube); }
 .franja h2 { display: block; }
 .franja-cab {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: 100%; min-height: 48px; padding: 0; border: 0; background: transparent;
-  text-align: left; cursor: pointer;
+  width: calc(100% + 16px); min-height: 48px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: 16px; background: transparent;
+  text-align: left; cursor: pointer; transition: background-color .2s;
 }
+.franja-cab:active { background: var(--nube); }
 .franja-cab .texto { font-size: 18px; font-weight: 400; letter-spacing: 0; }
 .franja-titulo { display: flex; align-items: center; gap: 8px; }
-.franja-titulo > .icono:first-child { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.franja-titulo > .icono:first-child { transition: transform .38s cubic-bezier(.32, .72, 0, 1); }
 .franja-cab[aria-expanded="false"] .franja-titulo > .icono:first-child { transform: rotate(-90deg); }
 .contador {
   display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px;
   background: var(--nube); font-size: 14px; font-weight: 600; letter-spacing: 0;
 }
 
-/* Cuerpo plegable: la altura se anima con filas de rejilla (de 1fr a 0fr) y un fundido. */
-.plegable { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
-.plegable.cerrada { grid-template-rows: 0fr; opacity: 0; }
+/* Cuerpo plegable: la altura se anima con filas de rejilla (de 1fr a 0fr). El fundido y el deslizamiento de las tareas
+   van con el mismo ritmo, y al abrir cada fila entra un poco después de la anterior; al cerrar salen todas a la vez, más rápido. */
+.plegable { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .38s cubic-bezier(.32, .72, 0, 1); }
+.plegable.cerrada { grid-template-rows: 0fr; }
 /* El relleno de 4 px (compensado con el margen negativo) deja sitio al halo del resaltado, que si no se recortaría. */
-.plegable-interior { min-height: 0; overflow: hidden; padding: 0 4px 4px; margin: 0 -4px -4px; }
+.plegable-interior { min-height: 0; overflow: hidden; padding: 0 4px 4px; margin: 0 -4px -4px; transition: opacity .3s ease .04s; }
+.plegable.cerrada .plegable-interior { opacity: 0; transition: opacity .16s ease; }
+.plegable .lista > li { transition: opacity .32s ease, transform .38s cubic-bezier(.32, .72, 0, 1); }
+.plegable.cerrada .lista > li { opacity: 0; transform: translateY(-10px); transition-duration: .16s; }
+.plegable:not(.cerrada) .lista > li:nth-child(1) { transition-delay: .02s; }
+.plegable:not(.cerrada) .lista > li:nth-child(2) { transition-delay: .05s; }
+.plegable:not(.cerrada) .lista > li:nth-child(3) { transition-delay: .08s; }
+.plegable:not(.cerrada) .lista > li:nth-child(4) { transition-delay: .11s; }
+.plegable:not(.cerrada) .lista > li:nth-child(n+5) { transition-delay: .14s; }
 .plegable-interior > * { margin-top: 12px; }
 .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .vacio { margin: 0; color: var(--gris); }
@@ -275,7 +285,7 @@ button.cal-dia:active > span { transform: scale(.9); }
 
 /* Historial: una fila por día cerrado (botón) y, en su detalle, tareas hechas y no hechas */
 button.fila { width: 100%; border: 0; text-align: left; cursor: pointer; transition: transform .12s ease-out, opacity .12s; }
-button.fila:active { opacity: .85; transform: scale(.985); }
+button.fila:active, a.fila:active { opacity: .85; transform: scale(.985); }
 .fila-dia .fila-texto { gap: 2px; }
 .fila-dia .texto { font-size: 15px; }
 .etiqueta.fallo { background: var(--rojo); }

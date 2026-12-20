@@ -1,8 +1,15 @@
-/* DailySil: aplicación. Versión 0.8.0 = copia de seguridad y borrado del historial de prueba. */
-const APP_VERSION = '0.8.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.9.0 = botón «Más», dos botones rápidos de día libre e icono nuevo. */
+const APP_VERSION = '0.9.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.9.0': [
+    'Nuevo botón «Más» en la barra inferior. Dentro están Días libres, Copia de seguridad y Novedades, así Rutina se queda solo con tus tareas.',
+    'En Días libres, «Hoy» tiene ahora dos botones: uno para un día sin trabajo y otro para un día libre de tareas. Los varios días se eligen debajo.',
+    'Las franjas de Rutina se pliegan y despliegan con una animación más suave, y ya no aparece un recuadro oscuro al tocarlas.',
+    'Todo se llama igual en cada sitio («Libre de tareas»), y las ayudas «?» están al día.',
+    'Nuevo icono de la app, con la cadena de tareas. En el iPhone no cambia solo: para verlo hay que quitar la app de la pantalla de inicio y volver a añadirla desde Safari. Antes, guarda una copia en Más, Copia de seguridad.',
+  ],
   '0.8.0': [
     'Nueva pantalla Copia de seguridad, en Rutina: guarda un archivo con tu rutina, tu historial y tus días libres, y restáuralo cuando quieras.',
     'En el iPhone se abre el menú de compartir: elige «Guardar en Archivos». Antes de restaurar, la app te enseña qué contiene la copia.',
@@ -130,6 +137,7 @@ const ICONOS = {
   adelante: '<path d="M9 5l7 7-7 7"/>',
   copia: '<path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/>',
   subir: '<path d="M12 14V4"/><path d="M8 7.5l4-4 4 4"/><path d="M5 19h14"/>',
+  mas3: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
   racha: '<path d="M12 3c.6 3.2 5 4.8 5 9.5a5 5 0 0 1-10 0c0-1.9.9-3.1 2-4.1.1 1.8.9 2.6 1.8 2.6C10.4 8 11 5.6 12 3z"/>',
   libre: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
   sinTrabajo: '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13.5h18"/>',
@@ -149,6 +157,7 @@ const AYUDAS = {
       'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente, aparece con la etiqueta «Atrasada» y no te deja avanzar.',
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
       'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
+      'Cuando llevas días seguidos, arriba verás tu racha: los días seguidos en que has hecho todas las tareas importantes.',
       'El día se cierra a la 01:00.',
       'Si hoy es un día sin trabajo, lo verás indicado arriba: las tareas «solo días de trabajo» no aparecen y el resto cuenta como siempre. Si es un día libre de tareas, no hay rutina y no cuenta como fallo ni como acierto.',
     ],
@@ -160,7 +169,7 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
-      'Con «Días libres» declaras vacaciones, días sin trabajo o días libres de tareas.',
+      'Los días libres, la copia de seguridad y las novedades están en «Más».',
     ],
   },
   libres: {
@@ -168,7 +177,7 @@ const AYUDAS = {
     parrafos: [
       'Hay dos tipos de día. «Sin trabajo» es para vacaciones o días en que no vas a trabajar: las tareas marcadas como «solo días de trabajo» desaparecen y el resto de tu rutina cuenta como cualquier otro día, para acierto o fallo.',
       '«Libre de tareas» es para un día que quieres dedicarte a ti, sin rutina: no aparece ninguna tarea y el día no cuenta como fallo ni como acierto, ni rompe tu racha.',
-      'Elige el tipo, desde qué día y hasta cuál, y pulsa «Añadir días libres». Si un día tiene los dos tipos, gana «Libre de tareas».',
+      'Para hoy, pulsa «Hoy: sin trabajo» o «Hoy: libre de tareas». Para varios días, elige el tipo, desde qué día y hasta cuál, y pulsa «Añadir días libres». Si un día tiene los dos tipos, gana «Libre de tareas».',
       'Solo puedes declarar el día de hoy (hasta las 12:00) o días que aún no han llegado, nunca días pasados. Así no se puede usar para tapar un día fallado.',
       'Puedes quitar un día programado con «Quitar» (se pulsa dos veces para confirmar). Los que ya han pasado quedan guardados en el Historial.',
     ],
@@ -177,6 +186,7 @@ const AYUDAS = {
     titulo: 'Historial',
     parrafos: [
       'Arriba tienes el calendario del mes: un día en negro es un día cumplido, en rojo un día fallado, y el contorno marca hoy. Con las flechas cambias de mes.',
+      'La fila «Estadísticas», arriba, te lleva a tu racha y al cumplimiento del año.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
       'Un día libre de tareas se ve con contorno gris continuo y no cuenta como fallo ni como acierto. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta. Un día sin trabajo cuenta como cualquier otro; se ve con contorno discontinuo solo mientras no ha llegado.',
@@ -205,6 +215,15 @@ const AYUDAS = {
       'Borrar historial elimina los días cerrados y las marcas de hoy, pero mantiene tu rutina y tus días libres por venir. Sirve para empezar de cero tras las pruebas.',
     ],
   },
+  mas: {
+    titulo: 'Más',
+    parrafos: [
+      'Aquí están las secciones que no necesitas cada día.',
+      'Días libres: declara vacaciones, días sin trabajo o días libres de tareas.',
+      'Copia de seguridad: guarda y restaura tus datos, y borra el historial de prueba.',
+      'Novedades: los cambios de cada versión de DailySil.',
+    ],
+  },
   novedades: {
     titulo: 'Novedades',
     parrafos: [
@@ -218,7 +237,7 @@ const AYUDAS = {
       'Franja: cuándo del día se hace. Mañana va de 6:00 a 14:00, tarde de 14:00 a 20:00 y noche de 20:00 a 01:00.',
       'Días: en qué días de la semana te toca. Para una tarea semanal, marca un solo día.',
       'Importante: las tareas importantes son las que sí o sí hay que hacer, y se destacan en la app.',
-      'Solo días de trabajo: la tarea desaparece en los días sin trabajo y en las vacaciones.',
+      'Solo días de trabajo: la tarea desaparece en los días sin trabajo (vacaciones incluidas).',
     ],
   },
 };
@@ -635,7 +654,7 @@ function barra(activa) {
   }, icono(ic), h('span', null, nombre));
   return h('nav', { class: 'barra', 'aria-label': 'Secciones' },
     pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'),
-    pestana('historial', 'Historial', 'historial'), pestana('novedades', 'Novedades', 'novedades'));
+    pestana('historial', 'Historial', 'historial'), pestana('mas', 'Más', 'mas3'));
 }
 
 /* Grupo de botones del que solo se elige uno. */
@@ -954,6 +973,23 @@ function enlaceLibres() {
     icono('adelante'));
 }
 
+/* Fila de Más que lleva a la pantalla de novedades. */
+function enlaceNovedades() {
+  return h('a', { class: 'fila fila-enlace', href: '#/novedades' },
+    h('span', { class: 'fila-texto' }, h('strong', null, 'Novedades'), h('span', { class: 'texto' }, 'Cambios de cada versión')),
+    icono('adelante'));
+}
+
+/* Pantalla «Más»: lo que no se usa cada día. */
+function pantallaMas() {
+  return h('main', null,
+    cabecera('Más', null, AYUDAS.mas),
+    enlaceLibres(),
+    enlaceCopia(),
+    enlaceNovedades(),
+    pie());
+}
+
 function pantallaRutina() {
   const secciones = FRANJAS.map((f) => franjaDesplegable(f, tareasDeFranja(f.id)));
   const sePuedeOrdenar = FRANJAS.some((f) => tareasDeFranja(f.id).length > 1);
@@ -973,8 +1009,6 @@ function pantallaRutina() {
     h('div', { class: 'acciones-rutina' },
       h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
       sePuedeOrdenar ? botonOrden : null),
-    enlaceLibres(),
-    enlaceCopia(),
     secciones,
     pie()
   );
@@ -1040,7 +1074,7 @@ function pantallaFormulario(id) {
     h('div', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Importancia'),
       grupoSegmentado('Importancia', [{ valor: 'normal', texto: 'Normal' }, { valor: 'importante', texto: 'Importante' }],
         b.importante ? 'importante' : 'normal', (v) => { b.importante = v === 'importante'; })),
-    interruptor('Solo días de trabajo', 'Desaparece en los días sin trabajo y las vacaciones.', b.soloTrabajo, (v) => { b.soloTrabajo = v; }),
+    interruptor('Solo días de trabajo', 'Desaparece en los días sin trabajo, vacaciones incluidas.', b.soloTrabajo, (v) => { b.soloTrabajo = v; }),
     error,
     h('button', { type: 'submit', class: 'boton' }, 'Guardar'),
     botonBorrar
@@ -1123,25 +1157,33 @@ function pantallaLibres() {
     if (campoDesde.value) { campoHasta.min = campoDesde.value; if (!campoHasta.value || campoHasta.value < campoDesde.value) campoHasta.value = campoDesde.value; }
   });
   const datosTipo = () => TIPOS_LIBRE.find((x) => x.id === tipo);
-  const anadir = (desde, hasta) => {
-    const r = agregarLibres(desde, hasta, tipo);
+  const anadir = (desde, hasta, t) => {
+    const r = agregarLibres(desde, hasta, t);
     if (r.error) { error.textContent = r.error; return; }
-    avisoPendiente = { texto: desde === hasta ? datosTipo().uno : datosTipo().varios, resaltar: desde };
+    const info = TIPOS_LIBRE.find((x) => x.id === t);
+    avisoPendiente = { texto: desde === hasta ? info.uno : info.varios, resaltar: desde };
     render();
   };
 
+  // Formulario de varios días: la explicación cambia con el tipo elegido.
   const pista = h('small', { class: 'pista' });
-  const botonHoy = h('button', { type: 'button', class: 'boton', onclick: () => anadir(hoy, hoy) });
-  // El botón de «hoy» y la explicación cambian con el tipo elegido.
-  const actualizar = () => {
-    pista.textContent = datosTipo().pista;
+  const actualizar = () => { pista.textContent = datosTipo().pista; };
+
+  // Botones de «hoy», uno por tipo. Se pintan según cómo esté hoy y la hora.
+  const notaHoy = h('small', { class: 'pista' });
+  const rapidos = TIPOS_LIBRE.map((x) => ({
+    x, boton: h('button', { type: 'button', class: 'boton claro ancho', onclick: () => anadir(hoy, hoy, x.id) }),
+  }));
+  const pintarRapidos = () => {
     const actual = tipoDia(hoy);
-    const ya = actual === tipo || actual === 'tareas';
-    botonHoy.disabled = ya || !hoyPermitido;
-    botonHoy.replaceChildren(icono(tipo === 'tareas' ? 'libre' : 'sinTrabajo'),
-      ya ? 'Hoy ya es un día ' + TIPOS_LIBRE.find((x) => x.id === actual).corto
-        : !hoyPermitido ? 'Para hoy, solo hasta las ' + HORA_LIMITE_HOY + ':00'
-        : 'Hoy: ' + datosTipo().corto);
+    notaHoy.hidden = hoyPermitido;
+    notaHoy.textContent = hoyPermitido ? '' : 'Para hoy, solo hasta las ' + HORA_LIMITE_HOY + ':00.';
+    rapidos.forEach(({ x, boton }) => {
+      const ya = actual === x.id || actual === 'tareas'; // «libre de tareas» manda sobre «sin trabajo»
+      boton.disabled = ya || !hoyPermitido;
+      boton.replaceChildren(icono(x.id === 'tareas' ? 'libre' : 'sinTrabajo'),
+        ya ? 'Hoy ya es un día ' + TIPOS_LIBRE.find((t) => t.id === actual).corto : 'Hoy: ' + x.corto);
+    });
   };
 
   const programados = normalizarLibres(datos.libres).filter((r) => r.hasta >= hoy);
@@ -1171,27 +1213,33 @@ function pantallaLibres() {
       quitar));
   };
   const main = h('main', null,
-    h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
+    h('a', { class: 'volver', href: '#/mas' }, icono('atras'), 'Más'),
     cabecera('Días libres', null, AYUDAS.libres),
-    h('div', { class: 'campo' },
-      h('span', { class: 'etiqueta-campo' }, 'Tipo de día'),
-      grupoSegmentado('Tipo de día', TIPOS_LIBRE.map((x) => ({ valor: x.id, texto: x.nombre })), tipo, (v) => { tipo = v; actualizar(); }),
-      pista),
-    botonHoy,
-    h('form', {
-      class: 'formulario', novalidate: true,
-      onsubmit: (e) => { e.preventDefault(); anadir(campoDesde.value, campoHasta.value); },
-    },
-      h('div', { class: 'campos-fecha' },
-        h('div', { class: 'campo' }, h('label', { for: 'libre-desde' }, 'Desde'), campoDesde),
-        h('div', { class: 'campo' }, h('label', { for: 'libre-hasta' }, 'Hasta'), campoHasta)),
-      error,
-      h('button', { type: 'submit', class: 'boton claro ancho' }, 'Añadir días libres')),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Hoy'),
+      rapidos.map((r) => r.boton),
+      notaHoy),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Varios días'),
+      h('form', {
+        class: 'formulario', novalidate: true,
+        onsubmit: (e) => { e.preventDefault(); anadir(campoDesde.value, campoHasta.value, tipo); },
+      },
+        h('div', { class: 'campo' },
+          h('span', { class: 'etiqueta-campo' }, 'Tipo de día'),
+          grupoSegmentado('Tipo de día', TIPOS_LIBRE.map((x) => ({ valor: x.id, texto: x.nombre })), tipo, (v) => { tipo = v; actualizar(); }),
+          pista),
+        h('div', { class: 'campos-fecha' },
+          h('div', { class: 'campo' }, h('label', { for: 'libre-desde' }, 'Desde'), campoDesde),
+          h('div', { class: 'campo' }, h('label', { for: 'libre-hasta' }, 'Hasta'), campoHasta)),
+        error,
+        h('button', { type: 'submit', class: 'boton claro ancho' }, 'Añadir días libres'))),
     h('section', { class: 'grupo' },
       h('h3', { class: 'grupo-titulo' }, 'Programados'),
       programados.length ? h('ul', { class: 'lista' }, programados.map(fila)) : h('p', { class: 'vacio' }, 'No tienes días libres programados.')),
     pie());
   actualizar();
+  pintarRapidos();
   return main;
 }
 
@@ -1389,7 +1437,7 @@ function pantallaCopia() {
   });
 
   return h('main', null,
-    h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
+    h('a', { class: 'volver', href: '#/mas' }, icono('atras'), 'Más'),
     cabecera('Copia de seguridad', null, AYUDAS.copia),
     h('section', { class: 'grupo' },
       h('h3', { class: 'grupo-titulo' }, 'Guardar'),
@@ -1401,7 +1449,7 @@ function pantallaCopia() {
       entrada,
       zona),
     h('section', { class: 'grupo' },
-      h('h3', { class: 'grupo-titulo' }, 'Historial'),
+      h('h3', { class: 'grupo-titulo' }, 'Empezar de cero'),
       h('div', { class: 'fila' },
         h('span', { class: 'fila-texto' }, h('strong', null, 'Borrar historial'),
           h('span', { class: 'texto' }, hayHistorial ? plural(datos.historial.length, 'día guardado', 'días guardados') : 'No hay historial que borrar')),
@@ -1462,16 +1510,18 @@ function render() {
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
+  } else if (partes[0] === 'mas') {
+    contenido = pantallaMas(); pestana = 'mas';
   } else if (partes[0] === 'libres') {
-    contenido = pantallaLibres(); pestana = 'rutina';
+    contenido = pantallaLibres(); pestana = 'mas';
   } else if (partes[0] === 'copia') {
-    contenido = pantallaCopia(); pestana = 'rutina';
+    contenido = pantallaCopia(); pestana = 'mas';
   } else if (partes[0] === 'estadisticas') {
     contenido = pantallaEstadisticas(); pestana = 'historial';
   } else if (partes[0] === 'historial') {
     contenido = pantallaHistorial(); pestana = 'historial';
   } else if (partes[0] === 'novedades') {
-    contenido = pantallaNovedades(); pestana = 'novedades';
+    contenido = pantallaNovedades(); pestana = 'mas';
   } else if (partes[0] === 'rutina') {
     contenido = pantallaRutina(); pestana = 'rutina';
   } else {
@@ -1531,7 +1581,7 @@ function textoFechaDia(clave, corta) {
 function etiquetaEstado(estado) {
   if (estado === 'cumplido') return h('span', { class: 'etiqueta' }, 'Cumplido');
   if (estado === 'fallado') return h('span', { class: 'etiqueta fallo' }, 'Fallado');
-  if (estado === 'libre') return h('span', { class: 'etiqueta suave' }, 'Libre');
+  if (estado === 'libre') return h('span', { class: 'etiqueta suave' }, 'Libre de tareas');
   return h('span', { class: 'etiqueta suave' }, 'Sin tareas');
 }
 
@@ -1631,7 +1681,7 @@ function seccionMes(direccion) {
   const partes = [];
   if (cumplidos) partes.push(cumplidos + (cumplidos === 1 ? ' cumplido' : ' cumplidos'));
   if (fallados) partes.push(fallados + (fallados === 1 ? ' fallado' : ' fallados'));
-  if (libres) partes.push(libres + (libres === 1 ? ' libre' : ' libres'));
+  if (libres) partes.push(libres + (libres === 1 ? ' libre de tareas' : ' libres de tareas'));
 
   const seccion = h('section', { class: 'mes' + (direccion > 0 ? ' desde-der' : direccion < 0 ? ' desde-izq' : '') },
     h('div', { class: 'cal-nav' },
@@ -1807,6 +1857,7 @@ function pantallaEstadisticas() {
 function pantallaNovedades() {
   const versiones = Object.keys(NOVEDADES).sort((a, b) => compararVersiones(b, a));
   return h('main', null,
+    h('a', { class: 'volver', href: '#/mas' }, icono('atras'), 'Más'),
     cabecera('Novedades', null, AYUDAS.novedades),
     versiones.map((v) => h('section', { class: 'tarjeta novedad-tarjeta' },
       h('h2', null, 'Versión ' + v),

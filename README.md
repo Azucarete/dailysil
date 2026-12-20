@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.8.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.9.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -30,7 +30,7 @@ Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de
 
 - Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
 - Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
-- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (y todo el historial está en la pantalla «Novedades» de la barra inferior). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
+- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (y todo el historial está en la pantalla «Novedades», dentro de «Más»). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
 - Cada pantalla tiene un botón «?» con su explicación, y las acciones dan respuesta visual con animaciones suaves: ver [docs/diseno.md](docs/diseno.md).
 
 Limitaciones conocidas: una web instalada en iPhone no puede bloquear el uso del móvil ni lanzar avisos a hora fija de forma fiable, y no es posible impedir que se cambie la hora del dispositivo.
@@ -71,7 +71,7 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 6. Reordenar la rutina (versión 0.3.1, adelantada). Hecho.
 7. Calendario, racha y estadísticas (versiones 0.4.1 y 0.7.0). Hecho: calendario del mes, racha actual y mejor, cumplimiento por año y mes, y tareas que más se fallan.
 8. Copia de seguridad (versión 0.8.0). Hecho.
-9. Pulido y atajo para abrir la app por la mañana.
+9. Pulido (versión 0.9.0). Hecho: icono definitivo, botón «Más» en la barra y revisión de textos.
 
 ## Licencia
 
