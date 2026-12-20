@@ -18,8 +18,11 @@
 
 - 2026-12-20: versión 0.2.4: botón «Novedades» en el pie; las hojas largas se abren arriba.
 
+- 2026-12-20: versión 0.2.5: franjas desplegables en Rutina (recuerdan su estado), botón Novedades en la barra inferior con icono y texto, y hojas con título y botón de cierre fijos. Probado en el navegador.
+
 ## Pendiente
-- Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
+- Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).
+- (Anterior) Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
 - (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).
 - Paso 3: pantalla "Hoy" con la cadena de tareas.
 - Paso 4: cierre de día e historial.

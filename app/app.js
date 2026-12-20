@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.2.4 = botón «Novedades» en el pie. */
-const APP_VERSION = '0.2.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.5 = franjas desplegables en Rutina. */
+const APP_VERSION = '0.2.5'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar (y en el botón «Novedades»). Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.5': [
+    'En Rutina, Mañana, Tarde y Noche se pueden plegar y desplegar tocando su título. La app recuerda cómo las dejas.',
+    'El botón «Novedades» pasa a la barra inferior, junto a Hoy y Rutina.',
+    'En las ventanas, el título y el botón «Cerrar» quedan fijos; solo se desplaza el texto.',
+  ],
   '0.2.4': [
     'Nuevo botón «Novedades» al pie de las pantallas para volver a ver los cambios cuando quieras.',
   ],
@@ -48,6 +53,8 @@ const ICONOS = {
   mas: '<path d="M12 5v14M5 12h14"/>',
   atras: '<path d="M15 5l-7 7 7 7"/>',
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
 };
 
@@ -65,6 +72,7 @@ const AYUDAS = {
     parrafos: [
       'Aquí construyes tu rutina: las tareas que se repiten cada semana.',
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
+      'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'El orden dentro de cada franja será el orden en que las verás en Hoy.',
     ],
   },
@@ -131,6 +139,19 @@ function cargarDatos() {
 let datos = cargarDatos();
 
 function guardarDatos() { localStorage.setItem(CLAVE_DATOS, JSON.stringify(datos)); }
+
+/* Preferencias de la interfaz (no son datos del usuario): por ahora, qué franjas están plegadas en Rutina. */
+const CLAVE_UI = 'dailysil.ui.v1';
+
+function cargarUI() {
+  try {
+    const u = JSON.parse(localStorage.getItem(CLAVE_UI));
+    if (u && Array.isArray(u.franjasCerradas)) return u;
+  } catch (e) { /* se usan los valores por defecto */ }
+  return { franjasCerradas: [] };
+}
+
+function guardarUI(ui) { localStorage.setItem(CLAVE_UI, JSON.stringify(ui)); }
 
 function tareasDeFranja(franja) {
   return datos.tareas
@@ -226,8 +247,9 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
     h('div', { class: 'dialogo', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titulo-hoja' },
       h('h2', { id: 'titulo-hoja' }, titulo),
       subtitulo ? h('p', { class: 'texto' }, subtitulo) : null,
-      contenido,
-      boton
+      h('div', { class: 'dialogo-cuerpo' }, contenido), // lo único que se desplaza
+      boton // siempre visible abajo
+
     )
   );
   // Mientras hay una hoja abierta, la pantalla de detrás no se mueve (ni con el dedo ni con el rebote).
@@ -257,19 +279,15 @@ function mostrarToast(texto) {
 /* Aviso y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
 let avisoPendiente = null;
 
-/* Pie de pantalla: versión y botón para volver a ver las novedades. */
-function pie() {
-  return h('div', { class: 'pie' },
-    h('span', null, 'Versión ' + APP_VERSION),
-    h('button', { type: 'button', class: 'enlace', onclick: verNovedades }, 'Novedades')
-  );
-}
+function pie() { return h('p', { class: 'pie' }, 'Versión ' + APP_VERSION); }
 
 function barra(activa) {
   const pestana = (ruta, nombre, ic) => h('a', {
     href: '#/' + ruta, class: 'pestana', 'aria-current': activa === ruta ? 'page' : null,
   }, icono(ic), h('span', null, nombre));
-  return h('nav', { class: 'barra', 'aria-label': 'Secciones' }, pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'));
+  // «Novedades» no es una pantalla, sino un botón que abre la hoja; se ve igual que las pestañas (icono + texto).
+  const novedades = h('button', { type: 'button', class: 'pestana', onclick: verNovedades }, icono('novedades'), h('span', null, 'Novedades'));
+  return h('nav', { class: 'barra', 'aria-label': 'Secciones' }, pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'), novedades);
 }
 
 /* Grupo de botones del que solo se elige uno. */
@@ -323,14 +341,50 @@ function filaTarea(t) {
   ));
 }
 
-function pantallaRutina() {
-  const secciones = FRANJAS.map((f) => {
-    const tareas = tareasDeFranja(f.id);
-    return h('section', { class: 'franja' },
-      h('div', { class: 'franja-cab' }, h('h2', null, f.nombre), h('span', { class: 'texto' }, f.horas)),
+/* Franja que se pliega y despliega con una animación suave. Recuerda cómo la dejó el usuario. */
+function franjaDesplegable(franja, tareas) {
+  const ui = cargarUI();
+  // Si se acaba de guardar una tarea de esta franja, se abre para que se vea el resultado.
+  const resaltada = avisoPendiente && tareas.some((t) => t.id === avisoPendiente.resaltar);
+  if (resaltada && ui.franjasCerradas.includes(franja.id)) {
+    ui.franjasCerradas = ui.franjasCerradas.filter((id) => id !== franja.id);
+    guardarUI(ui);
+  }
+  let abierta = !ui.franjasCerradas.includes(franja.id);
+
+  const cuerpo = h('div', { class: 'plegable' + (abierta ? '' : ' cerrada'), id: 'franja-' + franja.id },
+    h('div', { class: 'plegable-interior' },
       tareas.length ? h('ul', { class: 'lista' }, tareas.map(filaTarea)) : h('p', { class: 'vacio' }, 'Sin tareas en esta franja.')
-    );
-  });
+    )
+  );
+  cuerpo.inert = !abierta; // lo plegado no se puede tocar ni enfocar
+
+  const boton = h('button', {
+    type: 'button', class: 'franja-cab', 'aria-expanded': String(abierta), 'aria-controls': cuerpo.id,
+    onclick: () => {
+      abierta = !abierta;
+      boton.setAttribute('aria-expanded', String(abierta));
+      cuerpo.classList.toggle('cerrada', !abierta);
+      cuerpo.inert = !abierta;
+      const actual = cargarUI();
+      actual.franjasCerradas = actual.franjasCerradas.filter((id) => id !== franja.id);
+      if (!abierta) actual.franjasCerradas.push(franja.id);
+      guardarUI(actual);
+    },
+  },
+    h('span', { class: 'franja-titulo' },
+      icono('chevron'),
+      franja.nombre,
+      tareas.length ? h('span', { class: 'contador', 'aria-label': tareas.length + (tareas.length === 1 ? ' tarea' : ' tareas') }, String(tareas.length)) : null
+    ),
+    h('span', { class: 'texto' }, franja.horas)
+  );
+
+  return h('section', { class: 'franja' }, h('h2', null, boton), cuerpo);
+}
+
+function pantallaRutina() {
+  const secciones = FRANJAS.map((f) => franjaDesplegable(f, tareasDeFranja(f.id)));
   return h('main', null,
     cabecera('Rutina', null, AYUDAS.rutina),
     h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),

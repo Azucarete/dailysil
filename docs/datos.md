@@ -2,7 +2,7 @@
 
 Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo `version`. Si cambia la forma, se escribe una migración y se sube a `v2`; nunca se descarta el historial. Si al leer los datos están dañados, se copian a `dailysil.datos.v1.corrupto` antes de empezar de cero.
 
-Otra clave: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario.
+Otras claves: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario, y `dailysil.ui.v1`, preferencias de interfaz (por ahora `{ "franjasCerradas": ["manana", ...] }`, las franjas plegadas en Rutina). Esta última no son datos del usuario y se puede perder sin consecuencias.
 
 Forma actual: `{ "version": 1, "tareas": [ ... ] }`.
 

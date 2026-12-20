@@ -33,6 +33,11 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Las pantallas no llevan textos explicativos fijos bajo el título. Cada pantalla tiene un botón circular «?» (a la derecha del título) que abre una hoja con la explicación (`abrirHoja`, textos en `AYUDAS`). Texto sencillo, en español.
 - Las pantallas nuevas añaden su entrada en `AYUDAS`.
 
+## Hojas, barra y secciones plegables
+- Hojas (`abrirHoja`): el título y el botón principal («Cerrar» o «Entendido») quedan fijos y solo se desplaza el cuerpo (`.dialogo-cuerpo`). El usuario nunca debe tener que desplazarse para encontrar el botón.
+- Barra inferior: Hoy, Rutina y Novedades, siempre con icono y texto, mismo ancho. Novedades es un botón (abre una hoja), no una pantalla. Si se añade algo, mantener el patrón icono + texto.
+- Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
+
 ## Listas
 - En las filas de tareas, los días se muestran como siete letras pequeñas (L M X J V S D) con los activos rellenos; las propiedades («Importante», «Solo trabajo») son etiquetas a la derecha. Nada de frases con puntos medios.
 

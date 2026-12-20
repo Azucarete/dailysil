@@ -3,6 +3,15 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.5] - 2026-12-20
+
+### Añadido
+- En Rutina, las franjas (Mañana, Tarde y Noche) se **pliegan y despliegan** tocando su título, con animación suave. Muestran cuántas tareas tienen, la app recuerda cómo se dejaron y una franja plegada se abre sola si se guarda en ella una tarea.
+
+### Cambiado
+- El botón **Novedades** pasa del pie a la barra inferior, junto a Hoy y Rutina, con icono y texto como las demás pestañas y el mismo ancho.
+- En las hojas (ayuda y novedades), el título y el botón «Cerrar» quedan fijos y solo se desplaza el texto.
+
 ## [0.2.4] - 2026-12-20
 
 ### Añadido
