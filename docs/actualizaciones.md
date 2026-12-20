@@ -19,7 +19,7 @@ La pestaña **Novedades** de la barra inferior (`pantallaNovedades()`, ruta `#/n
 Limitación: no se distingue una primera instalación de una actualización, así que en una instalación nueva también saldrá la ventana una vez.
 
 ## Actualizar a mano (arrastrar hacia abajo)
-Con la pantalla arriba del todo, arrastrar hacia abajo lanza `registro.update()` (busca una versión nueva), vuelve a leer los datos del móvil y repinta. Si hay versión nueva, el sistema normal la instala y recarga la app; si no, avisa «Todo al día». Sin conexión avisa de que se usan los datos del móvil. No actúa con formulario u hoja abiertos. Código: `iniciarArrastrarParaActualizar()` en `app.js` (iOS instalado no trae esta función de serie, por eso es propia).
+Con la pantalla arriba del todo, arrastrar hacia abajo lanza `registro.update()` (busca una versión nueva), vuelve a leer los datos del móvil y repinta. Si hay versión nueva, el sistema normal la instala y recarga la app; si no, avisa «Todo al día». Sin conexión avisa de que se usan los datos del móvil. No actúa con formulario u hoja abiertos. El arrastre se mide desde el momento en que el dedo está sobre la pantalla ya arriba del todo (no desde que se toca), actúa con unos 96 px de arrastre (el movimiento visible es la mitad) y se cancela con `touchcancel`. Código: `iniciarArrastrarParaActualizar()` en `app.js` (iOS instalado no trae esta función de serie, por eso es propia).
 
 ## Recarga aplazada
 Si llega una versión nueva mientras hay un formulario abierto, la app no se recarga en ese momento (se perdería lo escrito): espera a que el usuario salga del formulario.

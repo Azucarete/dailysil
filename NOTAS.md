@@ -26,7 +26,10 @@
 
 - 2026-12-20: versión 0.2.8: barra de título compacta con «?» pequeño al bajar. Probado en el navegador (aparece, desaparece, abre la ayuda, una sola barra por pantalla).
 
+- 2026-12-20: versión 0.2.9: el usuario notó que la barra de título compacta no salía siempre. Causas: `IntersectionObserver` retrasado en iOS durante la inercia y condición de más (`top < 0`); y el arrastrar para actualizar exigía estar exactamente arriba al tocar. Corregido con detector de `scroll` y arrastre medido desde que se llega arriba. Probado con eventos simulados; falta confirmar con el dedo en el iPhone.
+
 ## Pendiente
+- Confirmar en el iPhone que la barra de título y el arrastrar para actualizar salen siempre (0.2.9).
 - Paso 3 (pantalla Hoy): dudas resueltas (ver `ESPECIFICACION.md`): las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Queda por decidir al diseñarla qué pasa con las tareas de una franja pasada. Además, el usuario pregunta si conviene un título fijo arriba en todas las pantallas (ver propuesta en la conversación).
 - Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).
 - (Anterior) Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.

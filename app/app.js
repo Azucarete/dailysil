@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.2.8 = título compacto fijo (con «?») al bajar en cualquier pantalla. */
-const APP_VERSION = '0.2.8'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.9 = gestos más fiables (barra de título y arrastrar para actualizar). */
+const APP_VERSION = '0.2.9'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.2.9': [
+    'La barra de título que aparece al bajar ahora sale siempre, también mientras la pantalla sigue deslizándose.',
+    'Arrastrar para actualizar funciona más fácil: ya no hace falta estar exactamente arriba al tocar, y pide un arrastre más corto.',
+  ],
   '0.2.8': [
     'Al bajar por una pantalla, el título se queda arriba en una barra fina, con su botón «?» pequeño.',
   ],
@@ -490,26 +494,38 @@ function hayFormularioAbierto() { return /^#\/rutina\/./.test(location.hash); }
 let recargaPendiente = false;
 
 /* Barra fina con el título pequeño y el «?», que aparece cuando el título grande sale de la pantalla al bajar. */
-let observadorTitulo = null;
+let limpiarTituloCompacto = null;
 
 function iniciarTituloCompacto(contenido) {
-  if (observadorTitulo) observadorTitulo.disconnect();
+  if (limpiarTituloCompacto) { limpiarTituloCompacto(); limpiarTituloCompacto = null; }
   const anterior = document.querySelector('.titulo-fijo');
   if (anterior) anterior.remove();
   const titulo = contenido.querySelector('h1');
-  if (!cabeceraActual || !titulo || !('IntersectionObserver' in window)) return;
+  if (!cabeceraActual || !titulo) return;
   const barraTitulo = h('div', { class: 'titulo-fijo' },
     h('span', { class: 'titulo-fijo-texto', 'aria-hidden': 'true' }, cabeceraActual.titulo),
     cabeceraActual.ayuda ? botonAyuda(cabeceraActual.ayuda, true) : null
   );
   barraTitulo.inert = true; // mientras está oculta no se puede tocar ni enfocar
   document.body.append(barraTitulo);
-  observadorTitulo = new IntersectionObserver(([e]) => {
-    const visible = !e.isIntersecting && e.boundingClientRect.top < 0;
+  // Se escucha el desplazamiento directamente (el detector de visibilidad del navegador se retrasa en el iPhone
+  // mientras la pantalla sigue deslizándose por inercia). La barra aparece cuando el título pasa bajo ella.
+  let pendiente = false;
+  // La barra sale cuando el título ya ha subido unos 24 px (más de la mitad). El margen superior de la pantalla
+  // es mayor en iPhones con muesca (zona de la hora), por eso se lee en vez de fijarlo.
+  const margenSuperior = parseFloat(getComputedStyle(document.getElementById('app')).paddingTop) || 24;
+  const umbral = margenSuperior + 16;
+  const comprobar = () => {
+    pendiente = false;
+    const visible = titulo.getBoundingClientRect().bottom < umbral;
+    if (barraTitulo.classList.contains('visible') === visible) return;
     barraTitulo.classList.toggle('visible', visible);
     barraTitulo.inert = !visible;
-  }, { rootMargin: '-60px 0px 0px 0px' }); // 60 px = alto de la barra compacta
-  observadorTitulo.observe(titulo);
+  };
+  const alDesplazar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(comprobar); } };
+  window.addEventListener('scroll', alDesplazar, { passive: true });
+  limpiarTituloCompacto = () => window.removeEventListener('scroll', alDesplazar);
+  comprobar();
 }
 
 function render() {
@@ -609,7 +625,7 @@ function registrarWorker() {
 /* Con la pantalla arriba del todo, arrastrar hacia abajo vuelve a leer los datos y busca una versión nueva.
    No se activa con un formulario o una hoja abiertos, para no perder lo escrito. */
 function iniciarArrastrarParaActualizar() {
-  const UMBRAL = 60; // distancia (ya amortiguada) a partir de la cual se actualiza
+  const UMBRAL = 48; // distancia (ya amortiguada, la mitad de lo que se mueve el dedo) a partir de la cual se actualiza
   const rueda = icono('refrescar');
   const indicador = h('div', { class: 'ptr', 'aria-hidden': 'true' }, rueda);
   document.body.append(indicador);
@@ -643,26 +659,47 @@ function iniciarArrastrarParaActualizar() {
     mostrarToast(nueva ? 'Instalando la versión nueva' : fallo ? 'Sin conexión: datos del móvil' : 'Todo al día');
   }
 
+  // El arrastre se mide desde el momento en que el dedo está sobre la pantalla ya arriba del todo, no desde que
+  // se toca: así funciona también si se llega arriba deslizando con el dedo puesto o con la pantalla aún en movimiento.
+  let tocando = false;
+
+  const soltar = () => {
+    if (!tocando) return;
+    tocando = false;
+    inicioY = null;
+    if (distancia >= UMBRAL) actualizar(); else if (distancia > 0) colocar(0, true);
+    distancia = 0;
+  };
+
   document.addEventListener('touchstart', (e) => {
-    const libre = !ocupado && !hojaAbierta && !hayFormularioAbierto() && window.scrollY <= 0 && e.touches.length === 1;
-    inicioY = libre ? e.touches[0].clientY : null;
+    tocando = !ocupado && !hojaAbierta && !hayFormularioAbierto() && e.touches.length === 1;
+    inicioY = null;
     distancia = 0;
   }, { passive: true });
 
   document.addEventListener('touchmove', (e) => {
-    if (inicioY === null) return;
-    const dy = e.touches[0].clientY - inicioY;
-    if (window.scrollY > 0 || dy <= 0) { if (distancia > 0) colocar(0, true); distancia = 0; return; }
+    if (!tocando) return;
+    const y = e.touches[0].clientY;
+    if (window.scrollY > 0) { // todavía se está bajando por la pantalla: no es un arrastre
+      inicioY = null;
+      if (distancia > 0) { distancia = 0; colocar(0, true); }
+      return;
+    }
+    if (inicioY === null) inicioY = y;
+    const dy = y - inicioY;
+    if (dy <= 0) { // el dedo sube: se vuelve a medir desde aquí y se deja desplazar normalmente
+      inicioY = y;
+      if (distancia > 0) { distancia = 0; colocar(0, true); }
+      return;
+    }
     e.preventDefault(); // evita el rebote propio del navegador
     distancia = Math.min(dy * 0.5, 100);
     colocar(distancia, false);
   }, { passive: false });
 
-  document.addEventListener('touchend', () => {
-    if (inicioY === null) return;
-    inicioY = null;
-    if (distancia >= UMBRAL) actualizar(); else if (distancia > 0) colocar(0, true);
-    distancia = 0;
+  document.addEventListener('touchend', soltar);
+  document.addEventListener('touchcancel', () => {
+    tocando = false; inicioY = null; distancia = 0; colocar(0, true);
   });
 }
 

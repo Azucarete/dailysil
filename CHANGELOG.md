@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.9] - 2026-12-20
+
+### Corregido
+- La **barra de título compacta** no aparecía siempre: dependía de un detector del navegador que el iPhone retrasa mientras la pantalla sigue deslizándose por inercia, y la condición exigía que el título subiera de más. Ahora escucha el desplazamiento directamente y aparece cuando el título ha subido más de la mitad. El umbral depende del margen superior real de la pantalla.
+- **Arrastrar para actualizar** solo se activaba si la pantalla estaba exactamente arriba en el instante de tocar. Ahora el arrastre se mide desde que el dedo está sobre la pantalla ya arriba, también si se llega arriba deslizando con el dedo puesto. Pide un arrastre más corto (unos 96 px) y se cancela bien si el sistema interrumpe el gesto.
+
 ## [0.2.8] - 2026-12-20
 
 ### Añadido

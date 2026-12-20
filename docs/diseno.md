@@ -39,7 +39,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
 
 ## Título compacto
-- El título grande se desplaza con la pantalla. Cuando sale de la vista, aparece una barra fina fija arriba con el título pequeño y el «?» pequeño (`iniciarTituloCompacto` en `app.js`, con `IntersectionObserver`). Se anima con `opacity` y `transform`.
+- El título grande se desplaza con la pantalla. Cuando sale de la vista, aparece una barra fina fija arriba con el título pequeño y el «?» pequeño (`iniciarTituloCompacto` en `app.js`). Se decide escuchando el evento `scroll` (con `requestAnimationFrame`), **no** con `IntersectionObserver`, porque en iOS ese detector se retrasa mientras la pantalla sigue deslizándose por inercia. Aparece cuando el título ha subido unos 24 px; el margen superior se lee de la pantalla para que valga también con la muesca del iPhone. Se anima con `opacity` y `transform`.
 - Toda pantalla que use `cabecera()` lo recibe sola; no hay que añadir nada. Mientras está oculta es `inert`.
 - No se usa un título fijo permanente: ocuparía sitio en pantallas cortas y repetiría lo que ya indica la barra inferior.
 
