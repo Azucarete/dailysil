@@ -92,7 +92,11 @@ h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.1; letter-spac
   transition: opacity .2s ease-out, transform .2s ease-out;
 }
 .titulo-fijo.visible { opacity: 1; transform: none; pointer-events: auto; }
-.titulo-fijo-texto { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+.titulo-fijo-texto {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0;
+  font-size: 17px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap;
+}
+.titulo-fijo-sub { overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--gris); }
 
 /* Barra inferior */
 .barra {
@@ -142,6 +146,27 @@ button.pestana:active { background: var(--nube); }
 .plegable-interior > * { margin-top: 12px; }
 .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .vacio { margin: 0; color: var(--gris); }
+
+/* Modo «Ordenar» de Rutina: cada fila muestra sus flechas y deja de abrir la edición */
+.acciones-rutina { display: flex; gap: 12px; }
+.acciones-rutina .boton:first-child { flex: 1; min-width: 0; }
+.boton.claro { flex: none; width: auto; background: var(--nube); color: var(--tinta); }
+.lista > li { position: relative; }
+.mover {
+  position: absolute; top: 50%; right: 8px; display: flex; transform: translateY(-50%);
+  visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s;
+}
+.ordenando .mover { visibility: visible; opacity: 1; }
+.mover-boton {
+  width: 48px; height: 48px; padding: 0; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: radial-gradient(circle closest-side, #fff 0 78%, transparent 80%); color: var(--tinta);
+  transition: transform .12s ease-out, opacity .2s;
+}
+.mover-boton:active:not(:disabled) { transform: scale(.9); }
+.mover-boton:disabled { opacity: .3; cursor: default; }
+.ordenando .con-mover .fila { padding-right: 112px; pointer-events: none; }
+.ordenando .con-mover .etiquetas { display: none; }
+.ordenando .con-mover .fila-dias { flex-wrap: wrap; }
 
 .fila {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

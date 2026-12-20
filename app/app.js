@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.3.0 = pantalla Hoy con la cadena de tareas. */
-const APP_VERSION = '0.3.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.3.1 = cambiar el orden de la rutina con flechas. */
+const APP_VERSION = '0.3.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.3.1': [
+    'Ya puedes cambiar el orden de tu rutina: en Rutina pulsa «Ordenar» y mueve cada tarea hacia arriba o hacia abajo con las flechas.',
+    'Ese orden es el que verás en Hoy.',
+    'En Hoy, la barra pequeña que aparece al bajar muestra también la fecha.',
+  ],
   '0.3.0': [
     'Nueva pantalla Hoy: ves la tarea que toca y la haces con «Hecho». La siguiente se desbloquea al completar la anterior.',
     'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Las importantes se ven en negro.',
@@ -78,6 +83,8 @@ const ICONOS = {
   novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
   candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  arriba: '<path d="M6 15l6-6 6 6"/>',
+  ordenar: '<path d="M8 20V4M8 4L4.5 7.5M8 4l3.5 3.5"/><path d="M16 4v16M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
 };
 
 /* Textos del botón «?» de cada pantalla. */
@@ -97,7 +104,7 @@ const AYUDAS = {
       'Aquí construyes tu rutina: las tareas que se repiten cada semana.',
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
-      'El orden dentro de cada franja será el orden en que las verás en Hoy.',
+      'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
     ],
   },
   novedades: {
@@ -219,6 +226,20 @@ function guardarTarea(id, borrador) {
   return { id: idGuardada };
 }
 
+/* Sube (-1) o baja (+1) una tarea dentro de su franja y guarda. Renumera la franja entera, así nunca quedan empates.
+   Devuelve false si ya está en el extremo. */
+function moverTarea(id, delta) {
+  const tarea = datos.tareas.find((t) => t.id === id);
+  if (!tarea) return false;
+  const lista = tareasDeFranja(tarea.franja);
+  const i = lista.findIndex((t) => t.id === id), j = i + delta;
+  if (i < 0 || j < 0 || j >= lista.length) return false;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  lista.forEach((t, k) => { t.orden = k + 1; });
+  guardarDatos();
+  return true;
+}
+
 function borrarTarea(id) {
   datos.tareas = datos.tareas.filter((t) => t.id !== id);
   guardarDatos();
@@ -299,7 +320,7 @@ function estadoHoy() {
 let cabeceraActual = null; // título y ayuda de la pantalla visible, para la barra de título compacto
 
 function cabecera(titulo, subtitulo, ayuda) {
-  cabeceraActual = { titulo, ayuda };
+  cabeceraActual = { titulo, subtitulo, ayuda };
   return h('header', { class: 'cabecera' },
     h('div', { class: 'cabecera-fila' }, h('h1', null, titulo), ayuda ? botonAyuda(ayuda) : null),
     subtitulo ? h('p', { class: 'texto' }, subtitulo) : null
@@ -558,9 +579,16 @@ function vigilarLaHora() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
 }
 
-function filaTarea(t) {
+let ordenando = false;     // modo «Ordenar» de Rutina: las filas muestran flechas y no abren la edición
+let ordenCambiado = false; // se movió alguna tarea en este modo (para avisar al salir)
+
+/* conMover: la franja tiene más de una tarea, así que cada fila lleva sus flechas (solo visibles en modo Ordenar). */
+function filaTarea(t, conMover) {
   const resaltar = avisoPendiente && avisoPendiente.resaltar === t.id;
-  return h('li', null, h('a', { class: 'fila' + (resaltar ? ' resaltada' : ''), href: '#/rutina/' + encodeURIComponent(t.id) },
+  const li = h('li', { class: conMover ? 'con-mover' : null }, h('a', {
+    class: 'fila' + (resaltar ? ' resaltada' : ''), href: '#/rutina/' + encodeURIComponent(t.id),
+    onclick: (e) => { if (ordenando) e.preventDefault(); },
+  },
     h('span', { class: 'fila-texto' },
       h('strong', null, t.nombre),
       h('span', { class: 'fila-dias', role: 'img', 'aria-label': textoDias(t.dias) },
@@ -571,6 +599,44 @@ function filaTarea(t) {
       t.soloTrabajo ? h('span', { class: 'etiqueta suave' }, 'Solo trabajo') : null
     )
   ));
+  if (conMover) {
+    const boton = (delta, ic, texto) => h('button', {
+      type: 'button', class: 'mover-boton', 'aria-label': texto + ' «' + t.nombre + '»',
+      onclick: (e) => moverFila(li, t.id, delta, e.currentTarget),
+    }, icono(ic));
+    li.append(h('div', { class: 'mover' }, boton(-1, 'arriba', 'Subir'), boton(1, 'chevron', 'Bajar')));
+  }
+  return li;
+}
+
+/* Deshabilita «subir» en la primera fila y «bajar» en la última. */
+function actualizarFlechas(ul) {
+  const filas = [...ul.children];
+  filas.forEach((li, k) => {
+    const [subir, bajar] = li.querySelectorAll('.mover-boton');
+    if (subir) subir.disabled = k === 0;
+    if (bajar) bajar.disabled = k === filas.length - 1;
+  });
+}
+
+/* Mueve la fila en pantalla con una animación (cada fila se desliza desde su sitio anterior) y guarda el nuevo orden. */
+function moverFila(li, id, delta, pulsado) {
+  const vecina = delta < 0 ? li.previousElementSibling : li.nextElementSibling;
+  if (!vecina || !moverTarea(id, delta)) return;
+  ordenCambiado = true;
+  const ul = li.parentElement;
+  const antes = [li.getBoundingClientRect().top, vecina.getBoundingClientRect().top];
+  if (delta < 0) ul.insertBefore(li, vecina); else ul.insertBefore(vecina, li);
+  const despues = [li.getBoundingClientRect().top, vecina.getBoundingClientRect().top];
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && li.animate) {
+    const opciones = { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+    li.animate([{ transform: 'translateY(' + (antes[0] - despues[0]) + 'px)' }, { transform: 'none' }], opciones);
+    vecina.animate([{ transform: 'translateY(' + (antes[1] - despues[1]) + 'px)' }, { transform: 'none' }], opciones);
+  }
+  actualizarFlechas(ul);
+  // Mover el elemento en el documento le quita el foco: se devuelve al mismo botón, o al otro si ya no puede usarse.
+  const botones = li.querySelectorAll('.mover-boton');
+  (pulsado.disabled ? [...botones].find((b) => !b.disabled) : pulsado)?.focus({ preventScroll: true });
 }
 
 /* Franja que se pliega y despliega con una animación suave. Recuerda cómo la dejó el usuario. */
@@ -586,9 +652,11 @@ function franjaDesplegable(franja, tareas) {
 
   const cuerpo = h('div', { class: 'plegable' + (abierta ? '' : ' cerrada'), id: 'franja-' + franja.id },
     h('div', { class: 'plegable-interior' },
-      tareas.length ? h('ul', { class: 'lista' }, tareas.map(filaTarea)) : h('p', { class: 'vacio' }, 'Sin tareas en esta franja.')
+      tareas.length ? h('ul', { class: 'lista' }, tareas.map((t) => filaTarea(t, tareas.length > 1))) : h('p', { class: 'vacio' }, 'Sin tareas en esta franja.')
     )
   );
+  const lista = cuerpo.querySelector('ul');
+  if (lista) actualizarFlechas(lista);
   cuerpo.inert = !abierta; // lo plegado no se puede tocar ni enfocar
 
   const boton = h('button', {
@@ -617,12 +685,27 @@ function franjaDesplegable(franja, tareas) {
 
 function pantallaRutina() {
   const secciones = FRANJAS.map((f) => franjaDesplegable(f, tareasDeFranja(f.id)));
-  return h('main', null,
+  const sePuedeOrdenar = FRANJAS.some((f) => tareasDeFranja(f.id).length > 1);
+  if (!sePuedeOrdenar) ordenando = false;
+  const botonOrden = h('button', {
+    type: 'button', class: 'boton claro', 'aria-pressed': String(ordenando),
+    onclick: () => {
+      ordenando = !ordenando;
+      main.classList.toggle('ordenando', ordenando);
+      botonOrden.setAttribute('aria-pressed', String(ordenando));
+      botonOrden.replaceChildren(icono(ordenando ? 'ok' : 'ordenar'), ordenando ? 'Listo' : 'Ordenar');
+      if (!ordenando && ordenCambiado) { ordenCambiado = false; mostrarToast('Orden guardado'); }
+    },
+  }, icono(ordenando ? 'ok' : 'ordenar'), ordenando ? 'Listo' : 'Ordenar');
+  const main = h('main', { class: ordenando ? 'ordenando' : null },
     cabecera('Rutina', null, AYUDAS.rutina),
-    h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
+    h('div', { class: 'acciones-rutina' },
+      h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
+      sePuedeOrdenar ? botonOrden : null),
     secciones,
     pie()
   );
+  return main;
 }
 
 function pantallaFormulario(id) {
@@ -713,7 +796,9 @@ function iniciarTituloCompacto(contenido) {
   const titulo = contenido.querySelector('h1');
   if (!cabeceraActual || !titulo) return;
   const barraTitulo = h('div', { class: 'titulo-fijo' },
-    h('span', { class: 'titulo-fijo-texto', 'aria-hidden': 'true' }, cabeceraActual.titulo),
+    h('span', { class: 'titulo-fijo-texto', 'aria-hidden': 'true' },
+      cabeceraActual.titulo,
+      cabeceraActual.subtitulo ? h('span', { class: 'titulo-fijo-sub' }, cabeceraActual.subtitulo) : null),
     cabeceraActual.ayuda ? botonAyuda(cabeceraActual.ayuda, true) : null
   );
   barraTitulo.inert = true; // mientras está oculta no se puede tocar ni enfocar
@@ -741,6 +826,7 @@ function iniciarTituloCompacto(contenido) {
 function render() {
   cabeceraActual = null;
   firmaHoy = ''; // solo la pantalla Hoy la rellena
+  if (!/^#?\/?rutina\/?$/.test(location.hash)) { ordenando = false; ordenCambiado = false; } // el modo Ordenar no sobrevive a salir de la lista
   const partes = location.hash.replace(/^#\/?/, '').split('/');
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {

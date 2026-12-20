@@ -15,7 +15,7 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... } }`. El campo
 - `dias`: lista de números de día de JavaScript (0 = domingo, 1 = lunes ... 6 = sábado). Una tarea semanal fija tiene solo uno
 - `importante`: verdadero o falso
 - `soloTrabajo`: verdadero o falso (desaparece en días libres)
-- `orden`: posición dentro de su franja. Al cambiar de franja pasa al final de la nueva. El cambio manual de orden llega en el paso 6
+- `orden`: posición dentro de su franja. Al cambiar de franja pasa al final de la nueva. Se cambia a mano con el modo «Ordenar» de Rutina (0.3.1): `moverTarea` intercambia dos vecinas y renumera la franja entera (1, 2, 3...), así nunca hay empates
 
 ## Día cerrado (historial)
 - `fecha` (ISO, por ejemplo `2026-12-21`)

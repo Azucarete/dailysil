@@ -9,7 +9,7 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 
 ## La cadena
 - Entre las tareas del día (las que incluyen el día de la semana de hoy), solo se ven las de la **franja actual y las anteriores**. Las de franjas futuras aparecen cuando llega su hora.
-- Las visibles se ordenan por franja y, dentro de ella, por `orden`. La primera sin hacer es la **actual**; las demás quedan bloqueadas.
+- Las visibles se ordenan por franja y, dentro de ella, por `orden` (el que el usuario fija en Rutina con «Ordenar»). La primera sin hacer es la **actual**; las demás quedan bloqueadas.
 - Si queda una tarea sin hacer de una franja anterior (por ejemplo, abrir la app a las 15:00 con la cama de la mañana sin hacer), sigue siendo la actual, con el aviso «· pendiente», y bloquea la cadena hasta que se haga o se cierre el día.
 - Solo se puede completar la tarea actual (`completarTarea` lo comprueba también por dentro).
 

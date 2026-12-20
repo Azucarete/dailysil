@@ -30,12 +30,13 @@
 
 - 2026-12-20: versión 0.3.0, paso 3: pantalla Hoy con la cadena de tareas (ver `docs/hoy.md`). Decisiones del usuario: las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Tarjeta negra para las importantes, progreso, «Deshacer», recarga automática por franja, datos `hechas` (migración sin cambio de versión). Corregido el halo recortado de la tarea recién guardada en Rutina. Probado en el navegador con horas simuladas (`window.__ahoraPrueba`); falta probar con el dedo en el iPhone.
 
+- 2026-12-20: versión 0.3.1: orden de la rutina (paso 6 adelantado a petición del usuario): botón «Ordenar» en Rutina, flechas arriba y abajo dentro de cada franja, animación de deslizamiento, «Listo» con aviso «Orden guardado». Además, la barra de título pequeña de Hoy muestra la fecha. Probado en el navegador (orden guardado, reflejado en Hoy, flechas de extremos deshabilitadas, tocar fila no abre edición); falta probar con el dedo.
+
 ## Pendiente
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
 - Paso 4: cierre de día a la 01:00 e historial (convertir `hechas` en días cerrados; un día cerrado no se puede tocar; qué pasa con los días en que no se abrió la app).
 - Paso 5: días libres y vacaciones.
-- Paso 6: cambiar el orden de la rutina.
 - Paso 7: calendario, racha y estadísticas con gráficas.
 - Paso 8: copia de seguridad (exportar e importar).
 - Paso 9: pulido, icono definitivo y atajo para abrir la app por la mañana.

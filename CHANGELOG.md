@@ -3,6 +3,13 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.3.1] - 2026-12-20
+
+### Añadido
+- **Cambiar el orden de la rutina.** En Rutina, el botón «Ordenar» muestra en cada tarea unas flechas para subirla o bajarla dentro de su franja. Las filas se deslizan con una animación suave, la primera no puede subir ni la última bajar, y al pulsar «Listo» avisa de que el orden se ha guardado. Mientras se ordena, tocar una fila no abre la edición.
+- Ese orden es el que se ve en la pantalla Hoy. Para pasar una tarea a otra franja se sigue editando.
+- En Hoy, la barra pequeña que aparece al bajar muestra también la fecha junto al título.
+
 ## [0.3.0] - 2026-12-20
 
 ### Añadido
