@@ -39,6 +39,7 @@
 - 2026-12-20: versión 0.4.1: calendario del mes en Historial (a petición del usuario): días cumplidos en negro, fallados en rojo, sin tareas en suave, hoy con contorno; flechas de mes, resumen del mes y lista de ese mes debajo; tocar un día abre su detalle. Probado en el navegador (cambio de mes y de año, límites, historial vacío, tamaño táctil 49x48); falta probar con el dedo.
 
 ## Pendiente
+- **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
 - Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
