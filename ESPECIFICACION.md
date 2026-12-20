@@ -23,7 +23,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 
 ## Funciones para más adelante
 - Estadísticas y gráficas anuales: **ya están** el porcentaje de cumplimiento, las rachas, las tareas que más se fallan y la comparación por mes (0.7.0). Falta la comparación por franja. **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
-- Copia de seguridad: exportar e importar los datos en un archivo.
+- Copia de seguridad: **hecha** (0.8.0): guardar y restaurar un archivo con los datos, y borrar el historial de prueba conservando rutina y días libres.
 - Atajo de iPhone que abra la app sola a una hora fija por la mañana.
 - Tema oscuro.
 

@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.7.0 = racha y estadísticas del año. */
-const APP_VERSION = '0.7.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.8.0 = copia de seguridad y borrado del historial de prueba. */
+const APP_VERSION = '0.8.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.8.0': [
+    'Nueva pantalla Copia de seguridad, en Rutina: guarda un archivo con tu rutina, tu historial y tus días libres, y restáuralo cuando quieras.',
+    'En el iPhone se abre el menú de compartir: elige «Guardar en Archivos». Antes de restaurar, la app te enseña qué contiene la copia.',
+    'También puedes borrar el historial de prueba para empezar de cero sin perder tu rutina ni tus días libres por venir.',
+  ],
   '0.7.0': [
     'Nueva pantalla de Estadísticas, dentro de Historial: tu racha actual, tu mejor racha y el cumplimiento del año.',
     'Verás el porcentaje de tareas hechas mes a mes y las tareas que más fallas, con flechas para cambiar de año.',
@@ -123,6 +128,8 @@ const ICONOS = {
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
+  copia: '<path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/>',
+  subir: '<path d="M12 14V4"/><path d="M8 7.5l4-4 4 4"/><path d="M5 19h14"/>',
   racha: '<path d="M12 3c.6 3.2 5 4.8 5 9.5a5 5 0 0 1-10 0c0-1.9.9-3.1 2-4.1.1 1.8.9 2.6 1.8 2.6C10.4 8 11 5.6 12 3z"/>',
   libre: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
   sinTrabajo: '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13.5h18"/>',
@@ -186,6 +193,16 @@ const AYUDAS = {
       'El día de hoy suma a la racha en cuanto haces todas sus importantes. Si no llegas, no suma, y a la 01:00 el día se cierra y la corta.',
       'El cumplimiento es el porcentaje de tareas hechas sobre las que te tocaban, importantes y normales. No cuentan los días libres de tareas ni los días sin tareas.',
       'Las tareas que más fallas se cuentan por días cerrados. Con las flechas cambias de año.',
+    ],
+  },
+  copia: {
+    titulo: 'Copia de seguridad',
+    parrafos: [
+      'Guardar copia crea un archivo con tu rutina, tu historial y tus días libres. En el iPhone se abre el menú de compartir: elige «Guardar en Archivos».',
+      'Haz una copia de vez en cuando. Si el navegador borra los datos de la app o cambias de móvil, con la copia lo recuperas todo.',
+      'Restaurar copia lee un archivo guardado y reemplaza lo que tienes ahora por su contenido. Antes te enseña qué contiene, y no cambia nada hasta que confirmas.',
+      'Los días entre la fecha de la copia y hoy se cierran como no hechos, igual que cuando no abres la app.',
+      'Borrar historial elimina los días cerrados y las marcas de hoy, pero mantiene tu rutina y tus días libres por venir. Sirve para empezar de cero tras las pruebas.',
     ],
   },
   novedades: {
@@ -255,6 +272,14 @@ function compararVersiones(a, b) {
    'tareas' = libre de tareas). Ver docs/datos.md. */
 function datosVacios() { return { version: 1, tareas: [], hechas: {}, historial: [], cerradoHasta: null, libres: [] }; }
 
+/* Deja solo los rangos con forma válida y les pone tipo (los anteriores a 0.6.0 no lo tenían: pasan a «sin trabajo»). */
+function normalizarRangosLibres(lista) {
+  return Array.isArray(lista)
+    ? lista.filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.desde) && /^\d{4}-\d{2}-\d{2}$/.test(r.hasta) && r.desde <= r.hasta)
+      .map((r) => ({ desde: r.desde, hasta: r.hasta, tipo: r.tipo === 'tareas' ? 'tareas' : 'trabajo' }))
+    : [];
+}
+
 function cargarDatos() {
   const texto = localStorage.getItem(CLAVE_DATOS);
   if (!texto) return datosVacios();
@@ -268,10 +293,7 @@ function cargarDatos() {
       if (typeof d.cerradoHasta !== 'string') d.cerradoHasta = null;
       // Migración 0.5.0: se añade la lista de días libres vacía (y se descarta lo que no tenga forma de rango).
       // Migración 0.6.0: cada rango lleva su tipo; los anteriores a los dos tipos pasan a ser «sin trabajo».
-      d.libres = Array.isArray(d.libres)
-        ? d.libres.filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.desde) && /^\d{4}-\d{2}-\d{2}$/.test(r.hasta) && r.desde <= r.hasta)
-          .map((r) => ({ desde: r.desde, hasta: r.hasta, tipo: r.tipo === 'tareas' ? 'tareas' : 'trabajo' }))
-        : [];
+      d.libres = normalizarRangosLibres(d.libres);
       return d;
     }
   } catch (e) { /* se trata abajo */ }
@@ -952,6 +974,7 @@ function pantallaRutina() {
       h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
       sePuedeOrdenar ? botonOrden : null),
     enlaceLibres(),
+    enlaceCopia(),
     secciones,
     pie()
   );
@@ -1172,9 +1195,223 @@ function pantallaLibres() {
   return main;
 }
 
+/* ---------- Copia de seguridad (ver docs/copia.md) ---------- */
+
+const CLAVE_ULTIMA_COPIA = 'dailysil.copia.ultima'; // fecha de la última copia guardada (no forma parte de los datos)
+const CLAVE_ANTERIOR = CLAVE_DATOS + '.anterior';   // los datos de antes de restaurar o borrar, por si hace falta recuperarlos
+const TAMANO_MAX_COPIA = 5 * 1024 * 1024;
+const FECHA_CLAVE = /^\d{4}-\d{2}-\d{2}$/;
+
+function ultimaCopia() {
+  try { const f = localStorage.getItem(CLAVE_ULTIMA_COPIA); return FECHA_CLAVE.test(f) ? f : null; } catch (e) { return null; }
+}
+
+function textoFechaCorta(clave, conAnio) {
+  return fechaDeClave(clave).toLocaleDateString('es-ES', conAnio ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+}
+
+function guardarCopiaAnterior() {
+  try { localStorage.setItem(CLAVE_ANTERIOR, JSON.stringify(datos)); } catch (e) { /* si no cabe, se sigue sin ella */ }
+}
+
+/* Lee el texto de un archivo de copia y lo comprueba entero. Devuelve { datos, resumen } o { error }.
+   No se fía del archivo: reconstruye cada dato con la forma esperada y rechaza la copia entera si algo no cuadra. */
+function validarCopia(texto) {
+  let o;
+  try { o = JSON.parse(texto); } catch (e) { return { error: 'El archivo no es una copia de DailySil.' }; }
+  if (!o || o.app !== 'DailySil' || typeof o.formato !== 'number' || !o.datos || typeof o.datos !== 'object') return { error: 'El archivo no es una copia de DailySil.' };
+  if (o.formato > 1) return { error: 'Es una copia de una versión más nueva de DailySil. Actualiza la app y vuelve a intentarlo.' };
+  const d = o.datos, malo = { error: 'La copia está dañada o no tiene el formato esperado.' };
+  if (d.version !== 1 || !Array.isArray(d.tareas)) return malo;
+  const cadena = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+  const ids = new Set(), tareas = [];
+  for (const x of d.tareas) {
+    if (!x || !cadena(x.id, 80) || ids.has(x.id) || !cadena(x.nombre, 120) || !FRANJAS.some((f) => f.id === x.franja)
+      || !Array.isArray(x.dias) || !x.dias.every((n) => Number.isInteger(n) && n >= 0 && n <= 6)
+      || typeof x.importante !== 'boolean' || typeof x.soloTrabajo !== 'boolean') return malo;
+    ids.add(x.id);
+    tareas.push({ id: x.id, orden: Number.isFinite(x.orden) ? x.orden : tareas.length + 1, nombre: x.nombre, franja: x.franja,
+      dias: [...new Set(x.dias)], importante: x.importante, soloTrabajo: x.soloTrabajo });
+  }
+  const hechas = {};
+  if (d.hechas !== undefined) {
+    if (!d.hechas || typeof d.hechas !== 'object' || Array.isArray(d.hechas)) return malo;
+    for (const [k, v] of Object.entries(d.hechas)) {
+      if (!FECHA_CLAVE.test(k) || !Array.isArray(v) || !v.every((id) => typeof id === 'string')) return malo;
+      hechas[k] = v.slice();
+    }
+  }
+  const historial = [], fechas = new Set();
+  if (d.historial !== undefined && !Array.isArray(d.historial)) return malo;
+  for (const dia of d.historial || []) {
+    if (!dia || !FECHA_CLAVE.test(dia.fecha) || fechas.has(dia.fecha) || !Array.isArray(dia.tareas)) return malo;
+    fechas.add(dia.fecha);
+    const lista = [];
+    for (const x of dia.tareas) {
+      if (!x || !cadena(x.id, 80) || typeof x.nombre !== 'string' || x.nombre.length > 120 || typeof x.importante !== 'boolean' || typeof x.hecha !== 'boolean') return malo;
+      lista.push({ id: x.id, nombre: x.nombre, franja: FRANJAS.some((f) => f.id === x.franja) ? x.franja : 'manana', importante: x.importante, hecha: x.hecha });
+    }
+    const limpio = { fecha: dia.fecha, tareas: lista };
+    if (dia.libre === true) limpio.libre = true;
+    if (dia.sinTrabajo === true) limpio.sinTrabajo = true;
+    historial.push(limpio);
+  }
+  historial.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  let cerradoHasta = d.cerradoHasta === undefined ? null : d.cerradoHasta;
+  if (cerradoHasta !== null && !FECHA_CLAVE.test(cerradoHasta)) return malo;
+  if (cerradoHasta === null && historial.length) cerradoHasta = historial[historial.length - 1].fecha;
+  const exportado = typeof o.exportado === 'string' && FECHA_CLAVE.test(o.exportado.slice(0, 10)) ? o.exportado.slice(0, 10) : null;
+  return {
+    datos: { version: 1, tareas, hechas, historial, cerradoHasta, libres: normalizarRangosLibres(d.libres) },
+    resumen: { tareas: tareas.length, dias: historial.length, exportado },
+  };
+}
+
+/* Crea el archivo y lo entrega: con el menú de compartir (iPhone: «Guardar en Archivos») o, si no hay, como descarga.
+   Devuelve 'compartida', 'descargada' o null si la persona canceló. */
+async function exportarCopia() {
+  const clave = claveDia(diaLogico(ahora()));
+  const nombre = 'dailysil-copia-' + clave + '.json';
+  const texto = JSON.stringify({ app: 'DailySil', formato: 1, exportado: clave + 'T' + new Date().toTimeString().slice(0, 8), version: APP_VERSION, datos }, null, 2);
+  try {
+    const archivo = new File([texto], nombre, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], title: 'Copia de DailySil' });
+      return 'compartida';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return null; // la persona cerró el menú de compartir
+    // cualquier otro fallo: se intenta la descarga
+  }
+  const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  const enlace = h('a', { href: url, download: nombre });
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return 'descargada';
+}
+
+/* Cambia los datos por los de una copia ya comprobada. Devuelve cuántos días ha cerrado después (los que van de la copia a hoy). */
+function restaurarCopia(nuevos) {
+  guardarCopiaAnterior();
+  datos = nuevos;
+  guardarDatos();
+  return cerrarDiasPasados();
+}
+
+/* Borra el historial y las marcas de hoy, pero deja la rutina y los días libres. Pensado para empezar de cero tras las pruebas. */
+function borrarHistorial() {
+  guardarCopiaAnterior();
+  datos.historial = [];
+  datos.hechas = {};
+  datos.cerradoHasta = null;
+  guardarDatos();
+}
+
+/* Fila de Rutina que lleva a la copia de seguridad. */
+function enlaceCopia() {
+  const f = ultimaCopia();
+  return h('a', { class: 'fila fila-enlace', href: '#/copia' },
+    h('span', { class: 'fila-texto' }, h('strong', null, 'Copia de seguridad'),
+      h('span', { class: 'texto' }, f ? 'Última copia: ' + textoFechaCorta(f) : 'Aún no has guardado ninguna')),
+    icono('adelante'));
+}
+
+function pantallaCopia() {
+  const hoy = claveDia(diaLogico(ahora()));
+  const zona = h('div', { class: 'zona-copia', 'aria-live': 'polite' });
+  const textoUltima = h('span', { class: 'texto' });
+  const pintarUltima = () => { const f = ultimaCopia(); textoUltima.textContent = f ? 'Última copia: ' + textoFechaCorta(f, true) : 'Aún no has guardado ninguna copia.'; };
+  pintarUltima();
+
+  const botonGuardar = h('button', { type: 'button', class: 'boton ancho' }, icono('copia'), 'Guardar copia');
+  botonGuardar.addEventListener('click', async () => {
+    botonGuardar.disabled = true;
+    const r = await exportarCopia();
+    botonGuardar.disabled = false;
+    if (!r) return;
+    try { localStorage.setItem(CLAVE_ULTIMA_COPIA, hoy); } catch (e) { /* no es esencial */ }
+    pintarUltima();
+    mostrarToast(r === 'compartida' ? 'Copia lista' : 'Copia descargada');
+  });
+
+  const mostrarError = (texto) => zona.replaceChildren(h('p', { class: 'error', role: 'alert' }, texto));
+
+  const confirmar = (r) => {
+    let sinCerrar = 0;
+    if (r.datos.cerradoHasta) for (let c = sumarDias(r.datos.cerradoHasta, 1); c < hoy && sinCerrar < 366; c = sumarDias(c, 1)) sinCerrar++;
+    const partes = [
+      r.resumen.exportado ? 'Copia del ' + textoFechaCorta(r.resumen.exportado, true) + '. ' : '',
+      plural(r.resumen.tareas, 'tarea', 'tareas') + ' y ' + plural(r.resumen.dias, 'día de historial', 'días de historial') + '. ',
+      'Reemplazará lo que tienes ahora.',
+      sinCerrar > 0 ? ' Los ' + sinCerrar + (sinCerrar === 1 ? ' día' : ' días') + ' desde la copia hasta hoy se cerrarán como no hechos.' : '',
+    ];
+    const botonRestaurar = h('button', { type: 'button', class: 'boton ancho' }, 'Restaurar esta copia');
+    botonRestaurar.addEventListener('click', () => {
+      botonRestaurar.disabled = true;
+      restaurarCopia(r.datos);
+      avisoPendiente = { texto: 'Copia restaurada' };
+      render();
+    });
+    zona.replaceChildren(tarjetaMensaje('Restaurar copia', partes.join(''),
+      h('div', { class: 'acciones-copia' }, botonRestaurar,
+        h('button', { type: 'button', class: 'boton claro ancho', onclick: () => zona.replaceChildren() }, 'Cancelar'))));
+  };
+
+  const entrada = h('input', { type: 'file', accept: 'application/json,.json', class: 'oculto', tabindex: '-1', 'aria-hidden': 'true' });
+  entrada.addEventListener('change', async () => {
+    const archivo = entrada.files && entrada.files[0];
+    entrada.value = '';
+    if (!archivo) return;
+    if (archivo.size > TAMANO_MAX_COPIA) { mostrarError('El archivo es demasiado grande para ser una copia de DailySil.'); return; }
+    let texto;
+    try { texto = await archivo.text(); } catch (e) { mostrarError('No se ha podido leer el archivo.'); return; }
+    const r = validarCopia(texto);
+    if (r.error) mostrarError(r.error); else confirmar(r);
+  });
+
+  // Borrar historial: dos toques, como al quitar un día libre.
+  const hayHistorial = datos.historial.length > 0 || Object.keys(datos.hechas).length > 0;
+  let pulsado = false, reloj = null;
+  const botonBorrar = h('button', { type: 'button', class: 'quitar' }, 'Borrar');
+  botonBorrar.setAttribute('aria-label', 'Borrar el historial');
+  botonBorrar.addEventListener('click', () => {
+    if (!pulsado) {
+      pulsado = true; botonBorrar.textContent = 'Confirmar'; botonBorrar.classList.add('confirmar');
+      reloj = setTimeout(() => { pulsado = false; botonBorrar.textContent = 'Borrar'; botonBorrar.classList.remove('confirmar'); }, 3000);
+      return;
+    }
+    clearTimeout(reloj);
+    borrarHistorial();
+    avisoPendiente = { texto: 'Historial borrado' };
+    render();
+  });
+
+  return h('main', null,
+    h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
+    cabecera('Copia de seguridad', null, AYUDAS.copia),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Guardar'),
+      textoUltima,
+      botonGuardar),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Restaurar'),
+      h('button', { type: 'button', class: 'boton claro ancho', onclick: () => entrada.click() }, icono('subir'), 'Restaurar copia'),
+      entrada,
+      zona),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Historial'),
+      h('div', { class: 'fila' },
+        h('span', { class: 'fila-texto' }, h('strong', null, 'Borrar historial'),
+          h('span', { class: 'texto' }, hayHistorial ? plural(datos.historial.length, 'día guardado', 'días guardados') : 'No hay historial que borrar')),
+        hayHistorial ? botonBorrar : null)),
+    pie());
+}
+
 /* ---------- Navegación ---------- */
 
-function hayFormularioAbierto() { return /^#\/(rutina\/.|libres)/.test(location.hash); }
+function hayFormularioAbierto() { return /^#\/(rutina\/.|libres|copia)/.test(location.hash); }
 
 let recargaPendiente = false;
 
@@ -1227,6 +1464,8 @@ function render() {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
   } else if (partes[0] === 'libres') {
     contenido = pantallaLibres(); pestana = 'rutina';
+  } else if (partes[0] === 'copia') {
+    contenido = pantallaCopia(); pestana = 'rutina';
   } else if (partes[0] === 'estadisticas') {
     contenido = pantallaEstadisticas(); pestana = 'historial';
   } else if (partes[0] === 'historial') {

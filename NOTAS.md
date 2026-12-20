@@ -46,6 +46,7 @@
 
 - 2026-12-20: versión 0.6.0: los días libres pasan a ser de dos tipos a petición del usuario («Sin trabajo» cuenta; «Libre de tareas» es neutro y sin rutina; ver `docs/libres.md`). La 0.5.x los trataba como uno solo y neutro, lo que no era lo que el usuario quería. Datos: `tipo` en cada rango (los anteriores pasan a «sin trabajo») y `sinTrabajo` en el día cerrado. Probado en el navegador: migración, tareas por tipo, solape, unión de rangos, cierre (cumplido/fallado/libre), pantalla, Hoy y calendario con leyenda.
 - 2026-12-20: versión 0.7.0 (paso 7): racha (solo importantes; los días libres de tareas y sin tareas ni suman ni rompen), pantalla Estadísticas dentro de Historial (racha actual y mejor, cumplimiento del año y por mes, tareas que más se fallan, cambio de año) y racha en Hoy. Todo se calcula del historial, sin cambiar el formato de datos. Probado con un historial simulado de 414 días contra un cálculo independiente, y con el día de hoy (suma al hacer las importantes, baja al deshacer, no se cuenta doble al cerrar). Ver `docs/estadisticas.md`.
+- 2026-12-20: versión 0.8.0 (paso 8): pantalla Copia de seguridad en Rutina (guardar con el menú de compartir o descarga, restaurar con comprobación completa del archivo y tarjeta de confirmación, borrar historial con doble toque que conserva rutina y días libres). Probado en el navegador: ida y vuelta, 13 archivos defectuosos rechazados, restauración con el selector real, aviso de días sin cerrar y borrado. Falta probar en el iPhone el menú de compartir y el selector de archivos. Ver `docs/copia.md`.
 
 ## Pendiente
 - **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina ni los días libres futuros, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
@@ -54,7 +55,8 @@
 - Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
 - Probar en el iPhone la 0.6.0 y la 0.5.x: crear «Hoy es día libre» y un rango; que las tareas «solo trabajo» desaparezcan; el calendario con contorno gris; quitar un día libre.
 - Paso 7 hecho (0.7.0). Queda como idea la comparación por franja en las estadísticas.
-- Paso 8: copia de seguridad (exportar e importar).
+- Paso 8 hecho (0.8.0).
+- **Antes de enero de 2027:** abrir Rutina, Copia de seguridad y pulsar «Borrar historial» (dos toques) para quitar los días de prueba. Conviene guardar antes una copia. Después empezar a usar la app de verdad.
 - Paso 9: pulido, icono definitivo y atajo para abrir la app por la mañana.
 
 ## Decisiones por tomar

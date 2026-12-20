@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.7.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.8.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -14,7 +14,7 @@ Web: <https://azucarete.github.io/dailysil/>
 - Cierre de día: un día incompleto queda registrado como fallado y no puede modificarse después.
 - Días libres y vacaciones, declarados con antelación y de dos tipos: sin trabajo (la rutina sigue contando, salvo las tareas de trabajo) y libres de tareas (sin rutina, ni fallo ni acierto).
 - Racha, calendario y gráficas anuales.
-- Copia de seguridad de los datos.
+- Copia de seguridad: guardar y restaurar los datos en un archivo, y borrar el historial de prueba.
 
 La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).
 
@@ -70,7 +70,7 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 5. Días libres y vacaciones (versión 0.5.0, con dos tipos desde la 0.6.0). Hecho.
 6. Reordenar la rutina (versión 0.3.1, adelantada). Hecho.
 7. Calendario, racha y estadísticas (versiones 0.4.1 y 0.7.0). Hecho: calendario del mes, racha actual y mejor, cumplimiento por año y mes, y tareas que más se fallan.
-8. Copia de seguridad.
+8. Copia de seguridad (versión 0.8.0). Hecho.
 9. Pulido y atajo para abrir la app por la mañana.
 
 ## Licencia

@@ -495,3 +495,9 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .est-cab > span:last-child { flex: none; color: var(--gris); font-weight: 500; }
 .est-nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
 .progreso-relleno.fallo { background: var(--rojo); }
+
+/* Copia de seguridad */
+.oculto { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.zona-copia { display: flex; flex-direction: column; gap: 12px; }
+.zona-copia:empty { display: none; }
+.acciones-copia { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }

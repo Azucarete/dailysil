@@ -27,6 +27,9 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial"
 
 `cerradoHasta` es la fecha del último día cerrado (o `null` si aún no se ha cerrado ninguno). Ver `docs/historial.md` para las reglas de cierre.
 
+## Copia de seguridad — implementado en 0.8.0
+Los datos se pueden exportar a un archivo JSON y restaurar desde él (`docs/copia.md`). Hay dos claves más en `localStorage`, **fuera** de los datos: `dailysil.copia.ultima` (fecha de la última copia guardada) y `dailysil.datos.v1.anterior` (los datos justo antes de la última restauración o borrado del historial).
+
 ## Días libres — implementado en 0.5.0, con tipo desde 0.6.0
 `libres` es una lista de rangos `{ "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD", "tipo": "trabajo" | "tareas" }`, ambos días incluidos, ordenada; los del mismo tipo no se solapan. Solo se pueden añadir para hoy (antes de las 12:00) o el futuro. Al leer unos datos que no la traen, `cargarDatos` la crea vacía; los rangos sin tipo (0.5.x) pasan a `trabajo`, y se descartan los que no tengan fechas válidas. No cambia la versión de formato. Los rangos que ya terminaron se borran al cerrar los días (su efecto queda en el día cerrado). Ver `docs/libres.md`.
 

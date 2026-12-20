@@ -3,6 +3,15 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.8.0] - 2026-12-20
+
+### Añadido
+- **Copia de seguridad** (pantalla propia, desde una fila nueva en Rutina). Guarda un archivo `dailysil-copia-AAAA-MM-DD.json` con la rutina, el historial y los días libres. En el iPhone abre el menú de compartir («Guardar en Archivos»); si no está disponible, descarga el archivo. La pantalla y la fila de Rutina muestran la fecha de la última copia.
+- **Restaurar copia.** Se elige un archivo, la app lo comprueba entero y enseña lo que contiene (tareas, días de historial y fecha) antes de reemplazar nada. Una copia defectuosa se rechaza completa, con un mensaje. Los días entre la copia y hoy se cierran como no hechos, igual que cuando no se abre la app, y la tarjeta avisa de cuántos son.
+- **Borrar historial**, con doble toque: elimina los días cerrados y las marcas de hoy, y conserva la rutina y los días libres por venir. Pensado para empezar de cero tras las pruebas.
+- Antes de restaurar o borrar, la app guarda aparte lo que había, por si hay que recuperarlo.
+- Botón «?» con la explicación de la pantalla.
+
 ## [0.7.0] - 2026-12-20
 
 ### Añadido
