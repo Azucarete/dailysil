@@ -35,7 +35,9 @@ Ver `docs/libres.md`.
 
 ## Marcar y deshacer
 - «Hecho» guarda **al instante** (`datos.hechas`). La tarjeta sale hacia un lado, entra la siguiente y la barra de progreso se mueve desde donde estaba. Un doble toque marca una sola tarea.
-- Aparece el aviso «Tarea hecha» con el botón «Deshacer» (4,5 s), también al marcar una tarea de «Después». Solo deshace la última tarea hecha y solo con el día aún abierto (`deshacerTarea`). No hay otra forma de desmarcar una tarea.
+- Aparece el aviso «Tarea hecha» con el botón «Deshacer» (4,5 s), también al marcar una tarea de «Después». Funciona mientras el día sigue abierto (`deshacerTarea`).
+- **Marcar fuera de orden:** cada tarea de «Después» lleva a la derecha un botón «Hecha» (píldora con marca y texto, de 48 px de alto; hasta la 0.11.0 era solo un círculo con una marca, que no se entendía). La actual sigue pendiente.
+- **Deshacer cualquier tarea de hoy (0.11.1):** cada tarea de «Hechas» lleva un botón «Deshacer» que la devuelve a pendiente, sea cual sea el orden en que se marcó, mientras el día no se cierre. Es la forma de corregir un toque equivocado después de que desaparezca el aviso.
 
 ## Recarga automática
 `vigilarLaHora` revisa cada 15 s, y al volver a la app, si cambió el día o la franja (por ejemplo a las 14:00 o a la 01:00) y recarga la pantalla sola. No lo hace con una ventana abierta.

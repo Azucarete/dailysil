@@ -292,16 +292,17 @@ button.fila:active, a.fila:active { opacity: .85; transform: scale(.985); }
 .fila.cumplida, .fila.faltada { justify-content: flex-start; min-height: 56px; }
 .fila.faltada { box-shadow: inset 0 0 0 1.5px var(--rojo); }
 .fila.faltada .icono { color: var(--rojo); }
-/* Círculo con la marca para dar por hecha una tarea de «Después» sin esperar a su turno (zona táctil de 48 px) */
+/* Botón «Hecha» (en «Después») y «Deshacer» (en «Hechas»): píldora con texto, para que se vea claro que se puede pulsar (48 px de alto) */
 .fila-hecha {
-  flex: none; width: 48px; height: 48px; margin: -6px -8px -6px 0; padding: 0;
-  display: grid; place-items: center; border: 0; background: transparent; color: var(--gris); cursor: pointer;
+  flex: none; min-height: 48px; margin: -6px -10px -6px 0; padding: 0 16px 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--carbon); color: var(--carbon); font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background-color .15s, transform .12s;
 }
-.fila-hecha .icono {
-  width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--gris); transition: background-color .15s, transform .12s;
-}
-.fila-hecha:active .icono { background: var(--nube); transform: scale(.92); }
+.fila-hecha .icono { width: 20px; height: 20px; }
+.fila-hecha:active { background: var(--nube); transform: scale(.96); }
+.fila-hecha.deshacer { box-shadow: inset 0 0 0 1.5px var(--gris); color: var(--gris); font-weight: 500; }
+.fila.bloqueada .fila-texto, .fila.hecha .fila-texto { flex: 1; align-items: flex-start; gap: 4px; }
 
 /* Formulario */
 .formulario { display: flex; flex-direction: column; gap: 24px; }

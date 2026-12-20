@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.11.0 = estadísticas rediseñadas (círculos y columnas), motivos de fallo y notas en el resumen del lunes. */
-const APP_VERSION = '0.11.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.11.1 = botón «Hecha» bien visible en «Después» y «Deshacer» en cualquier tarea hecha de hoy. */
+const APP_VERSION = '0.11.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.11.1': [
+    'Las tareas de «Después» tienen ahora un botón «Hecha» con texto, para que se vea claro que puedes marcarlas sin esperar su turno.',
+    'Las tareas de «Hechas» tienen un botón «Deshacer»: si te equivocas al pulsar, puedes desmarcar cualquiera de hoy, no solo la última.',
+  ],
   '0.11.0': [
     'Estadísticas rediseñadas: un círculo grande con tu cumplimiento del año, columnas por mes y por día de la semana, círculos para mañana, tarde y noche, y cada apartado en su propia tarjeta.',
     'Nuevo dato: «Importantes hechas», el porcentaje de días en que hiciste todas las importantes, aunque fallaras alguna normal.',
@@ -176,6 +180,7 @@ const ICONOS = {
   chevron: '<path d="M6 9l6 6 6-6"/>',
   novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
+  deshacer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
@@ -200,8 +205,8 @@ const AYUDAS = {
     parrafos: [
       'Aquí ves la tarea que toca ahora. Cuando la hagas, pulsa «Hecho» y se desbloquea la siguiente.',
       'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente, aparece con la etiqueta «Atrasada» y no te deja avanzar.',
-      'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
-      'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
+      'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer» en el aviso, y después puedes desmarcar cualquier tarea de la lista «Hechas» con su botón «Deshacer» mientras el día siga abierto.',
+      'Si un día haces las cosas en otro orden, pulsa «Hecha» junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'Cuando llevas días seguidos, arriba verás tu racha: los días seguidos en que has hecho todas las tareas importantes.',
       'Los lunes aparece una tarjeta con tu semana anterior: qué días cumpliste, cuáles fallaste y la tarea que más fallaste. «Entendido» la oculta hasta el lunes siguiente.',
       'Si pasa un mes sin guardar una copia de seguridad, abajo del todo verás un recordatorio. «Luego» lo aplaza una semana.',
@@ -853,7 +858,7 @@ function pantallaHoy() {
     partes.push(tarjetaMensaje('Hoy no tienes tareas', e.sinTrabajo ? 'Es un día sin trabajo y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
     partes.push(tarjetaActual(e, tarjetaNueva));
-    if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada'));
+    if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada', e.clave));
   } else if (e.visibles.length === 0) {
     partes.push(tarjetaMensaje('Aún no toca nada', textoProxima(e.proxima)));
   } else if (e.proxima) {
@@ -861,7 +866,7 @@ function pantallaHoy() {
   } else {
     partes.push(tarjetaMensaje('Día completado', 'Has hecho todas las tareas de hoy.', null, true));
   }
-  if (e.hechas.length) partes.push(grupoDeFilas('Hechas', e.hechas, 'hecha'));
+  if (e.hechas.length) partes.push(grupoDeFilas('Hechas', e.hechas, 'hecha', e.clave));
   const copia = avisoCopia();
   if (copia) partes.push(copia);
   partes.push(pie());
@@ -1020,18 +1025,26 @@ function tarjetaMensaje(titulo, texto, accion, sello) {
     accion);
 }
 
-/* Filas: «Después» (bloqueadas, con candado y un botón para marcarlas como hechas sin esperar a su turno)
-   y «Hechas» (con la marca). */
-function grupoDeFilas(titulo, tareas, tipo) {
+/* Filas: «Después» (bloqueadas, con candado y un botón «Hecha» para darlas por hechas sin esperar a su turno)
+   y «Hechas» (con la marca y un botón «Deshacer» por si el toque fue un error). «clave» = el día abierto. */
+function grupoDeFilas(titulo, tareas, tipo, clave) {
   const fila = (t) => {
     const div = h('div', { class: 'fila ' + tipo },
       icono(tipo === 'hecha' ? 'ok' : 'candado'),
-      h('span', { class: 'fila-nombre' }, t.nombre),
-      t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null,
+      h('span', { class: 'fila-texto' },
+        h('span', { class: 'fila-nombre' }, t.nombre),
+        t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null),
       tipo === 'bloqueada' ? h('button', {
         type: 'button', class: 'fila-hecha', 'aria-label': 'Marcar «' + t.nombre + '» como hecha',
         onclick: () => completarTarea(t.id, div),
-      }, icono('ok')) : null);
+      }, icono('ok'), 'Hecha') : h('button', {
+        type: 'button', class: 'fila-hecha deshacer', 'aria-label': 'Deshacer «' + t.nombre + '»: vuelve a estar pendiente',
+        onclick: () => {
+          div.classList.add('saliendo');
+          div.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          setTimeout(() => deshacerTarea(clave, t.id), 200);
+        },
+      }, icono('deshacer'), 'Deshacer'));
     return h('li', null, div);
   };
   return h('section', { class: 'grupo' },
@@ -1064,11 +1077,12 @@ function completarTarea(id, elemento) {
   }, 260);
 }
 
-/* Solo se puede deshacer la última tarea hecha y solo mientras el día sigue abierto. */
+/* Deshace una tarea hecha (la última o cualquier otra de hoy), y solo mientras el día sigue abierto. */
 function deshacerTarea(clave, id) {
   const lista = datos.hechas[clave] || [];
-  if (lista[lista.length - 1] !== id || estadoHoy().clave !== clave) return;
-  lista.pop();
+  const i = lista.indexOf(id);
+  if (i < 0 || estadoHoy().clave !== clave) return;
+  lista.splice(i, 1);
   guardarDatos();
   animarCambio = true;
   avisoPendiente = { texto: 'La tarea vuelve a estar pendiente' };

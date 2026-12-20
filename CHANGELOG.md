@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.11.1] - 2026-12-20
+
+### Cambiado
+- **El botón de marcar una tarea fuera de orden se ve ahora.** En «Después», el círculo con una marca pasa a ser un botón «Hecha» con texto. La etiqueta «Importante» de esas filas pasa debajo del nombre.
+- **Deshacer cualquier tarea de hoy.** Cada tarea de «Hechas» lleva un botón «Deshacer» que la devuelve a pendiente, también si no fue la última en marcarse. Antes solo se podía deshacer la última, y solo con el aviso de los primeros segundos.
+
 ## [0.11.0] - 2026-12-20
 
 ### Añadido

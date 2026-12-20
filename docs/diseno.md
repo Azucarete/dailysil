@@ -94,6 +94,9 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 ## Pulsación en el iPhone
 - `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.
 
+## Botones de las filas de Hoy (0.11.1)
+- «Hecha» (en «Después») y «Deshacer» (en «Hechas») son píldoras de 48 px con icono y texto, en vez de un círculo solo con una marca. «Hecha» va en negro con borde oscuro; «Deshacer» es más discreta (gris). La etiqueta «Importante» de esas filas pasa debajo del nombre para dejar sitio.
+
 ## Estadísticas (0.11.0)
 - **Cada apartado, en su tarjeta:** fondo blanco con borde fino y esquinas de 28 px (`.est-tarjeta`), con título de 18 px y una línea gris debajo. El resumen del año usa el fondo suave (`.est-hero`) para destacar. Así los apartados no se mezclan.
 - **Círculos** (`.anillo`): trazo de 10 sobre 100, pista gris muy tenue y valor en el negro de la app. Solo hay color rojo para lo que es fallo.
