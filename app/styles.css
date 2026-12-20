@@ -265,8 +265,10 @@ button.cal-dia:active > span { transform: scale(.9); }
 .cal-dia.cumplido > span { background: var(--carbon); color: #fff; }
 .cal-dia.fallado > span { background: var(--rojo); color: #fff; }
 .cal-dia.sinTareas > span { background: var(--nube); }
+.cal-dia.libre > span { box-shadow: inset 0 0 0 1.5px var(--gris); color: var(--gris); }
 .cal-dia.hoy > span { box-shadow: inset 0 0 0 2px var(--carbon); }
 .cal-dia.sin-marca.hoy { color: var(--tinta); font-weight: 600; }
+.cal-dia.hoy.libre > span { background: var(--nube); box-shadow: inset 0 0 0 2px var(--carbon); }
 .cal-resumen { text-align: center; }
 
 /* Historial: una fila por día cerrado (botón) y, en su detalle, tareas hechas y no hechas */
@@ -293,11 +295,12 @@ button.fila:active { opacity: .85; transform: scale(.985); }
 .formulario { display: flex; flex-direction: column; gap: 24px; }
 .campo { display: flex; flex-direction: column; gap: 8px; }
 .campo label, .etiqueta-campo { font-weight: 600; }
-input[type="text"] {
+input[type="text"], input[type="date"] {
   min-height: 56px; padding: 0 20px; border: 2px solid transparent; border-radius: 16px;
   background: var(--nube); font-size: 18px;
 }
-input[type="text"]:focus { outline: none; border-color: var(--carbon); }
+input[type="date"] { width: 100%; min-width: 0; padding: 0 12px; -webkit-appearance: none; appearance: none; }
+input[type="text"]:focus, input[type="date"]:focus { outline: none; border-color: var(--carbon); }
 
 .segmentado { display: flex; gap: 4px; padding: 4px; background: var(--nube); border-radius: 999px; }
 .seg {
@@ -429,3 +432,25 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
   #app { max-width: 560px; margin: 0 auto; }
   .barra { left: 50%; right: auto; width: 560px; transform: translateX(-50%); }
 }
+
+/* Días libres */
+.banda-libre {
+  display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 24px;
+  background: var(--nube); box-shadow: inset 0 0 0 1.5px var(--gris);
+}
+.banda-libre span:last-child { display: flex; flex-direction: column; }
+.banda-libre small { color: var(--gris); font-size: 14px; }
+.fila-enlace { text-decoration: none; color: inherit; }
+.fila-enlace > .icono:last-child { color: var(--gris); flex: none; }
+.campos-fecha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.campos-fecha .campo { min-width: 0; }
+.campos-fecha input { font-size: 16px; }
+.boton.ancho { width: 100%; }
+.boton:disabled { opacity: .45; cursor: default; }
+.quitar {
+  flex: none; min-height: 48px; padding: 0 16px; border: 2px solid transparent; border-radius: 999px;
+  background: transparent; color: var(--gris); font-weight: 500; cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.quitar.confirmar { background: var(--rojo); color: #fff; }
+.fila.omitida { color: var(--gris); }

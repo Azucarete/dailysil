@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.4.1 = calendario del mes en Historial. */
-const APP_VERSION = '0.4.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.5.0 = días libres y vacaciones. */
+const APP_VERSION = '0.5.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.5.0': [
+    'Nueva pantalla «Días libres», dentro de Rutina: declara un día suelto o unas vacaciones enteras. Solo se puede para hoy o para días que aún no han llegado, nunca para días pasados.',
+    'Un día libre no cuenta como fallo ni como acierto. Las tareas marcadas como «solo días de trabajo» desaparecen ese día; las demás siguen ahí por si quieres hacerlas.',
+    'En Historial, los días libres se ven con contorno gris en el calendario, también los que aún no han llegado.',
+  ],
   '0.4.1': [
     'Historial tiene ahora un calendario del mes: los días cumplidos en negro, los fallados en rojo y hoy con contorno, para ver de un vistazo cómo llevas el mes.',
     'Con las flechas cambias de mes y, tocando un día, ves qué tareas hiciste. Debajo, la lista de los días de ese mes.',
@@ -99,6 +104,7 @@ const ICONOS = {
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
+  libre: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   arriba: '<path d="M6 15l6-6 6 6"/>',
   ordenar: '<path d="M8 20V4M8 4L4.5 7.5M8 4l3.5 3.5"/><path d="M16 4v16M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
 };
@@ -113,6 +119,7 @@ const AYUDAS = {
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
       'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'El día se cierra a la 01:00.',
+      'Si hoy es un día libre, lo verás indicado arriba: no cuenta como fallo ni como acierto y las tareas «solo días de trabajo» no aparecen.',
     ],
   },
   rutina: {
@@ -122,6 +129,16 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
+      'Con «Días libres» declaras vacaciones o días sin trabajo.',
+    ],
+  },
+  libres: {
+    titulo: 'Días libres',
+    parrafos: [
+      'Aquí declaras los días en que no trabajas: un día suelto o unas vacaciones enteras. Elige desde qué día y hasta cuál, y pulsa «Añadir días libres».',
+      'Solo puedes declarar el día de hoy o días que aún no han llegado, nunca días pasados. Así no se puede usar para tapar un día fallado.',
+      'Un día libre no cuenta como fallo ni como acierto, ni rompe tu racha. Las tareas marcadas como «solo días de trabajo» desaparecen; el resto siguen apareciendo por si quieres hacerlas.',
+      'Puedes quitar un día libre programado con «Quitar» (se pulsa dos veces para confirmar). Los días libres que ya han pasado quedan guardados en el Historial.',
     ],
   },
   historial: {
@@ -130,6 +147,7 @@ const AYUDAS = {
       'Arriba tienes el calendario del mes: un día en negro es un día cumplido, en rojo un día fallado, y el contorno marca hoy. Con las flechas cambias de mes.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
+      'Los días libres se ven con contorno gris, no cuentan como fallo ni como acierto y aparecen también los que has programado para más adelante.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
       'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
     ],
@@ -189,8 +207,9 @@ function compararVersiones(a, b) {
 
 /* hechas: { 'AAAA-MM-DD': [id de tarea, ...] } con las tareas completadas del día que sigue abierto, en el orden en que se hicieron.
    historial: días ya cerrados, del más antiguo al más nuevo: { fecha, tareas: [{ id, nombre, franja, importante, hecha }] }.
-   cerradoHasta: fecha del último día cerrado (null hasta el primer cierre). Ver docs/datos.md. */
-function datosVacios() { return { version: 1, tareas: [], hechas: {}, historial: [], cerradoHasta: null }; }
+   cerradoHasta: fecha del último día cerrado (null hasta el primer cierre).
+   libres: días libres y vacaciones declarados, como rangos { desde, hasta } (ambos incluidos). Ver docs/datos.md. */
+function datosVacios() { return { version: 1, tareas: [], hechas: {}, historial: [], cerradoHasta: null, libres: [] }; }
 
 function cargarDatos() {
   const texto = localStorage.getItem(CLAVE_DATOS);
@@ -203,6 +222,8 @@ function cargarDatos() {
       // Migración 0.4.0: igual, se añaden el historial y la fecha del último cierre vacíos.
       if (!Array.isArray(d.historial)) d.historial = [];
       if (typeof d.cerradoHasta !== 'string') d.cerradoHasta = null;
+      // Migración 0.5.0: se añade la lista de días libres vacía (y se descarta lo que no tenga forma de rango).
+      d.libres = Array.isArray(d.libres) ? d.libres.filter((r) => r && typeof r.desde === 'string' && typeof r.hasta === 'string' && r.desde <= r.hasta) : [];
       return d;
     }
   } catch (e) { /* se trata abajo */ }
@@ -317,6 +338,19 @@ function indiceFranja(f) {
   return indice;
 }
 
+/* Días libres y vacaciones: rangos { desde, hasta } de claves AAAA-MM-DD, ambos días incluidos. */
+function esLibre(clave) { return datos.libres.some((r) => clave >= r.desde && clave <= r.hasta); }
+
+/* Las tareas que tocan un día: las de su día de la semana, sin las «solo días de trabajo» si es día libre. */
+function tareasDelDia(clave) {
+  const diaSemana = fechaDeClave(clave).getDay();
+  const libre = esLibre(clave);
+  const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
+  return datos.tareas
+    .filter((t) => t.dias.includes(diaSemana) && !(libre && t.soloTrabajo))
+    .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
 /* Todo lo que la pantalla Hoy necesita saber ahora mismo. */
 function estadoHoy() {
   const f = ahora();
@@ -324,9 +358,7 @@ function estadoHoy() {
   const clave = claveDia(dia);
   const franja = indiceFranja(f);
   const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
-  const deHoy = datos.tareas
-    .filter((t) => t.dias.includes(dia.getDay()))
-    .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
+  const deHoy = tareasDelDia(clave);
   const ids = datos.hechas[clave] || [];
   const hecha = (t) => ids.includes(t.id);
   // Solo se ven las tareas de la franja actual y de las anteriores; las demás aparecen cuando llega su hora.
@@ -334,7 +366,7 @@ function estadoHoy() {
   const pendientes = visibles.filter((t) => !hecha(t));
   const indiceProxima = FRANJAS.findIndex((x, i) => i > franja && deHoy.some((t) => posicion(t) === i));
   return {
-    clave, franja, visibles, ids,
+    clave, franja, visibles, ids, libre: esLibre(clave),
     actual: pendientes[0] || null,
     siguientes: pendientes.slice(1),
     hechas: visibles.filter(hecha),
@@ -355,14 +387,12 @@ function sumarDias(clave, n) { const f = fechaDeClave(clave); f.setDate(f.getDat
    Usa la rutina tal como está al cerrar: por eso el día se cierra en cuanto llega la 01:00 y no mucho después. */
 function cerrarDia(clave) {
   if (datos.historial.some((d) => d.fecha === clave)) return;
-  const diaSemana = fechaDeClave(clave).getDay();
   const ids = datos.hechas[clave] || [];
-  const posicion = (t) => FRANJAS.findIndex((f) => f.id === t.franja);
-  const tareas = datos.tareas
-    .filter((t) => t.dias.includes(diaSemana))
-    .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden)
+  const tareas = tareasDelDia(clave)
     .map((t) => ({ id: t.id, nombre: t.nombre, franja: t.franja, importante: t.importante, hecha: ids.includes(t.id) }));
-  datos.historial.push({ fecha: clave, tareas });
+  const dia = { fecha: clave, tareas };
+  if (esLibre(clave)) dia.libre = true; // se guarda: el estado de un día cerrado no depende de lo que pase después
+  datos.historial.push(dia);
   delete datos.hechas[clave];
 }
 
@@ -381,15 +411,20 @@ function cerrarDiasPasados() {
   if (desde < limite) desde = limite;
   let cerrados = 0;
   for (let clave = desde; clave < hoy; clave = sumarDias(clave, 1)) { cerrarDia(clave); cerrados++; }
-  if (cerrados > 0 || !datos.cerradoHasta) {
+  // Los días libres que ya terminaron no hacen falta: quedaron guardados en el historial de cada día.
+  const vigentes = datos.libres.filter((r) => r.hasta >= hoy);
+  const podados = vigentes.length !== datos.libres.length;
+  if (podados) datos.libres = vigentes;
+  if (cerrados > 0 || !datos.cerradoHasta || podados) {
     datos.cerradoHasta = sumarDias(hoy, -1);
     guardarDatos();
   }
   return cerrados;
 }
 
-/* Estado de un día cerrado: sin tareas, cumplido (todo hecho) o fallado (falta algo). */
+/* Estado de un día cerrado: libre, sin tareas, cumplido (todo hecho) o fallado (falta algo). */
 function estadoDia(dia) {
+  if (dia.libre) return 'libre';
   if (dia.tareas.length === 0) return 'sinTareas';
   return dia.tareas.every((t) => t.hecha) ? 'cumplido' : 'fallado';
 }
@@ -407,7 +442,7 @@ function avisarCierre(cerrados) {
   if (!cerrados || hojaAbierta) return;
   const ultimo = datos.historial[datos.historial.length - 1];
   mostrarToast(cerrados === 1
-    ? 'Día cerrado: ' + (estadoDia(ultimo) === 'fallado' ? 'quedó incompleto' : estadoDia(ultimo) === 'cumplido' ? 'cumplido' : 'sin tareas')
+    ? 'Día cerrado: ' + (estadoDia(ultimo) === 'fallado' ? 'quedó incompleto' : estadoDia(ultimo) === 'cumplido' ? 'cumplido' : estadoDia(ultimo) === 'libre' ? 'día libre' : 'sin tareas')
     : cerrados + ' días cerrados');
 }
 
@@ -553,12 +588,13 @@ function pantallaHoy() {
   const tarjetaNueva = animar && !!e.actual && e.actual.id !== idActualMostrada;
   idActualMostrada = e.actual ? e.actual.id : null;
   const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
+  if (e.libre) partes.push(bandaLibre());
   if (e.total > 0) partes.push(progresoDelDia(e, animar));
   if (datos.tareas.length === 0) {
     partes.push(tarjetaMensaje('Tu rutina está vacía', 'Añade tus tareas y aquí verás la cadena de cada día.',
       h('a', { class: 'boton', href: '#/rutina' }, 'Crear mi rutina')));
   } else if (e.total === 0) {
-    partes.push(tarjetaMensaje('Hoy no tienes tareas', 'Ninguna tarea de tu rutina toca este día.'));
+    partes.push(tarjetaMensaje('Hoy no tienes tareas', e.libre ? 'Es día libre y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
     partes.push(tarjetaActual(e, tarjetaNueva));
     if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada'));
@@ -573,6 +609,12 @@ function pantallaHoy() {
   partes.push(pie());
   const main = h('main', animar ? { class: 'sin-entrada' } : null, partes);
   return main;
+}
+
+/* Aviso de que hoy es día libre. */
+function bandaLibre() {
+  return h('div', { class: 'banda-libre' }, icono('libre'),
+    h('span', null, h('strong', null, 'Día libre'), h('small', null, 'No cuenta como fallo ni acierto.')));
 }
 
 function textoProxima(franja) {
@@ -801,6 +843,17 @@ function franjaDesplegable(franja, tareas) {
   return h('section', { class: 'franja' }, h('h2', null, boton), cuerpo);
 }
 
+/* Fila de Rutina que lleva a «Días libres» y resume lo próximo. */
+function enlaceLibres() {
+  const hoy = claveDia(diaLogico(ahora()));
+  const proximo = datos.libres.slice().sort((a, b) => (a.desde < b.desde ? -1 : 1)).find((r) => r.hasta >= hoy);
+  const resumen = !proximo ? 'Declara vacaciones o días sin trabajo'
+    : (proximo.desde <= hoy ? 'Ahora: ' : 'Próximo: ') + textoRango(proximo);
+  return h('a', { class: 'fila fila-enlace', href: '#/libres' },
+    h('span', { class: 'fila-texto' }, h('strong', null, 'Días libres'), h('span', { class: 'texto' }, resumen)),
+    icono('adelante'));
+}
+
 function pantallaRutina() {
   const secciones = FRANJAS.map((f) => franjaDesplegable(f, tareasDeFranja(f.id)));
   const sePuedeOrdenar = FRANJAS.some((f) => tareasDeFranja(f.id).length > 1);
@@ -820,6 +873,7 @@ function pantallaRutina() {
     h('div', { class: 'acciones-rutina' },
       h('a', { class: 'boton', href: '#/rutina/nueva' }, icono('mas'), 'Añadir tarea'),
       sePuedeOrdenar ? botonOrden : null),
+    enlaceLibres(),
     secciones,
     pie()
   );
@@ -898,9 +952,114 @@ function pantallaFormulario(id) {
   );
 }
 
+/* ---------- Días libres (ver docs/libres.md) ---------- */
+
+function textoRango(r) {
+  const a = fechaDeClave(r.desde), b = fechaDeClave(r.hasta);
+  const anioActual = diaLogico(ahora()).getFullYear();
+  const f = (d, o) => d.toLocaleDateString('es-ES', o);
+  const sufijo = a.getFullYear() !== anioActual || b.getFullYear() !== anioActual ? ' ' + b.getFullYear() : '';
+  if (r.desde === r.hasta) { const x = f(a, { weekday: 'short', day: 'numeric', month: 'short' }); return x.charAt(0).toUpperCase() + x.slice(1) + sufijo; }
+  const diaMes = { day: 'numeric', month: 'short' };
+  const mismoMes = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+  return (mismoMes ? String(a.getDate()) : f(a, diaMes)) + ' al ' + f(b, diaMes) + sufijo;
+}
+
+function diasDeRango(r) { return Math.round((fechaDeClave(r.hasta) - fechaDeClave(r.desde)) / 86400000) + 1; }
+
+/* Une los rangos que se tocan o se solapan, ordenados. */
+function normalizarLibres(lista) {
+  const orden = lista.map((r) => ({ desde: r.desde, hasta: r.hasta })).sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+  const unidos = [];
+  for (const r of orden) {
+    const ultimo = unidos[unidos.length - 1];
+    if (ultimo && r.desde <= sumarDias(ultimo.hasta, 1)) { if (r.hasta > ultimo.hasta) ultimo.hasta = r.hasta; } else unidos.push(r);
+  }
+  return unidos;
+}
+
+/* Declara días libres. Solo desde hoy en adelante: no se pueden declarar días ya pasados (sería hacer trampa). */
+function agregarLibres(desde, hasta) {
+  const hoy = claveDia(diaLogico(ahora()));
+  const valida = (c) => /^\d{4}-\d{2}-\d{2}$/.test(c) && claveDia(fechaDeClave(c)) === c;
+  if (!valida(desde) || !valida(hasta)) return { error: 'Elige el día de inicio y el de fin.' };
+  if (desde < hoy) return { error: 'No se pueden declarar días que ya han pasado.' };
+  if (hasta < desde) return { error: 'El último día no puede ser anterior al primero.' };
+  if (hasta > sumarDias(desde, 365)) return { error: 'Como máximo, un año seguido.' };
+  datos.libres = normalizarLibres(datos.libres.concat({ desde, hasta }));
+  guardarDatos();
+  return { ok: true };
+}
+
+function quitarLibres(rango) {
+  datos.libres = datos.libres.filter((r) => !(r.desde === rango.desde && r.hasta === rango.hasta));
+  guardarDatos();
+}
+
+function pantallaLibres() {
+  const hoy = claveDia(diaLogico(ahora()));
+  const error = h('p', { class: 'error', role: 'alert' });
+  const campoDesde = h('input', { type: 'date', id: 'libre-desde', min: hoy, value: hoy });
+  const campoHasta = h('input', { type: 'date', id: 'libre-hasta', min: hoy, value: hoy });
+  campoDesde.addEventListener('change', () => {
+    if (campoDesde.value) { campoHasta.min = campoDesde.value; if (!campoHasta.value || campoHasta.value < campoDesde.value) campoHasta.value = campoDesde.value; }
+  });
+  const anadir = (desde, hasta) => {
+    const r = agregarLibres(desde, hasta);
+    if (r.error) { error.textContent = r.error; return; }
+    avisoPendiente = { texto: desde === hasta ? 'Día libre añadido' : 'Días libres añadidos', resaltar: desde };
+    render();
+  };
+  const programados = normalizarLibres(datos.libres).filter((r) => r.hasta >= hoy);
+  const fila = (r) => {
+    let pulsado = false, reloj = null;
+    const quitar = h('button', {
+      type: 'button', class: 'quitar',
+      onclick: () => {
+        if (!pulsado) {
+          pulsado = true; quitar.textContent = 'Confirmar'; quitar.classList.add('confirmar');
+          reloj = setTimeout(() => { pulsado = false; quitar.textContent = 'Quitar'; quitar.classList.remove('confirmar'); }, 3000);
+          return;
+        }
+        clearTimeout(reloj);
+        quitarLibres(r);
+        avisoPendiente = { texto: 'Día libre quitado' };
+        render();
+      },
+    }, 'Quitar');
+    quitar.setAttribute('aria-label', 'Quitar los días libres: ' + textoRango(r));
+    const resaltada = avisoPendiente && avisoPendiente.resaltar >= r.desde && avisoPendiente.resaltar <= r.hasta; // el rango que contiene lo recién añadido (puede haberse unido a otro)
+    const n = diasDeRango(r);
+    return h('li', null, h('div', { class: 'fila' + (resaltada ? ' resaltada' : '') },
+      h('span', { class: 'fila-texto' }, h('strong', null, textoRango(r)),
+        h('span', { class: 'texto' }, (r.desde <= hoy ? 'En curso · ' : '') + n + (n === 1 ? ' día' : ' días'))),
+      quitar));
+  };
+  const hoyYaLibre = esLibre(hoy);
+  return h('main', null,
+    h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
+    cabecera('Días libres', null, AYUDAS.libres),
+    h('button', {
+      type: 'button', class: 'boton', disabled: hoyYaLibre, onclick: () => anadir(hoy, hoy),
+    }, icono('libre'), hoyYaLibre ? 'Hoy ya es día libre' : 'Hoy es día libre'),
+    h('form', {
+      class: 'formulario', novalidate: true,
+      onsubmit: (e) => { e.preventDefault(); anadir(campoDesde.value, campoHasta.value); },
+    },
+      h('div', { class: 'campos-fecha' },
+        h('div', { class: 'campo' }, h('label', { for: 'libre-desde' }, 'Desde'), campoDesde),
+        h('div', { class: 'campo' }, h('label', { for: 'libre-hasta' }, 'Hasta'), campoHasta)),
+      error,
+      h('button', { type: 'submit', class: 'boton claro ancho' }, 'Añadir días libres')),
+    h('section', { class: 'grupo' },
+      h('h3', { class: 'grupo-titulo' }, 'Programados'),
+      programados.length ? h('ul', { class: 'lista' }, programados.map(fila)) : h('p', { class: 'vacio' }, 'No tienes días libres programados.')),
+    pie());
+}
+
 /* ---------- Navegación ---------- */
 
-function hayFormularioAbierto() { return /^#\/rutina\/./.test(location.hash); }
+function hayFormularioAbierto() { return /^#\/(rutina\/.|libres)/.test(location.hash); }
 
 let recargaPendiente = false;
 
@@ -950,6 +1109,8 @@ function render() {
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
+  } else if (partes[0] === 'libres') {
+    contenido = pantallaLibres(); pestana = 'rutina';
   } else if (partes[0] === 'historial') {
     contenido = pantallaHistorial(); pestana = 'historial';
   } else if (partes[0] === 'novedades') {
@@ -1013,6 +1174,7 @@ function textoFechaDia(clave, corta) {
 function etiquetaEstado(estado) {
   if (estado === 'cumplido') return h('span', { class: 'etiqueta' }, 'Cumplido');
   if (estado === 'fallado') return h('span', { class: 'etiqueta fallo' }, 'Fallado');
+  if (estado === 'libre') return h('span', { class: 'etiqueta suave' }, 'Libre');
   return h('span', { class: 'etiqueta suave' }, 'Sin tareas');
 }
 
@@ -1020,31 +1182,34 @@ function filaDia(dia) {
   const r = resumenDia(dia);
   const estado = estadoDia(dia);
   const detalle = estado === 'sinTareas' ? 'Ninguna tarea ese día'
+    : estado === 'libre' ? (r.total ? 'Día libre · ' + r.hechas + ' de ' + r.total : 'Día libre')
     : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
   return h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia) },
     h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
     etiquetaEstado(estado)));
 }
 
-/* Hoja con las tareas de un día cerrado: las hechas con su marca y las que faltaron en rojo. */
+/* Hoja con las tareas de un día cerrado: las hechas con su marca y las que faltaron en rojo (en un día libre, en gris). */
 function abrirDetalleDia(dia) {
   const estado = estadoDia(dia);
-  abrirHoja({
-    titulo: textoFechaDia(dia.fecha),
-    contenido: estado === 'sinTareas'
-      ? h('p', { class: 'parrafo' }, 'Ese día no tenías ninguna tarea en tu rutina.')
-      : h('ul', { class: 'lista' }, dia.tareas.map((t) => h('li', null,
-        h('div', { class: 'fila ' + (t.hecha ? 'cumplida' : 'faltada') },
-          icono(t.hecha ? 'ok' : 'cerrar'),
-          h('span', { class: 'fila-nombre' }, t.nombre),
-          t.importante ? h('span', { class: 'etiqueta' + (t.hecha ? ' suave' : '') }, 'Importante') : null)))),
-    textoBoton: 'Cerrar',
-  });
+  const libre = estado === 'libre';
+  const cuerpo = [];
+  if (libre) cuerpo.push(h('p', { class: 'parrafo' }, 'Día libre: no cuenta como fallo ni como acierto.'));
+  if (dia.tareas.length) {
+    cuerpo.push(h('ul', { class: 'lista' }, dia.tareas.map((t) => h('li', null,
+      h('div', { class: 'fila ' + (t.hecha ? 'cumplida' : libre ? 'omitida' : 'faltada') },
+        icono(t.hecha ? 'ok' : 'cerrar'),
+        h('span', { class: 'fila-nombre' }, t.nombre),
+        t.importante ? h('span', { class: 'etiqueta' + (t.hecha || libre ? ' suave' : '') }, 'Importante') : null)))));
+  } else if (!libre) {
+    cuerpo.push(h('p', { class: 'parrafo' }, 'Ese día no tenías ninguna tarea en tu rutina.'));
+  }
+  abrirHoja({ titulo: textoFechaDia(dia.fecha), contenido: cuerpo, textoBoton: 'Cerrar' });
 }
 
 let mesVisto = null; // { a: año, m: mes de 0 a 11 } que enseña el calendario; null = el mes actual
 
-const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas' };
+const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas', libre: 'día libre' };
 
 /* Calendario de un mes (días cumplidos en negro, fallados en rojo, hoy con contorno) y debajo la lista de ese mes.
    «direccion» (-1, 0 o 1) = hacia dónde se desliza al cambiar de mes. */
@@ -1064,7 +1229,7 @@ function seccionMes(direccion) {
   const desfase = (new Date(mesVisto.a, mesVisto.m, 1).getDay() + 6) % 7; // la semana empieza en lunes
   for (let i = 0; i < desfase; i++) celdas.push(h('span', { 'aria-hidden': 'true' }));
   const cerrados = [];
-  let cumplidos = 0, fallados = 0;
+  let cumplidos = 0, fallados = 0, libres = 0;
   const diasMes = new Date(mesVisto.a, mesVisto.m + 1, 0).getDate();
   for (let n = 1; n <= diasMes; n++) {
     const clave = mesVisto.a + '-' + dos(mesVisto.m + 1) + '-' + dos(n);
@@ -1072,7 +1237,7 @@ function seccionMes(direccion) {
     const esHoy = clave === hoy;
     if (dia) {
       const estado = estadoDia(dia);
-      if (estado === 'cumplido') cumplidos++; else if (estado === 'fallado') fallados++;
+      if (estado === 'cumplido') cumplidos++; else if (estado === 'fallado') fallados++; else if (estado === 'libre') libres++;
       cerrados.push(dia);
       celdas.push(h('button', {
         type: 'button', class: 'cal-dia ' + estado,
@@ -1080,7 +1245,11 @@ function seccionMes(direccion) {
         onclick: () => abrirDetalleDia(dia),
       }, h('span', null, String(n))));
     } else {
-      celdas.push(h('span', { class: 'cal-dia sin-marca' + (esHoy ? ' hoy' : ''), 'aria-current': esHoy ? 'date' : null }, h('span', null, String(n))));
+      const libre = esLibre(clave); // también los días libres programados que aún no han llegado
+      celdas.push(h('span', {
+        class: 'cal-dia sin-marca' + (esHoy ? ' hoy' : '') + (libre ? ' libre' : ''), 'aria-current': esHoy ? 'date' : null,
+        role: libre ? 'img' : null, 'aria-label': libre ? textoFechaDia(clave) + ': día libre' : null,
+      }, h('span', null, String(n))));
     }
   }
 
@@ -1096,6 +1265,7 @@ function seccionMes(direccion) {
   const partes = [];
   if (cumplidos) partes.push(cumplidos + (cumplidos === 1 ? ' cumplido' : ' cumplidos'));
   if (fallados) partes.push(fallados + (fallados === 1 ? ' fallado' : ' fallados'));
+  if (libres) partes.push(libres + (libres === 1 ? ' libre' : ' libres'));
 
   const seccion = h('section', { class: 'mes' + (direccion > 0 ? ' desde-der' : direccion < 0 ? ' desde-izq' : '') },
     h('div', { class: 'cal-nav' },

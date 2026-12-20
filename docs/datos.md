@@ -4,7 +4,7 @@ Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo
 
 Otras claves: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario, y `dailysil.ui.v1`, preferencias de interfaz (por ahora `{ "franjasCerradas": ["manana", ...] }`, las franjas plegadas en Rutina). Esta última no son datos del usuario y se puede perder sin consecuencias.
 
-Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial": [ ... ], "cerradoHasta": "AAAA-MM-DD" | null }`. Los campos `hechas` (0.3.0), `historial` y `cerradoHasta` (0.4.0) se añadieron sin cambiar de versión de formato: al leer unos datos antiguos que no los traen, `cargarDatos` los crea vacíos y no toca nada más (por eso sigue siendo `v1`).
+Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial": [ ... ], "cerradoHasta": "AAAA-MM-DD" | null, "libres": [ ... ] }`. Los campos `hechas` (0.3.0), `historial` y `cerradoHasta` (0.4.0) y `libres` (0.5.0) se añadieron sin cambiar de versión de formato: al leer unos datos antiguos que no los traen, `cargarDatos` los crea vacíos y no toca nada más (por eso sigue siendo `v1`).
 
 ## Tareas hechas — implementado en 0.3.0
 `hechas` es un objeto `{ "AAAA-MM-DD": ["id-de-tarea", ...] }`: para cada día, los ids de las tareas completadas, en el orden en que se hicieron (así se puede deshacer la última). El día es el de la app, de 01:00 a 01:00 (ver `docs/hoy.md`). Solo contiene el día que sigue abierto: al cerrarse (0.4.0), sus marcas pasan al historial y se borran de aquí.
@@ -21,12 +21,13 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial"
 `historial` es una lista de días cerrados, del más antiguo al más nuevo (la pantalla la muestra al revés):
 - `fecha` (por ejemplo `2026-12-21`), la del día de la app (de 01:00 a 01:00)
 - `tareas`: para cada tarea que tocaba ese día de la semana, `id`, `nombre` y `franja` en ese momento, `importante` y `hecha` (verdadero o falso). Se guarda una copia del nombre para que cambiar la rutina después no reescriba el pasado.
-- El estado del día (`sinTareas`, `cumplido` o `fallado`) **no se guarda**: se calcula con `estadoDia` a partir de las tareas. En el paso 5 se añadirá aquí el marcador de día libre.
+- `libre` (solo si es verdadero): el día era libre al cerrarse (0.5.0). Se guarda porque el estado de un día cerrado no debe cambiar después.
+- El estado del día (`libre`, `sinTareas`, `cumplido` o `fallado`) **no se guarda**: se calcula con `estadoDia` a partir de `libre` y de las tareas.
 
 `cerradoHasta` es la fecha del último día cerrado (o `null` si aún no se ha cerrado ninguno). Ver `docs/historial.md` para las reglas de cierre.
 
-## Días libres
-Lista de fechas o rangos declarados. Solo se pueden añadir para hoy o el futuro.
+## Días libres — implementado en 0.5.0
+`libres` es una lista de rangos `{ "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD" }`, ambos días incluidos, ordenada y sin solapes. Solo se pueden añadir para hoy o el futuro. Al leer unos datos antiguos que no la traen, `cargarDatos` la crea vacía (y descarta lo que no tenga forma de rango), sin cambiar de versión de formato. Los rangos que ya terminaron se borran al cerrar los días (su efecto queda en `libre` de cada día del historial). Ver `docs/libres.md`.
 
 ## Reglas de integridad
 - Un día cerrado no se edita.

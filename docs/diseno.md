@@ -44,6 +44,11 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - **Calendario del mes** (0.4.1): ocupa todo el ancho de la pantalla (margen negativo de 8 px) para que cada día mida 49×48 px y cumpla los 48 px táctiles; el círculo visible es de 40 px. Negro = cumplido, rojo = fallado, gris suave = sin tareas, contorno = hoy. No se usan otros colores. Al cambiar de mes, el bloque se desliza desde el lado hacia el que se avanza (`entra-lado` / `entra-lado-inv`).
 - Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
 
+## Días libres
+- Banda «Día libre» en Hoy: fondo suave con contorno gris y un icono de sol (`libre`). Para los días libres se usa siempre el **contorno gris**, el mismo lenguaje que las etiquetas suaves; no se añade ningún color nuevo.
+- En el calendario, un día libre es un círculo con contorno gris; si es hoy, contorno oscuro sobre fondo suave.
+- Pantalla `#/libres` (se llega desde Rutina): botón «Hoy es día libre», dos selectores de fecha en dos columnas, y la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
+
 ## Ordenar la rutina
 - Botón «Ordenar» junto a «Añadir tarea» (solo si alguna franja tiene dos o más tareas). Activo, pasa a «Listo». Se elige un botón con flechas y no arrastrar porque es más fiable con el dedo en iOS y cumple los 48 px.
 - En el modo, cada fila gana dos botones de 48 px (subir y bajar), oculta las etiquetas para hacerles sitio y deja de abrir la edición. Los botones de los extremos quedan deshabilitados. El modo se apaga al salir de la lista.
