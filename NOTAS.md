@@ -38,12 +38,14 @@
 
 - 2026-12-20: versión 0.4.1: calendario del mes en Historial (a petición del usuario): días cumplidos en negro, fallados en rojo, sin tareas en suave, hoy con contorno; flechas de mes, resumen del mes y lista de ese mes debajo; tocar un día abre su detalle. Probado en el navegador (cambio de mes y de año, límites, historial vacío, tamaño táctil 49x48); falta probar con el dedo.
 
+- 2026-12-20: versión 0.5.0, paso 5: días libres y vacaciones (ver `docs/libres.md`). Pantalla «Días libres» dentro de Rutina (botón «Hoy es día libre» y formulario Desde/Hasta; programados con «Quitar» en dos toques). Solo hoy o futuro. Un día libre no cuenta como fallo ni acierto y oculta las tareas «solo días de trabajo». Datos: `libres` y `libre` en cada día cerrado, con migración sin cambio de versión. Historial: etiqueta «Libre», calendario con contorno gris (también los programados). Probado en el navegador (migración, filtro, validaciones, unión de rangos, cierre en un día libre, poda, formulario, quitar); falta probar con el dedo.
+
 ## Pendiente
-- **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
+- **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina ni los días libres futuros, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
 - Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
-- Paso 5: días libres y vacaciones.
+- Probar en el iPhone la 0.5.0: crear «Hoy es día libre» y un rango; que las tareas «solo trabajo» desaparezcan; el calendario con contorno gris; quitar un día libre.
 - Paso 7: racha y estadísticas con gráficas (el calendario del mes ya está, 0.4.1).
 - Paso 8: copia de seguridad (exportar e importar).
 - Paso 9: pulido, icono definitivo y atajo para abrir la app por la mañana.

@@ -3,6 +3,17 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.5.0] - 2026-12-20
+
+### Añadido
+- **Días libres y vacaciones.** Nueva pantalla «Días libres», dentro de Rutina, con un botón «Hoy es día libre» y un formulario Desde/Hasta para vacaciones. Solo se pueden declarar el día de hoy o días futuros, nunca días pasados.
+- Un día libre **no cuenta como fallo ni como acierto**. Las tareas marcadas «Solo días de trabajo» no aparecen ese día; el resto siguen disponibles.
+- Los días libres programados se pueden quitar (con una segunda pulsación de confirmación). Los rangos que se tocan se unen solos.
+- **Hoy**: banda «Día libre» cuando el día de hoy lo es.
+- **Historial**: etiqueta «Libre», contorno gris en el calendario (también en los días programados que aún no han llegado), resumen del mes con los días libres y detalle del día con las tareas no hechas en gris en vez de en rojo.
+- Los datos guardan `libres` y la marca `libre` de cada día cerrado; los datos de versiones anteriores se leen sin cambios.
+- Documentación nueva en `docs/libres.md`.
+
 ## [0.4.1] - 2026-12-20
 
 ### Añadido

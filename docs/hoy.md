@@ -20,6 +20,9 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 - «Después»: las siguientes visibles, bloqueadas (candado), con su círculo para marcarlas como hechas. «Hechas»: las completadas (marca y texto tachado).
 - Mensajes cuando no hay tarea actual: «Tu rutina está vacía» (con botón a Rutina), «Hoy no tienes tareas», «Aún no toca nada», «Todo hecho por ahora» y «Día completado».
 
+## Días libres (0.5.0)
+Si hoy es día libre (`estadoHoy().libre`), las tareas «solo días de trabajo» no cuentan ni aparecen, y se muestra la banda «Día libre». El resto de la cadena funciona igual. Ver `docs/libres.md`.
+
 ## Marcar y deshacer
 - «Hecho» guarda **al instante** (`datos.hechas`). La tarjeta sale hacia un lado, entra la siguiente y la barra de progreso se mueve desde donde estaba. Un doble toque marca una sola tarea.
 - Aparece el aviso «Tarea hecha» con el botón «Deshacer» (4,5 s), también al marcar una tarea de «Después». Solo deshace la última tarea hecha y solo con el día aún abierto (`deshacerTarea`). No hay otra forma de desmarcar una tarea.

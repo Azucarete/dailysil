@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.4.1) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy» y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.5.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días libres y vacaciones, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -49,7 +49,7 @@ Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/genera
 
 ```
 app/                 La aplicación (es lo que se publica)
-docs/                Documentación de diseño, datos, actualizaciones, pantalla Hoy e historial
+docs/                Documentación de diseño, datos, actualizaciones, pantalla Hoy, historial y días libres
 scripts/             Utilidades (generación de iconos)
 .github/workflows/   Publicación automática en GitHub Pages
 ESPECIFICACION.md    Qué hace la app y decisiones tomadas
@@ -67,7 +67,7 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 2. Crear y editar tareas, y aviso de novedades al actualizar (versión 0.2.0). Hecho.
 3. Pantalla «Hoy» con la cadena de tareas (versión 0.3.0). Hecho.
 4. Cierre de día e historial (versión 0.4.0). Hecho.
-5. Días libres y vacaciones.
+5. Días libres y vacaciones (versión 0.5.0). Hecho.
 6. Reordenar la rutina (versión 0.3.1, adelantada). Hecho.
 7. Calendario, racha y estadísticas. El calendario del mes ya está (versión 0.4.1); faltan la racha y las gráficas.
 8. Copia de seguridad.

@@ -53,6 +53,12 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Estado del día:** cumplido (todo hecho) o fallado (falta algo, aunque sea una normal); la racha, aparte, solo mira las importantes. El historial muestra «importantes X de Y» en cada día.
 - **Historial:** nueva pestaña con la lista de días cerrados y su detalle, de solo lectura.
 
+## Decisiones del paso 5 (2026-12-20)
+- **Día libre = no cuenta como fallo ni como acierto.** Las tareas «solo días de trabajo» desaparecen; las demás siguen apareciendo y se pueden hacer, pero no cambian el resultado.
+- **Solo hoy o el futuro.** Se puede declarar el mismo día aunque haya tareas sin hacer, como se acordó («antes o el mismo día»); nunca días pasados.
+- **Dónde:** pantalla «Días libres» dentro de Rutina, con un botón rápido «Hoy es día libre» y un formulario Desde/Hasta para vacaciones.
+- Se puede **quitar** un día libre programado (con doble confirmación). Los que ya pasaron quedan en el historial.
+
 ## Dudas abiertas
 - Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.
