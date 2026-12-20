@@ -39,3 +39,12 @@ Esta app guarda datos del usuario en el móvil (historial). Las actualizaciones 
 
 ## Alojamiento
 GitHub Pages, como Buschedule. Buschedule publica la carpeta `docs/`, pero aquí `docs/` es documentación, así que un workflow de GitHub Actions (`.github/workflows/pages.yml`) publica la carpeta `app/` cada vez que cambia en `main`. El repositorio es público (Pages gratis lo exige) y no contiene datos personales, porque el historial vive solo en el móvil. Dirección: <https://azucarete.github.io/dailysil/>.
+
+## Si la publicación falla con «No artifacts named github-pages»
+Pasó con la 0.9.0: el paquete de la web se sube bien, pero el último paso (`deploy-pages`) no lo encuentra por un retraso de GitHub, y la web se queda en la versión anterior aunque el commit, la etiqueta y la release ya existan. **No usar «volver a ejecutar los trabajos fallidos»** (`gh run rerun --failed`): sube el paquete otra vez y el run queda con dos artefactos del mismo nombre, que también falla. Lo que funciona es lanzar una ejecución nueva y limpia, con unos segundos de espera si hace falta:
+
+```powershell
+gh workflow run pages.yml --ref main
+```
+Después, comprobar que la web sirve la versión nueva (`APP_VERSION` en `app.js` y `CACHE` en `sw.js`).
+
