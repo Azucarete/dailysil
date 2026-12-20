@@ -3,6 +3,25 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-12-20
+
+### Añadido
+- **Pantalla «Hoy» con la cadena de tareas.** Muestra la tarea que toca, en grande, con el botón «Hecho»; las siguientes quedan bloqueadas hasta completar la actual. Las tareas importantes se ven en una tarjeta negra con su etiqueta.
+- Solo se ven las tareas de la franja actual y de las anteriores; las de la tarde y la noche aparecen cuando llega su hora. Una tarea pendiente de una franja anterior sigue bloqueando la cadena y se marca como «pendiente».
+- **Progreso del día:** «2 de 5 tareas» con una barra animada y el número de tareas importantes pendientes.
+- **Deshacer:** tras marcar una tarea, el aviso ofrece «Deshacer» durante unos segundos (solo la última tarea y solo con el día abierto).
+- **Día de 01:00 a 01:00:** entre las 00:00 y la 01:00 todavía cuenta como el día anterior. De 01:00 a 06:00 no toca nada.
+- La pantalla se recarga sola al cambiar de franja o de día, sin abrir ventanas por encima ni interrumpir un formulario.
+- Mensajes para cada situación sin tarea: rutina vacía, día sin tareas, aún no toca nada, todo hecho por ahora y día completado.
+- Los datos guardan las tareas hechas de cada día (`hechas`). Los datos de versiones anteriores se leen sin cambios.
+- Documentación nueva en `docs/hoy.md`.
+
+### Corregido
+- El halo que rodea una tarea recién guardada en Rutina se cortaba por los bordes, recortado por el contenedor plegable de la franja.
+
+### Decisiones
+- El día se cierra a la 01:00 y la racha contará solo las tareas importantes (las gráficas incluirán todas).
+
 ## [0.2.9] - 2026-12-20
 
 ### Corregido

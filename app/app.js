@@ -1,8 +1,15 @@
-/* DailySil: aplicación. Versión 0.2.9 = gestos más fiables (barra de título y arrastrar para actualizar). */
-const APP_VERSION = '0.2.9'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.3.0 = pantalla Hoy con la cadena de tareas. */
+const APP_VERSION = '0.3.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.3.0': [
+    'Nueva pantalla Hoy: ves la tarea que toca y la haces con «Hecho». La siguiente se desbloquea al completar la anterior.',
+    'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Las importantes se ven en negro.',
+    'Una barra muestra cuántas llevas hechas y cuántas importantes te quedan. Si te equivocas, puedes pulsar «Deshacer».',
+    'El día se cierra a la 01:00.',
+    'Arreglado: el halo que rodea una tarea recién guardada en Rutina ya no se corta por los bordes.',
+  ],
   '0.2.9': [
     'La barra de título que aparece al bajar ahora sale siempre, también mientras la pantalla sigue deslizándose.',
     'Arrastrar para actualizar funciona más fácil: ya no hace falta estar exactamente arriba al tocar, y pide un arrastre más corto.',
@@ -46,11 +53,12 @@ const NOVEDADES = {
 const CLAVE_DATOS = 'dailysil.datos.v1';
 const CLAVE_VERSION_VISTA = 'dailysil.version.vista';
 
-const FRANJAS = [
-  { id: 'manana', nombre: 'Mañana', horas: '6:00 a 14:00' }, // 14:00 es provisional (hora de salir del trabajo)
-  { id: 'tarde', nombre: 'Tarde', horas: '14:00 a 20:00' },
-  { id: 'noche', nombre: 'Noche', horas: '20:00 a 01:00' },
+const FRANJAS = [ // «desde» = hora en que empieza la franja
+  { id: 'manana', nombre: 'Mañana', horas: '6:00 a 14:00', desde: 6 }, // 14:00 es provisional (hora de salir del trabajo)
+  { id: 'tarde', nombre: 'Tarde', horas: '14:00 a 20:00', desde: 14 },
+  { id: 'noche', nombre: 'Noche', horas: '20:00 a 01:00', desde: 20 },
 ];
+const INICIO_DIA = 1; // el «día» de la app va de 01:00 a 01:00: a las 00:30 todavía es el día anterior
 /* id = número de día de JavaScript (0 = domingo). Se muestran de lunes a domingo. */
 const DIAS = [
   { id: 1, corto: 'L', nombre: 'Lunes' }, { id: 2, corto: 'M', nombre: 'Martes' },
@@ -69,6 +77,7 @@ const ICONOS = {
   chevron: '<path d="M6 9l6 6 6-6"/>',
   novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
+  candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 
 /* Textos del botón «?» de cada pantalla. */
@@ -76,8 +85,10 @@ const AYUDAS = {
   hoy: {
     titulo: 'Hoy',
     parrafos: [
-      'Aquí verás las tareas que te tocan hoy, en el orden de tu rutina.',
-      'Cada tarea se desbloqueará al completar la anterior. Esa función llega en la próxima versión.',
+      'Aquí ves la tarea que toca ahora. Cuando la hagas, pulsa «Hecho» y se desbloquea la siguiente.',
+      'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente y no te deja avanzar.',
+      'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
+      'El día se cierra a la 01:00.',
     ],
   },
   rutina: {
@@ -142,14 +153,19 @@ function compararVersiones(a, b) {
 
 /* ---------- Datos (ver docs/datos.md) ---------- */
 
-function datosVacios() { return { version: 1, tareas: [] }; }
+/* hechas: { 'AAAA-MM-DD': [id de tarea, ...] } con las tareas completadas cada día, en el orden en que se hicieron. */
+function datosVacios() { return { version: 1, tareas: [], hechas: {} }; }
 
 function cargarDatos() {
   const texto = localStorage.getItem(CLAVE_DATOS);
   if (!texto) return datosVacios();
   try {
     const d = JSON.parse(texto);
-    if (d && Array.isArray(d.tareas)) return d;
+    if (d && Array.isArray(d.tareas)) {
+      // Migración 0.3.0: los datos anteriores no tenían «hechas»; se añade vacío sin tocar nada más.
+      if (!d.hechas || typeof d.hechas !== 'object' || Array.isArray(d.hechas)) d.hechas = {};
+      return d;
+    }
   } catch (e) { /* se trata abajo */ }
   // Datos ilegibles: se conserva una copia para poder recuperarlos y se empieza de cero.
   localStorage.setItem(CLAVE_DATOS + '.corrupto', texto);
@@ -218,8 +234,63 @@ function textoDias(dias) {
 }
 
 function textoFecha() {
-  const t = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const t = diaLogico(ahora()).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/* ---------- El día y sus franjas ---------- */
+
+/* Hora actual. Solo para pruebas se puede forzar escribiendo window.__ahoraPrueba = '2026-12-21T15:30' en la consola. */
+function ahora() { return window.__ahoraPrueba ? new Date(window.__ahoraPrueba) : new Date(); }
+
+/* Fecha del «día» de la app: entre las 00:00 y las 01:00 todavía cuenta como el día anterior. */
+function diaLogico(f) {
+  const d = new Date(f);
+  if (d.getHours() < INICIO_DIA) d.setDate(d.getDate() - 1);
+  return d;
+}
+
+function claveDia(f) {
+  const dos = (n) => String(n).padStart(2, '0');
+  return f.getFullYear() + '-' + dos(f.getMonth() + 1) + '-' + dos(f.getDate());
+}
+
+/* Posición de la franja en la que estamos: 0 mañana, 1 tarde, 2 noche, o -1 de 01:00 a 06:00 (todavía no empieza ninguna). */
+function indiceFranja(f) {
+  const hora = f.getHours();
+  if (hora < INICIO_DIA) return FRANJAS.length - 1;
+  let indice = -1;
+  FRANJAS.forEach((fr, i) => { if (hora >= fr.desde) indice = i; });
+  return indice;
+}
+
+/* Todo lo que la pantalla Hoy necesita saber ahora mismo. */
+function estadoHoy() {
+  const f = ahora();
+  const dia = diaLogico(f);
+  const clave = claveDia(dia);
+  const franja = indiceFranja(f);
+  const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
+  const deHoy = datos.tareas
+    .filter((t) => t.dias.includes(dia.getDay()))
+    .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
+  const ids = datos.hechas[clave] || [];
+  const hecha = (t) => ids.includes(t.id);
+  // Solo se ven las tareas de la franja actual y de las anteriores; las demás aparecen cuando llega su hora.
+  const visibles = deHoy.filter((t) => posicion(t) <= franja);
+  const pendientes = visibles.filter((t) => !hecha(t));
+  const indiceProxima = FRANJAS.findIndex((x, i) => i > franja && deHoy.some((t) => posicion(t) === i));
+  return {
+    clave, franja, visibles, ids,
+    actual: pendientes[0] || null,
+    siguientes: pendientes.slice(1),
+    hechas: visibles.filter(hecha),
+    proxima: indiceProxima >= 0 ? FRANJAS[indiceProxima] : null,
+    total: deHoy.length,
+    totalHechas: deHoy.filter(hecha).length,
+    importantesPendientes: deHoy.filter((t) => t.importante && !hecha(t)).length,
+    hayImportantes: deHoy.some((t) => t.importante),
+  };
 }
 
 /* ---------- Piezas de pantalla ---------- */
@@ -288,18 +359,26 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
 /* Aviso breve con una marca que se dibuja. Desaparece solo. */
 let toastActual = null;
 
-function mostrarToast(texto) {
+/* «accion» (opcional) = { texto, alPulsar }: añade un botón al aviso, que dura más tiempo. */
+function mostrarToast(texto, accion) {
   if (toastActual) toastActual.remove();
-  const t = h('div', { class: 'toast', role: 'status' }, icono('ok'), h('span', null, texto));
+  const t = h('div', { class: 'toast' + (accion ? ' con-accion' : ''), role: 'status' },
+    icono('ok'), h('span', { class: 'toast-texto' }, texto));
+  if (accion) {
+    t.append(h('button', {
+      type: 'button', class: 'toast-accion',
+      onclick: () => { t.remove(); if (toastActual === t) toastActual = null; accion.alPulsar(); },
+    }, accion.texto));
+  }
   toastActual = t;
   document.body.append(t);
   setTimeout(() => {
     t.classList.add('saliendo');
     setTimeout(() => { t.remove(); if (toastActual === t) toastActual = null; }, 250);
-  }, 2200);
+  }, accion ? 4500 : 2200);
 }
 
-/* Aviso y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
+/* Aviso (con su botón opcional) y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
 let avisoPendiente = null;
 
 function pie() { return h('p', { class: 'pie' }, 'Versión ' + APP_VERSION); }
@@ -339,13 +418,144 @@ function interruptor(texto, ayuda, valorInicial, alCambiar) {
 
 /* ---------- Pantallas ---------- */
 
+/* Pantalla Hoy: la cadena de tareas. Solo se puede hacer la actual; las demás esperan. Ver docs/hoy.md. */
+let firmaHoy = '';        // «día|franja» de lo que se está mostrando; si cambia, la pantalla se recarga sola
+let completando = false;  // evita que un doble toque en «Hecho» marque dos tareas
+let animarCambio = false; // la próxima pantalla Hoy se dibuja con la animación de «tarea hecha / deshecha»
+let progresoPrevio = 0;   // para que la barra de progreso se mueva desde donde estaba
+
 function pantallaHoy() {
-  const hoy = new Date().getDay();
-  const n = datos.tareas.filter((t) => t.dias.includes(hoy)).length;
-  const texto = n === 0
-    ? 'Todavía no tienes tareas para hoy.'
-    : 'Hoy te tocan ' + n + (n === 1 ? ' tarea.' : ' tareas.');
-  return h('main', null, cabecera('Hoy', textoFecha(), AYUDAS.hoy), h('div', { class: 'tarjeta' }, h('p', null, texto)), pie());
+  const e = estadoHoy();
+  firmaHoy = e.clave + '|' + e.franja;
+  const animar = animarCambio;
+  animarCambio = false;
+  const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
+  if (e.total > 0) partes.push(progresoDelDia(e, animar));
+  if (datos.tareas.length === 0) {
+    partes.push(tarjetaMensaje('Tu rutina está vacía', 'Añade tus tareas y aquí verás la cadena de cada día.',
+      h('a', { class: 'boton', href: '#/rutina' }, 'Crear mi rutina')));
+  } else if (e.total === 0) {
+    partes.push(tarjetaMensaje('Hoy no tienes tareas', 'Ninguna tarea de tu rutina toca este día.'));
+  } else if (e.actual) {
+    partes.push(tarjetaActual(e, animar));
+    if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada'));
+  } else if (e.visibles.length === 0) {
+    partes.push(tarjetaMensaje('Aún no toca nada', textoProxima(e.proxima)));
+  } else if (e.proxima) {
+    partes.push(tarjetaMensaje('Todo hecho por ahora', textoProxima(e.proxima), null, true));
+  } else {
+    partes.push(tarjetaMensaje('Día completado', 'Has hecho todas las tareas de hoy.', null, true));
+  }
+  if (e.hechas.length) partes.push(grupoDeFilas('Hechas', e.hechas, 'hecha'));
+  partes.push(pie());
+  const main = h('main', animar ? { class: 'sin-entrada' } : null, partes);
+  return main;
+}
+
+function textoProxima(franja) {
+  return 'Las tareas de la ' + franja.nombre.toLowerCase() + ' aparecen a las ' + franja.desde + ':00.';
+}
+
+/* «2 de 5 tareas» con una barra, y cuántas importantes quedan. */
+function progresoDelDia(e, animar) {
+  const fraccion = e.totalHechas / e.total;
+  const relleno = h('span', { class: 'progreso-relleno' });
+  relleno.style.transform = 'scaleX(' + (animar ? progresoPrevio : fraccion) + ')';
+  if (animar) requestAnimationFrame(() => requestAnimationFrame(() => { relleno.style.transform = 'scaleX(' + fraccion + ')'; }));
+  progresoPrevio = fraccion;
+  let importantes = null;
+  if (e.importantesPendientes > 0) {
+    importantes = h('span', { class: 'etiqueta' },
+      e.importantesPendientes + (e.importantesPendientes === 1 ? ' importante pendiente' : ' importantes pendientes'));
+  } else if (e.hayImportantes) {
+    importantes = h('span', { class: 'etiqueta suave' }, 'Importantes hechas');
+  }
+  return h('section', { class: 'progreso' },
+    h('div', { class: 'progreso-fila' },
+      h('span', { class: 'progreso-texto' }, h('strong', null, e.totalHechas + ' de ' + e.total), ' ' + (e.total === 1 ? 'tarea' : 'tareas')),
+      importantes),
+    h('div', {
+      class: 'progreso-pista', role: 'progressbar', 'aria-label': 'Tareas de hoy',
+      'aria-valuemin': '0', 'aria-valuemax': String(e.total), 'aria-valuenow': String(e.totalHechas),
+    }, relleno));
+}
+
+/* La tarea que toca ahora, grande. Las importantes van en negro. */
+function tarjetaActual(e, animar) {
+  const t = e.actual;
+  const franja = FRANJAS.find((f) => f.id === t.franja);
+  const pasada = FRANJAS.indexOf(franja) < e.franja;
+  const tarjeta = h('section', { class: 'tarjeta-actual' + (t.importante ? ' importante' : '') + (animar ? ' entra-lado' : '') },
+    h('div', { class: 'actual-cab' },
+      h('span', { class: 'actual-franja' }, franja.nombre + (pasada ? ' · pendiente' : '')),
+      t.importante ? h('span', { class: 'etiqueta claro' }, 'Importante') : null),
+    h('h2', { class: 'actual-nombre' }, t.nombre),
+    h('button', { type: 'button', class: 'boton', onclick: () => completarTarea(t.id, tarjeta) }, icono('ok'), 'Hecho'));
+  return tarjeta;
+}
+
+/* Mensaje cuando no hay tarea que hacer. Con «sello» lleva una marca que se dibuja. */
+function tarjetaMensaje(titulo, texto, accion, sello) {
+  return h('section', { class: 'tarjeta-mensaje' },
+    sello ? h('span', { class: 'sello' }, icono('ok')) : null,
+    h('h2', null, titulo),
+    h('p', { class: 'texto' }, texto),
+    accion);
+}
+
+/* Filas de solo lectura: «Después» (bloqueadas, con candado) y «Hechas» (con la marca). */
+function grupoDeFilas(titulo, tareas, tipo) {
+  return h('section', { class: 'grupo' },
+    h('h3', { class: 'grupo-titulo' }, titulo),
+    h('ul', { class: 'lista' }, tareas.map((t) => h('li', null,
+      h('div', { class: 'fila ' + tipo },
+        icono(tipo === 'hecha' ? 'ok' : 'candado'),
+        h('span', { class: 'fila-nombre' }, t.nombre),
+        t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null)))));
+}
+
+/* Marca la tarea actual como hecha: se guarda al instante y la tarjeta sale antes de entrar la siguiente. */
+function completarTarea(id, tarjeta) {
+  if (completando) return;
+  const e = estadoHoy();
+  if (!e.actual || e.actual.id !== id) return; // solo se puede hacer la que toca
+  completando = true;
+  if (!datos.hechas[e.clave]) datos.hechas[e.clave] = [];
+  datos.hechas[e.clave].push(id);
+  guardarDatos();
+  tarjeta.classList.add('saliendo');
+  tarjeta.querySelector('button').disabled = true;
+  setTimeout(() => {
+    completando = false;
+    animarCambio = true;
+    avisoPendiente = {
+      texto: 'Tarea hecha',
+      accion: { texto: 'Deshacer', alPulsar: () => deshacerTarea(e.clave, id) },
+    };
+    render();
+  }, 260);
+}
+
+/* Solo se puede deshacer la última tarea hecha y solo mientras el día sigue abierto. */
+function deshacerTarea(clave, id) {
+  const lista = datos.hechas[clave] || [];
+  if (lista[lista.length - 1] !== id || estadoHoy().clave !== clave) return;
+  lista.pop();
+  guardarDatos();
+  animarCambio = true;
+  avisoPendiente = { texto: 'La tarea vuelve a estar pendiente' };
+  render();
+}
+
+/* Recarga Hoy cuando cambia la franja o el día (por ejemplo a las 14:00 o a la 01:00) sin tener que tocar nada. */
+function vigilarLaHora() {
+  const revisar = () => {
+    if (!firmaHoy || hojaAbierta || completando) return;
+    const e = estadoHoy();
+    if (e.clave + '|' + e.franja !== firmaHoy) render();
+  };
+  setInterval(revisar, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
 }
 
 function filaTarea(t) {
@@ -530,6 +740,7 @@ function iniciarTituloCompacto(contenido) {
 
 function render() {
   cabeceraActual = null;
+  firmaHoy = ''; // solo la pantalla Hoy la rellena
   const partes = location.hash.replace(/^#\/?/, '').split('/');
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
@@ -541,14 +752,14 @@ function render() {
   } else {
     contenido = pantallaHoy(); pestana = 'hoy';
   }
-  contenido.classList.add('entra');
+  if (!contenido.classList.contains('sin-entrada')) contenido.classList.add('entra');
   document.getElementById('app').replaceChildren(contenido, pestana ? barra(pestana) : '');
   window.scrollTo(0, 0);
   iniciarTituloCompacto(contenido);
   if (avisoPendiente) {
     const aviso = avisoPendiente;
     avisoPendiente = null;
-    mostrarToast(aviso.texto);
+    mostrarToast(aviso.texto, aviso.accion);
   }
 }
 
@@ -707,3 +918,4 @@ render();
 mostrarNovedades();
 registrarWorker();
 iniciarArrastrarParaActualizar();
+vigilarLaHora();

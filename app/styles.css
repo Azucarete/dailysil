@@ -137,7 +137,8 @@ button.pestana:active { background: var(--nube); }
 /* Cuerpo plegable: la altura se anima con filas de rejilla (de 1fr a 0fr) y un fundido. */
 .plegable { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
 .plegable.cerrada { grid-template-rows: 0fr; opacity: 0; }
-.plegable-interior { min-height: 0; overflow: hidden; }
+/* El relleno de 4 px (compensado con el margen negativo) deja sitio al halo del resaltado, que si no se recortaría. */
+.plegable-interior { min-height: 0; overflow: hidden; padding: 0 4px 4px; margin: 0 -4px -4px; }
 .plegable-interior > * { margin-top: 12px; }
 .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .vacio { margin: 0; color: var(--gris); }
@@ -161,6 +162,57 @@ button.pestana:active { background: var(--nube); }
   background: var(--carbon); color: #fff; font-size: 13px; font-weight: 600;
 }
 .etiqueta.suave { background: transparent; color: var(--gris); box-shadow: inset 0 0 0 1.5px var(--gris); font-weight: 500; }
+
+/* Pantalla Hoy */
+.progreso { display: flex; flex-direction: column; gap: 12px; }
+.progreso-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.progreso-texto { color: var(--gris); }
+.progreso-texto strong { color: var(--tinta); font-weight: 600; }
+.progreso-pista { height: 8px; border-radius: 999px; background: var(--nube); overflow: hidden; }
+.progreso-relleno {
+  display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--carbon);
+  transform-origin: left center; transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.tarjeta-actual {
+  display: flex; flex-direction: column; gap: 16px;
+  min-height: min(42vh, 340px); padding: 24px; border-radius: 32px;
+  background: var(--nube);
+}
+.tarjeta-actual.importante { background: var(--carbon); color: #fff; }
+.actual-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.actual-franja { font-weight: 600; color: var(--gris); }
+.importante .actual-franja { color: rgba(255, 255, 255, .78); }
+.etiqueta.claro { background: #fff; color: var(--carbon); }
+.actual-nombre {
+  flex: 1; display: flex; align-items: center; overflow-wrap: anywhere;
+  font-size: 34px; line-height: 1.1; letter-spacing: -.6px;
+}
+.tarjeta-actual .boton { min-height: 64px; font-size: 20px; font-weight: 600; }
+.importante .boton { background: #fff; color: var(--carbon); }
+.tarjeta-actual.entra-lado { animation: entra-lado .3s cubic-bezier(.2, .8, .2, 1); }
+.tarjeta-actual.saliendo { animation: sale-lado .26s ease-in forwards; pointer-events: none; }
+
+.tarjeta-mensaje {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  padding: 24px; border-radius: 32px; background: var(--nube);
+}
+.tarjeta-mensaje .boton { margin-top: 8px; }
+.sello {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--carbon); color: #fff; margin-bottom: 4px;
+}
+.sello svg { width: 32px; height: 32px; }
+.sello .icono path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: trazo .5s .15s ease-out forwards; }
+
+.grupo { display: flex; flex-direction: column; gap: 12px; }
+.grupo-titulo { margin: 0; font-size: 16px; font-weight: 600; color: var(--gris); }
+.fila.bloqueada, .fila.hecha { justify-content: flex-start; min-height: 56px; color: var(--gris); }
+.fila.bloqueada { background: transparent; box-shadow: inset 0 0 0 1.5px #dbe2ee; }
+.fila.hecha .fila-nombre { text-decoration: line-through; }
+.fila .icono { flex: none; }
+.fila-nombre { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.fila.bloqueada .etiqueta { flex: none; }
 
 /* Formulario */
 .formulario { display: flex; flex-direction: column; gap: 24px; }
@@ -252,6 +304,13 @@ body.bloqueado { position: fixed; left: 0; right: 0; width: 100%; overflow: hidd
   animation: toast-entra .28s cubic-bezier(.2, .8, .2, 1);
 }
 .toast.saliendo { animation: toast-sale .25s ease-in forwards; }
+.toast.con-accion { padding-right: 8px; }
+.toast-accion {
+  min-height: 48px; margin: -8px 0; padding: 0 16px; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; cursor: pointer;
+  transition: background-color .15s;
+}
+.toast-accion:active { background: rgba(255, 255, 255, .3); }
 .toast .icono path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: trazo .4s .12s ease-out forwards; }
 
 /* Arrastrar para actualizar */
@@ -269,6 +328,8 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .fila.resaltada { animation: destacar 1.4s ease-out; }
 
 @keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes entra-lado { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sale-lado { to { opacity: 0; transform: translateX(-28px); } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 @keyframes desaparecer { to { opacity: 0; } }
 @keyframes subir { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }

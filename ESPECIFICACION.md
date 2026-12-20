@@ -49,5 +49,5 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Racha:** un día suma a la racha de días seguidos si se completan **todas las tareas importantes**, aunque se falle alguna normal. Las gráficas y el historial incluyen siempre todas las tareas, importantes y normales.
 
 ## Dudas abiertas
-- Qué pasa con las tareas de una franja que ya ha pasado cuando se abre la app tarde (por ejemplo, abrir la app a las 15:00 con tareas de la mañana sin hacer). Propuesta: siguen pendientes y bloquean la cadena hasta el cierre del día; se decide al diseñar la pantalla Hoy.
+- Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.

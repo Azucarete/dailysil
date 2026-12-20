@@ -4,7 +4,10 @@ Todo se guarda en `localStorage` bajo la clave `dailysil.datos.v1`, con un campo
 
 Otras claves: `dailysil.version.vista`, la última versión cuyas novedades ya vio el usuario, y `dailysil.ui.v1`, preferencias de interfaz (por ahora `{ "franjasCerradas": ["manana", ...] }`, las franjas plegadas en Rutina). Esta última no son datos del usuario y se puede perder sin consecuencias.
 
-Forma actual: `{ "version": 1, "tareas": [ ... ] }`.
+Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... } }`. El campo `hechas` se añadió en la 0.3.0 sin cambiar de versión de formato: al leer unos datos antiguos que no lo traen, `cargarDatos` lo crea vacío y no toca nada más (por eso sigue siendo `v1`).
+
+## Tareas hechas — implementado en 0.3.0
+`hechas` es un objeto `{ "AAAA-MM-DD": ["id-de-tarea", ...] }`: para cada día, los ids de las tareas completadas, en el orden en que se hicieron (así se puede deshacer la última). El día es el de la app, de 01:00 a 01:00 (ver `docs/hoy.md`). En el paso 4 se convertirá en el historial de días cerrados; hasta entonces los días pasados se conservan aquí sin tocar.
 
 ## Tarea (la rutina) — implementado en 0.2.0
 - `id` (texto único), `nombre` (hasta 60 caracteres)
@@ -26,4 +29,4 @@ Lista de fechas o rangos declarados. Solo se pueden añadir para hoy o el futuro
 - Un día cerrado no se edita.
 - El cierre se calcula con la hora del móvil (limitación aceptada).
 - La racha y las gráficas se calculan a partir del historial, no se guardan aparte.
-- El historial guarda **todas** las tareas del día (importantes y normales) con su marca de importancia, para que las gráficas las incluyan y puedan distinguirlas. Qué cuenta para la racha es una decisión aparte (ver `ESPECIFICACION.md`, dudas abiertas).
+- El historial guarda **todas** las tareas del día (importantes y normales) con su marca de importancia, para que las gráficas las incluyan y puedan distinguirlas. Para la racha, un día suma si se completan todas las tareas **importantes** (decidido; ver `ESPECIFICACION.md`).

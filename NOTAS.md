@@ -28,14 +28,12 @@
 
 - 2026-12-20: versión 0.2.9: el usuario notó que la barra de título compacta no salía siempre. Causas: `IntersectionObserver` retrasado en iOS durante la inercia y condición de más (`top < 0`); y el arrastrar para actualizar exigía estar exactamente arriba al tocar. Corregido con detector de `scroll` y arrastre medido desde que se llega arriba. Probado con eventos simulados; falta confirmar con el dedo en el iPhone.
 
+- 2026-12-20: versión 0.3.0, paso 3: pantalla Hoy con la cadena de tareas (ver `docs/hoy.md`). Decisiones del usuario: las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Tarjeta negra para las importantes, progreso, «Deshacer», recarga automática por franja, datos `hechas` (migración sin cambio de versión). Corregido el halo recortado de la tarea recién guardada en Rutina. Probado en el navegador con horas simuladas (`window.__ahoraPrueba`); falta probar con el dedo en el iPhone.
+
 ## Pendiente
-- Confirmar en el iPhone que la barra de título y el arrastrar para actualizar salen siempre (0.2.9).
-- Paso 3 (pantalla Hoy): dudas resueltas (ver `ESPECIFICACION.md`): las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Queda por decidir al diseñarla qué pasa con las tareas de una franja pasada. Además, el usuario pregunta si conviene un título fijo arriba en todas las pantallas (ver propuesta en la conversación).
-- Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).
-- (Anterior) Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
-- (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).
-- Paso 3: pantalla "Hoy" con la cadena de tareas.
-- Paso 4: cierre de día e historial.
+- Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
+- Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
+- Paso 4: cierre de día a la 01:00 e historial (convertir `hechas` en días cerrados; un día cerrado no se puede tocar; qué pasa con los días en que no se abrió la app).
 - Paso 5: días libres y vacaciones.
 - Paso 6: cambiar el orden de la rutina.
 - Paso 7: calendario, racha y estadísticas con gráficas.

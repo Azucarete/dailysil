@@ -38,6 +38,15 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Barra inferior: Hoy, Rutina y Novedades, tres pantallas, siempre con icono y texto y el mismo ancho. Si se añade algo, mantener el patrón icono + texto.
 - Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. El estado se recuerda en `dailysil.ui.v1`.
 
+## Pantalla Hoy
+- La tarea actual es una tarjeta grande: clara si es normal y **negra** (carbón con texto blanco, botón blanco) si es importante, además de la etiqueta «Importante». Es la forma de que lo importante se note sin añadir textos.
+- Lo bloqueado se ve con borde fino y candado; lo hecho, con marca y texto tachado. Las etiquetas «Importante» de lo ya hecho van en suave para no competir con lo pendiente.
+- Al marcar «Hecho», la tarjeta sale hacia la izquierda, entra la siguiente desde la derecha y la barra de progreso avanza desde donde estaba. Todo con `transform` y `opacity` (260-450 ms).
+- Reglas completas en `docs/hoy.md`.
+
+## Resaltados dentro de contenedores plegables
+- Un contenedor con `overflow: hidden` recorta el halo (`box-shadow`) de lo que lleva dentro. `.plegable-interior` tiene 4 px de relleno compensados con margen negativo para que el halo de una fila resaltada quepa. Si se añade otro efecto que se salga de su caja, hay que darle sitio igual.
+
 ## Título compacto
 - El título grande se desplaza con la pantalla. Cuando sale de la vista, aparece una barra fina fija arriba con el título pequeño y el «?» pequeño (`iniciarTituloCompacto` en `app.js`). Se decide escuchando el evento `scroll` (con `requestAnimationFrame`), **no** con `IntersectionObserver`, porque en iOS ese detector se retrasa mientras la pantalla sigue deslizándose por inercia. Aparece cuando el título ha subido unos 24 px; el margen superior se lee de la pantalla para que valga también con la muesca del iPhone. Se anima con `opacity` y `transform`.
 - Toda pantalla que use `cabecera()` lo recibe sola; no hay que añadir nada. Mientras está oculta es `inert`.

@@ -1,0 +1,34 @@
+# Pantalla Hoy (la cadena de tareas)
+
+Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). Estas son las reglas.
+
+## El día
+- El día de la app va de **01:00 a 01:00**. Entre las 00:00 y las 01:00 todavía cuenta como el día anterior (`diaLogico`). La clave del día es la fecha de ese día, `AAAA-MM-DD` (`claveDia`).
+- Franjas (`FRANJAS`, con `desde` = hora de inicio): mañana desde las 6, tarde desde las 14, noche desde las 20 hasta la 01:00. De 01:00 a 06:00 no hay franja activa (`indiceFranja` devuelve -1) y no toca nada. Las 14:00 son provisionales.
+- `estadoHoy()` calcula todo lo que la pantalla necesita: tarea actual, siguientes, hechas, próxima franja y recuentos.
+
+## La cadena
+- Entre las tareas del día (las que incluyen el día de la semana de hoy), solo se ven las de la **franja actual y las anteriores**. Las de franjas futuras aparecen cuando llega su hora.
+- Las visibles se ordenan por franja y, dentro de ella, por `orden`. La primera sin hacer es la **actual**; las demás quedan bloqueadas.
+- Si queda una tarea sin hacer de una franja anterior (por ejemplo, abrir la app a las 15:00 con la cama de la mañana sin hacer), sigue siendo la actual, con el aviso «· pendiente», y bloquea la cadena hasta que se haga o se cierre el día.
+- Solo se puede completar la tarea actual (`completarTarea` lo comprueba también por dentro).
+
+## Qué se ve
+- Cabecera con el título, la fecha del día y el «?».
+- Progreso: «2 de 5 tareas» con una barra, y a la derecha cuántas **importantes** quedan («2 importantes pendientes»); al terminarlas pasa a «Importantes hechas». Cuenta todas las tareas del día, también las de franjas que aún no han llegado.
+- Tarjeta de la tarea actual, grande, con la franja, el nombre y el botón «Hecho». Si es importante, la tarjeta es **negra** y lleva la etiqueta «Importante»; las normales son claras.
+- «Después»: las siguientes visibles, bloqueadas (candado). «Hechas»: las completadas (marca y texto tachado).
+- Mensajes cuando no hay tarea actual: «Tu rutina está vacía» (con botón a Rutina), «Hoy no tienes tareas», «Aún no toca nada», «Todo hecho por ahora» y «Día completado».
+
+## Marcar y deshacer
+- «Hecho» guarda **al instante** (`datos.hechas`). La tarjeta sale hacia un lado, entra la siguiente y la barra de progreso se mueve desde donde estaba. Un doble toque marca una sola tarea.
+- Aparece el aviso «Tarea hecha» con el botón «Deshacer» (4,5 s). Solo deshace la última tarea hecha y solo con el día aún abierto (`deshacerTarea`). No hay otra forma de desmarcar una tarea.
+
+## Recarga automática
+`vigilarLaHora` revisa cada 15 s, y al volver a la app, si cambió el día o la franja (por ejemplo a las 14:00 o a la 01:00) y recarga la pantalla sola. No lo hace con una ventana abierta.
+
+## Datos
+`datos.hechas` es `{ 'AAAA-MM-DD': [id, id, ...] }` con las tareas completadas cada día, en el orden en que se hicieron. Ver `docs/datos.md`. En el paso 4 estos datos pasarán al historial de días cerrados.
+
+## Probar con otra hora
+En la consola del navegador: `window.__ahoraPrueba = '2026-12-21T15:30'; render();`. Solo es para pruebas; al recargar la página se pierde y vuelve la hora real.
