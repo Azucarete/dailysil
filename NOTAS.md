@@ -25,7 +25,7 @@
 - 2026-12-20: versión 0.2.7: Novedades es una pantalla propia; añadida la entrada de la 0.2.6 que faltaba (regla nueva: toda versión lleva entrada en `NOVEDADES`).
 
 ## Pendiente
-- Paso 3 (pantalla Hoy): antes hay que resolver con el usuario las dudas abiertas (tarea de tarde por la mañana; hora de cierre del día; qué cuenta para la racha).
+- Paso 3 (pantalla Hoy): dudas resueltas (ver `ESPECIFICACION.md`): las tareas aparecen al llegar su franja, el día cierra a la 01:00 y la racha cuenta solo las importantes. Queda por decidir al diseñarla qué pasa con las tareas de una franja pasada. Además, el usuario pregunta si conviene un título fijo arriba en todas las pantallas (ver propuesta en la conversación).
 - Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).
 - (Anterior) Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
 - (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).

@@ -43,8 +43,11 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 | Presión | Sin bloqueo: pantalla de tarea única, importantes muy visibles, racha, calendario con días fallados. |
 | Avisos | Opcional: atajo de iPhone para abrir la app al levantarme. |
 
-## Dudas abiertas (se resuelven al llegar al paso correspondiente)
-- ¿Cuándo se cierra el día exactamente? Propuesta: a la 01:00 (fin de la franja de noche).
-- Una tarea de tarde, ¿se ve bloqueada por la mañana o directamente no aparece hasta su franja?
-- ¿Un día se considera cumplido con todas las tareas, o solo con las importantes? Esto afecta solo al cálculo de la **racha** de días seguidos (propuesta: que cuente solo las importantes). Las gráficas y el historial incluyen siempre todas las tareas, importantes y normales. Lo decide el usuario al llegar al paso 4.
+## Decisiones del paso 3 (tomadas el 2026-12-20)
+- **Tareas de otras franjas:** una tarea aparece en la pantalla Hoy cuando llega su franja. Por la mañana solo se ven las tareas de la mañana; las de tarde y noche aparecen a su hora.
+- **Cierre del día:** a la 01:00 (fin de la franja de noche). A esa hora, lo no completado queda como fallado y no se puede cambiar.
+- **Racha:** un día suma a la racha de días seguidos si se completan **todas las tareas importantes**, aunque se falle alguna normal. Las gráficas y el historial incluyen siempre todas las tareas, importantes y normales.
+
+## Dudas abiertas
+- Qué pasa con las tareas de una franja que ya ha pasado cuando se abre la app tarde (por ejemplo, abrir la app a las 15:00 con tareas de la mañana sin hacer). Propuesta: siguen pendientes y bloquean la cadena hasta el cierre del día; se decide al diseñar la pantalla Hoy.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.
