@@ -23,8 +23,10 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 ## Cabecera de la tarjeta (0.5.2)
 Icono y nombre de la franja a la izquierda; a la derecha, «Atrasada» e «Importante» cuando corresponde.
 
-## Días libres (0.5.0)
-Si hoy es día libre (`estadoHoy().libre`), las tareas «solo días de trabajo» no cuentan ni aparecen, y se muestra la banda «Día libre». El resto de la cadena funciona igual. Ver `docs/libres.md`.
+## Días libres (0.5.0, dos tipos desde 0.6.0)
+- **Sin trabajo** (`estadoHoy().sinTrabajo`): las tareas «solo días de trabajo» no cuentan ni aparecen; se muestra la banda «Día sin trabajo» y el resto de la cadena funciona y cuenta como siempre.
+- **Libre de tareas** (`estadoHoy().libre`): no hay tareas, ni progreso ni cadena; una tarjeta «Día libre de tareas» lo dice. No cuenta como fallo ni acierto.
+Ver `docs/libres.md`.
 
 ## Marcar y deshacer
 - «Hecho» guarda **al instante** (`datos.hechas`). La tarjeta sale hacia un lado, entra la siguiente y la barra de progreso se mueve desde donde estaba. Un doble toque marca una sola tarea.

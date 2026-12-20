@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.5.2 = iconos de franja (sol, sol bajo y luna). */
-const APP_VERSION = '0.5.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.6.0 = dos tipos de día libre: sin trabajo y libre de tareas. */
+const APP_VERSION = '0.6.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.6.0': [
+    'Los días libres ahora son de dos tipos. «Sin trabajo» es para vacaciones o días en que no vas a trabajar: las tareas de solo días de trabajo desaparecen y el resto de tu rutina cuenta como siempre, para acierto o fallo.',
+    '«Libre de tareas» es para los días en que prefieres dedicarte el día sin rutina: no aparece ninguna tarea y el día no cuenta como fallo ni como acierto.',
+    'Los días libres que ya habías programado pasan a ser «Sin trabajo». En el calendario, los días sin trabajo programados se ven con contorno discontinuo y los libres de tareas con contorno continuo.',
+  ],
   '0.5.2': [
     'Cada franja del día tiene ahora un pequeño icono gris: un sol para la mañana, un sol bajo para la tarde y una luna para la noche. Se ven en Rutina y en la tarjeta de Hoy, para reconocer la franja de un vistazo.',
     'Si te queda una tarea de una franja anterior, la tarjeta de Hoy la marca ahora con una etiqueta «Atrasada», en lugar de añadir texto junto al nombre de la franja.',
@@ -114,6 +119,7 @@ const ICONOS = {
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
   libre: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
+  sinTrabajo: '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13.5h18"/>',
   manana: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   tarde: '<path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M3 17h18M12 8.5v2M6.3 11.3l1.4 1.4M17.7 11.3l-1.4 1.4"/>',
   noche: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -131,7 +137,7 @@ const AYUDAS = {
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
       'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'El día se cierra a la 01:00.',
-      'Si hoy es un día libre, lo verás indicado arriba: no cuenta como fallo ni como acierto y las tareas «solo días de trabajo» no aparecen.',
+      'Si hoy es un día sin trabajo, lo verás indicado arriba: las tareas «solo días de trabajo» no aparecen y el resto cuenta como siempre. Si es un día libre de tareas, no hay rutina y no cuenta como fallo ni como acierto.',
     ],
   },
   rutina: {
@@ -141,16 +147,17 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
-      'Con «Días libres» declaras vacaciones o días sin trabajo.',
+      'Con «Días libres» declaras vacaciones, días sin trabajo o días libres de tareas.',
     ],
   },
   libres: {
     titulo: 'Días libres',
     parrafos: [
-      'Aquí declaras los días en que no trabajas: un día suelto o unas vacaciones enteras. Elige desde qué día y hasta cuál, y pulsa «Añadir días libres».',
+      'Hay dos tipos de día. «Sin trabajo» es para vacaciones o días en que no vas a trabajar: las tareas marcadas como «solo días de trabajo» desaparecen y el resto de tu rutina cuenta como cualquier otro día, para acierto o fallo.',
+      '«Libre de tareas» es para un día que quieres dedicarte a ti, sin rutina: no aparece ninguna tarea y el día no cuenta como fallo ni como acierto, ni rompe tu racha.',
+      'Elige el tipo, desde qué día y hasta cuál, y pulsa «Añadir días libres». Si un día tiene los dos tipos, gana «Libre de tareas».',
       'Solo puedes declarar el día de hoy (hasta las 12:00) o días que aún no han llegado, nunca días pasados. Así no se puede usar para tapar un día fallado.',
-      'Un día libre no cuenta como fallo ni como acierto, ni rompe tu racha. Las tareas marcadas como «solo días de trabajo» desaparecen; el resto siguen apareciendo por si quieres hacerlas.',
-      'Puedes quitar un día libre programado con «Quitar» (se pulsa dos veces para confirmar). Los días libres que ya han pasado quedan guardados en el Historial.',
+      'Puedes quitar un día programado con «Quitar» (se pulsa dos veces para confirmar). Los que ya han pasado quedan guardados en el Historial.',
     ],
   },
   historial: {
@@ -159,7 +166,7 @@ const AYUDAS = {
       'Arriba tienes el calendario del mes: un día en negro es un día cumplido, en rojo un día fallado, y el contorno marca hoy. Con las flechas cambias de mes.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
-      'Los días libres se ven con contorno gris, no cuentan como fallo ni como acierto y aparecen también los que has programado para más adelante. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta.',
+      'Un día libre de tareas se ve con contorno gris continuo y no cuenta como fallo ni como acierto. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta. Un día sin trabajo cuenta como cualquier otro; se ve con contorno discontinuo solo mientras no ha llegado.',
       'Debajo del calendario tienes una leyenda con el significado de cada color.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
       'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
@@ -178,7 +185,7 @@ const AYUDAS = {
       'Franja: cuándo del día se hace. Mañana va de 6:00 a 14:00, tarde de 14:00 a 20:00 y noche de 20:00 a 01:00.',
       'Días: en qué días de la semana te toca. Para una tarea semanal, marca un solo día.',
       'Importante: las tareas importantes son las que sí o sí hay que hacer, y se destacan en la app.',
-      'Solo días de trabajo: la tarea desaparece en los días libres y en las vacaciones.',
+      'Solo días de trabajo: la tarea desaparece en los días sin trabajo y en las vacaciones.',
     ],
   },
 };
@@ -228,7 +235,8 @@ function compararVersiones(a, b) {
 /* hechas: { 'AAAA-MM-DD': [id de tarea, ...] } con las tareas completadas del día que sigue abierto, en el orden en que se hicieron.
    historial: días ya cerrados, del más antiguo al más nuevo: { fecha, tareas: [{ id, nombre, franja, importante, hecha }] }.
    cerradoHasta: fecha del último día cerrado (null hasta el primer cierre).
-   libres: días libres y vacaciones declarados, como rangos { desde, hasta } (ambos incluidos). Ver docs/datos.md. */
+   libres: días libres y vacaciones declarados, como rangos { desde, hasta, tipo } (ambos días incluidos; tipo 'trabajo' = sin trabajo,
+   'tareas' = libre de tareas). Ver docs/datos.md. */
 function datosVacios() { return { version: 1, tareas: [], hechas: {}, historial: [], cerradoHasta: null, libres: [] }; }
 
 function cargarDatos() {
@@ -243,7 +251,11 @@ function cargarDatos() {
       if (!Array.isArray(d.historial)) d.historial = [];
       if (typeof d.cerradoHasta !== 'string') d.cerradoHasta = null;
       // Migración 0.5.0: se añade la lista de días libres vacía (y se descarta lo que no tenga forma de rango).
-      d.libres = Array.isArray(d.libres) ? d.libres.filter((r) => r && typeof r.desde === 'string' && typeof r.hasta === 'string' && r.desde <= r.hasta) : [];
+      // Migración 0.6.0: cada rango lleva su tipo; los anteriores a los dos tipos pasan a ser «sin trabajo».
+      d.libres = Array.isArray(d.libres)
+        ? d.libres.filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.desde) && /^\d{4}-\d{2}-\d{2}$/.test(r.hasta) && r.desde <= r.hasta)
+          .map((r) => ({ desde: r.desde, hasta: r.hasta, tipo: r.tipo === 'tareas' ? 'tareas' : 'trabajo' }))
+        : [];
       return d;
     }
   } catch (e) { /* se trata abajo */ }
@@ -358,16 +370,35 @@ function indiceFranja(f) {
   return indice;
 }
 
-/* Días libres y vacaciones: rangos { desde, hasta } de claves AAAA-MM-DD, ambos días incluidos. */
-function esLibre(clave) { return datos.libres.some((r) => clave >= r.desde && clave <= r.hasta); }
+/* Dos tipos de día libre (rangos { desde, hasta, tipo } de claves AAAA-MM-DD, ambos días incluidos):
+   - 'trabajo' («Sin trabajo»): desaparecen las tareas «solo días de trabajo»; el resto de la rutina cuenta como siempre.
+   - 'tareas' («Libre de tareas»): no hay rutina ese día y no cuenta como fallo ni como acierto. */
+const TIPOS_LIBRE = [
+  { id: 'trabajo', nombre: 'Sin trabajo', corto: 'sin trabajo', pista: 'Las tareas de trabajo no aparecen. El resto de tu rutina cuenta como siempre.',
+    uno: 'Día sin trabajo añadido', varios: 'Días sin trabajo añadidos' },
+  { id: 'tareas', nombre: 'Libre de tareas', corto: 'libre de tareas', pista: 'No hay rutina ese día y no cuenta como fallo ni como acierto.',
+    uno: 'Día libre de tareas añadido', varios: 'Días libres de tareas añadidos' },
+];
 
-/* Las tareas que tocan un día: las de su día de la semana, sin las «solo días de trabajo» si es día libre. */
+/* Tipo de un día: 'tareas', 'trabajo' o null. Si lo tiene de los dos, gana «libre de tareas». */
+function tipoDia(clave) {
+  let tipo = null;
+  for (const r of datos.libres) {
+    if (clave < r.desde || clave > r.hasta) continue;
+    if (r.tipo === 'tareas') return 'tareas';
+    tipo = 'trabajo';
+  }
+  return tipo;
+}
+
+/* Las tareas que tocan un día: las de su día de la semana; sin las «solo días de trabajo» si es un día sin trabajo, y ninguna si es libre de tareas. */
 function tareasDelDia(clave) {
   const diaSemana = fechaDeClave(clave).getDay();
-  const libre = esLibre(clave);
+  const tipo = tipoDia(clave);
+  if (tipo === 'tareas') return [];
   const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
   return datos.tareas
-    .filter((t) => t.dias.includes(diaSemana) && !(libre && t.soloTrabajo))
+    .filter((t) => t.dias.includes(diaSemana) && !(tipo === 'trabajo' && t.soloTrabajo))
     .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
@@ -379,6 +410,7 @@ function estadoHoy() {
   const franja = indiceFranja(f);
   const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
   const deHoy = tareasDelDia(clave);
+  const tipo = tipoDia(clave);
   const ids = datos.hechas[clave] || [];
   const hecha = (t) => ids.includes(t.id);
   // Solo se ven las tareas de la franja actual y de las anteriores; las demás aparecen cuando llega su hora.
@@ -386,7 +418,7 @@ function estadoHoy() {
   const pendientes = visibles.filter((t) => !hecha(t));
   const indiceProxima = FRANJAS.findIndex((x, i) => i > franja && deHoy.some((t) => posicion(t) === i));
   return {
-    clave, franja, visibles, ids, libre: esLibre(clave),
+    clave, franja, visibles, ids, libre: tipo === 'tareas', sinTrabajo: tipo === 'trabajo',
     actual: pendientes[0] || null,
     siguientes: pendientes.slice(1),
     hechas: visibles.filter(hecha),
@@ -411,7 +443,10 @@ function cerrarDia(clave) {
   const tareas = tareasDelDia(clave)
     .map((t) => ({ id: t.id, nombre: t.nombre, franja: t.franja, importante: t.importante, hecha: ids.includes(t.id) }));
   const dia = { fecha: clave, tareas };
-  if (esLibre(clave)) dia.libre = true; // se guarda: el estado de un día cerrado no depende de lo que pase después
+  // Se guarda: el estado de un día cerrado no depende de lo que pase después.
+  const tipo = tipoDia(clave);
+  if (tipo === 'tareas') dia.libre = true; // neutro: ni fallo ni acierto
+  else if (tipo === 'trabajo') dia.sinTrabajo = true; // solo informativo: el día cuenta con normalidad
   datos.historial.push(dia);
   delete datos.hechas[clave];
 }
@@ -462,7 +497,7 @@ function avisarCierre(cerrados) {
   if (!cerrados || hojaAbierta) return;
   const ultimo = datos.historial[datos.historial.length - 1];
   mostrarToast(cerrados === 1
-    ? 'Día cerrado: ' + (estadoDia(ultimo) === 'fallado' ? 'quedó incompleto' : estadoDia(ultimo) === 'cumplido' ? 'cumplido' : estadoDia(ultimo) === 'libre' ? 'día libre' : 'sin tareas')
+    ? 'Día cerrado: ' + (estadoDia(ultimo) === 'fallado' ? 'quedó incompleto' : estadoDia(ultimo) === 'cumplido' ? 'cumplido' : estadoDia(ultimo) === 'libre' ? 'libre de tareas' : 'sin tareas')
     : cerrados + ' días cerrados');
 }
 
@@ -608,13 +643,15 @@ function pantallaHoy() {
   const tarjetaNueva = animar && !!e.actual && e.actual.id !== idActualMostrada;
   idActualMostrada = e.actual ? e.actual.id : null;
   const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
-  if (e.libre) partes.push(bandaLibre());
+  if (e.sinTrabajo) partes.push(bandaSinTrabajo());
   if (e.total > 0) partes.push(progresoDelDia(e, animar));
-  if (datos.tareas.length === 0) {
+  if (e.libre) {
+    partes.push(tarjetaMensaje('Día libre de tareas', 'Hoy no tienes rutina. No cuenta como fallo ni como acierto.'));
+  } else if (datos.tareas.length === 0) {
     partes.push(tarjetaMensaje('Tu rutina está vacía', 'Añade tus tareas y aquí verás la cadena de cada día.',
       h('a', { class: 'boton', href: '#/rutina' }, 'Crear mi rutina')));
   } else if (e.total === 0) {
-    partes.push(tarjetaMensaje('Hoy no tienes tareas', e.libre ? 'Es día libre y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
+    partes.push(tarjetaMensaje('Hoy no tienes tareas', e.sinTrabajo ? 'Es un día sin trabajo y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
     partes.push(tarjetaActual(e, tarjetaNueva));
     if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada'));
@@ -631,10 +668,10 @@ function pantallaHoy() {
   return main;
 }
 
-/* Aviso de que hoy es día libre. */
-function bandaLibre() {
-  return h('div', { class: 'banda-libre' }, icono('libre'),
-    h('span', null, h('strong', null, 'Día libre'), h('small', null, 'No cuenta como fallo ni acierto.')));
+/* Aviso de que hoy es un día sin trabajo (la rutina cuenta como siempre, salvo las tareas de trabajo). */
+function bandaSinTrabajo() {
+  return h('div', { class: 'banda-libre' }, icono('sinTrabajo'),
+    h('span', null, h('strong', null, 'Día sin trabajo'), h('small', null, 'Las tareas de trabajo no aparecen hoy.')));
 }
 
 function textoProxima(franja) {
@@ -870,8 +907,8 @@ function franjaDesplegable(franja, tareas) {
 function enlaceLibres() {
   const hoy = claveDia(diaLogico(ahora()));
   const proximo = datos.libres.slice().sort((a, b) => (a.desde < b.desde ? -1 : 1)).find((r) => r.hasta >= hoy);
-  const resumen = !proximo ? 'Declara vacaciones o días sin trabajo'
-    : (proximo.desde <= hoy ? 'Ahora: ' : 'Próximo: ') + textoRango(proximo);
+  const resumen = !proximo ? 'Sin trabajo o libres de tareas'
+    : (proximo.desde <= hoy ? 'Ahora: ' : 'Próximo: ') + textoRango(proximo) + ' (' + TIPOS_LIBRE.find((x) => x.id === proximo.tipo).corto + ')';
   return h('a', { class: 'fila fila-enlace', href: '#/libres' },
     h('span', { class: 'fila-texto' }, h('strong', null, 'Días libres'), h('span', { class: 'texto' }, resumen)),
     icono('adelante'));
@@ -962,7 +999,7 @@ function pantallaFormulario(id) {
     h('div', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Importancia'),
       grupoSegmentado('Importancia', [{ valor: 'normal', texto: 'Normal' }, { valor: 'importante', texto: 'Importante' }],
         b.importante ? 'importante' : 'normal', (v) => { b.importante = v === 'importante'; })),
-    interruptor('Solo días de trabajo', 'Desaparece en los días libres y las vacaciones.', b.soloTrabajo, (v) => { b.soloTrabajo = v; }),
+    interruptor('Solo días de trabajo', 'Desaparece en los días sin trabajo y las vacaciones.', b.soloTrabajo, (v) => { b.soloTrabajo = v; }),
     error,
     h('button', { type: 'submit', class: 'boton' }, 'Guardar'),
     botonBorrar
@@ -990,15 +1027,18 @@ function textoRango(r) {
 
 function diasDeRango(r) { return Math.round((fechaDeClave(r.hasta) - fechaDeClave(r.desde)) / 86400000) + 1; }
 
-/* Une los rangos que se tocan o se solapan, ordenados. */
+/* Une los rangos del mismo tipo que se tocan o se solapan, y los deja ordenados. */
 function normalizarLibres(lista) {
-  const orden = lista.map((r) => ({ desde: r.desde, hasta: r.hasta })).sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
   const unidos = [];
-  for (const r of orden) {
-    const ultimo = unidos[unidos.length - 1];
-    if (ultimo && r.desde <= sumarDias(ultimo.hasta, 1)) { if (r.hasta > ultimo.hasta) ultimo.hasta = r.hasta; } else unidos.push(r);
+  for (const tipo of TIPOS_LIBRE.map((x) => x.id)) {
+    const orden = lista.filter((r) => r.tipo === tipo).map((r) => ({ desde: r.desde, hasta: r.hasta, tipo }))
+      .sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+    let ultimo = null;
+    for (const r of orden) {
+      if (ultimo && r.desde <= sumarDias(ultimo.hasta, 1)) { if (r.hasta > ultimo.hasta) ultimo.hasta = r.hasta; } else { unidos.push(r); ultimo = r; }
+    }
   }
-  return unidos;
+  return unidos.sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
 }
 
 const HORA_LIMITE_HOY = 12; // el día de hoy solo se puede declarar libre antes de esta hora
@@ -1010,27 +1050,29 @@ function puedeDeclararHoy() {
   return (hora < INICIO_DIA ? hora + 24 : hora) < HORA_LIMITE_HOY;
 }
 
-/* Declara días libres. Solo desde hoy en adelante (y hoy solo hasta las 12:00): no se pueden declarar días ya pasados (sería hacer trampa). */
-function agregarLibres(desde, hasta) {
+/* Declara días libres de un tipo. Solo desde hoy en adelante (y hoy solo hasta las 12:00): no se pueden declarar días ya pasados (sería hacer trampa). */
+function agregarLibres(desde, hasta, tipo) {
   const hoy = claveDia(diaLogico(ahora()));
   const valida = (c) => /^\d{4}-\d{2}-\d{2}$/.test(c) && claveDia(fechaDeClave(c)) === c;
+  if (!TIPOS_LIBRE.some((x) => x.id === tipo)) return { error: 'Elige el tipo de día.' };
   if (!valida(desde) || !valida(hasta)) return { error: 'Elige el día de inicio y el de fin.' };
   if (desde < hoy) return { error: 'No se pueden declarar días que ya han pasado.' };
   if (desde === hoy && !puedeDeclararHoy()) return { error: 'El día de hoy solo se puede declarar libre hasta las ' + HORA_LIMITE_HOY + ':00.' };
   if (hasta < desde) return { error: 'El último día no puede ser anterior al primero.' };
   if (hasta > sumarDias(desde, 365)) return { error: 'Como máximo, un año seguido.' };
-  datos.libres = normalizarLibres(datos.libres.concat({ desde, hasta }));
+  datos.libres = normalizarLibres(datos.libres.concat({ desde, hasta, tipo }));
   guardarDatos();
   return { ok: true };
 }
 
 function quitarLibres(rango) {
-  datos.libres = datos.libres.filter((r) => !(r.desde === rango.desde && r.hasta === rango.hasta));
+  datos.libres = datos.libres.filter((r) => !(r.desde === rango.desde && r.hasta === rango.hasta && r.tipo === rango.tipo));
   guardarDatos();
 }
 
 function pantallaLibres() {
   const hoy = claveDia(diaLogico(ahora()));
+  let tipo = 'trabajo';
   const error = h('p', { class: 'error', role: 'alert' });
   const hoyPermitido = puedeDeclararHoy();
   const primero = hoyPermitido ? hoy : sumarDias(hoy, 1); // pasadas las 12:00, el primer día que se puede declarar es mañana
@@ -1039,12 +1081,28 @@ function pantallaLibres() {
   campoDesde.addEventListener('change', () => {
     if (campoDesde.value) { campoHasta.min = campoDesde.value; if (!campoHasta.value || campoHasta.value < campoDesde.value) campoHasta.value = campoDesde.value; }
   });
+  const datosTipo = () => TIPOS_LIBRE.find((x) => x.id === tipo);
   const anadir = (desde, hasta) => {
-    const r = agregarLibres(desde, hasta);
+    const r = agregarLibres(desde, hasta, tipo);
     if (r.error) { error.textContent = r.error; return; }
-    avisoPendiente = { texto: desde === hasta ? 'Día libre añadido' : 'Días libres añadidos', resaltar: desde };
+    avisoPendiente = { texto: desde === hasta ? datosTipo().uno : datosTipo().varios, resaltar: desde };
     render();
   };
+
+  const pista = h('small', { class: 'pista' });
+  const botonHoy = h('button', { type: 'button', class: 'boton', onclick: () => anadir(hoy, hoy) });
+  // El botón de «hoy» y la explicación cambian con el tipo elegido.
+  const actualizar = () => {
+    pista.textContent = datosTipo().pista;
+    const actual = tipoDia(hoy);
+    const ya = actual === tipo || actual === 'tareas';
+    botonHoy.disabled = ya || !hoyPermitido;
+    botonHoy.replaceChildren(icono(tipo === 'tareas' ? 'libre' : 'sinTrabajo'),
+      ya ? 'Hoy ya es un día ' + TIPOS_LIBRE.find((x) => x.id === actual).corto
+        : !hoyPermitido ? 'Para hoy, solo hasta las ' + HORA_LIMITE_HOY + ':00'
+        : 'Hoy: ' + datosTipo().corto);
+  };
+
   const programados = normalizarLibres(datos.libres).filter((r) => r.hasta >= hoy);
   const fila = (r) => {
     let pulsado = false, reloj = null;
@@ -1062,21 +1120,23 @@ function pantallaLibres() {
         render();
       },
     }, 'Quitar');
-    quitar.setAttribute('aria-label', 'Quitar los días libres: ' + textoRango(r));
+    const nombreTipo = TIPOS_LIBRE.find((x) => x.id === r.tipo);
+    quitar.setAttribute('aria-label', 'Quitar ' + nombreTipo.corto + ': ' + textoRango(r));
     const resaltada = avisoPendiente && avisoPendiente.resaltar >= r.desde && avisoPendiente.resaltar <= r.hasta; // el rango que contiene lo recién añadido (puede haberse unido a otro)
     const n = diasDeRango(r);
     return h('li', null, h('div', { class: 'fila' + (resaltada ? ' resaltada' : '') },
       h('span', { class: 'fila-texto' }, h('strong', null, textoRango(r)),
-        h('span', { class: 'texto' }, (r.desde <= hoy ? 'En curso · ' : '') + n + (n === 1 ? ' día' : ' días'))),
+        h('span', { class: 'texto' }, (r.desde <= hoy ? 'En curso · ' : '') + nombreTipo.nombre + ' · ' + n + (n === 1 ? ' día' : ' días'))),
       quitar));
   };
-  const hoyYaLibre = esLibre(hoy);
-  return h('main', null,
+  const main = h('main', null,
     h('a', { class: 'volver', href: '#/rutina' }, icono('atras'), 'Rutina'),
     cabecera('Días libres', null, AYUDAS.libres),
-    h('button', {
-      type: 'button', class: 'boton', disabled: hoyYaLibre || !hoyPermitido, onclick: () => anadir(hoy, hoy),
-    }, icono('libre'), hoyYaLibre ? 'Hoy ya es día libre' : !hoyPermitido ? 'Para hoy, solo hasta las ' + HORA_LIMITE_HOY + ':00' : 'Hoy es día libre'),
+    h('div', { class: 'campo' },
+      h('span', { class: 'etiqueta-campo' }, 'Tipo de día'),
+      grupoSegmentado('Tipo de día', TIPOS_LIBRE.map((x) => ({ valor: x.id, texto: x.nombre })), tipo, (v) => { tipo = v; actualizar(); }),
+      pista),
+    botonHoy,
     h('form', {
       class: 'formulario', novalidate: true,
       onsubmit: (e) => { e.preventDefault(); anadir(campoDesde.value, campoHasta.value); },
@@ -1090,6 +1150,8 @@ function pantallaLibres() {
       h('h3', { class: 'grupo-titulo' }, 'Programados'),
       programados.length ? h('ul', { class: 'lista' }, programados.map(fila)) : h('p', { class: 'vacio' }, 'No tienes días libres programados.')),
     pie());
+  actualizar();
+  return main;
 }
 
 /* ---------- Navegación ---------- */
@@ -1217,7 +1279,7 @@ function filaDia(dia) {
   const r = resumenDia(dia);
   const estado = estadoDia(dia);
   const detalle = estado === 'sinTareas' ? 'Ninguna tarea ese día'
-    : estado === 'libre' ? (r.total ? 'Día libre · ' + r.hechas + ' de ' + r.total : 'Día libre')
+    : estado === 'libre' ? (r.total ? 'Libre de tareas · ' + r.hechas + ' de ' + r.total : 'Libre de tareas')
     : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
   return h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia) },
     h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
@@ -1229,7 +1291,8 @@ function abrirDetalleDia(dia) {
   const estado = estadoDia(dia);
   const libre = estado === 'libre';
   const cuerpo = [];
-  if (libre) cuerpo.push(h('p', { class: 'parrafo' }, 'Día libre: no cuenta como fallo ni como acierto.'));
+  if (libre) cuerpo.push(h('p', { class: 'parrafo' }, 'Día libre de tareas: no cuenta como fallo ni como acierto.'));
+  if (dia.sinTrabajo) cuerpo.push(h('p', { class: 'parrafo' }, 'Día sin trabajo: las tareas de trabajo no aparecieron ese día.'));
   if (dia.tareas.length) {
     cuerpo.push(h('ul', { class: 'lista' }, dia.tareas.map((t) => h('li', null,
       h('div', { class: 'fila ' + (t.hecha ? 'cumplida' : libre ? 'omitida' : 'faltada') },
@@ -1244,13 +1307,13 @@ function abrirDetalleDia(dia) {
 
 let mesVisto = null; // { a: año, m: mes de 0 a 11 } que enseña el calendario; null = el mes actual
 
-const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas', libre: 'día libre' };
+const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas', libre: 'libre de tareas' };
 
 /* Pequeña leyenda con el significado de cada marca del calendario. */
 function leyendaCalendario() {
   const item = (clase, texto) => h('li', null, h('span', { class: 'leyenda-punto ' + clase, 'aria-hidden': 'true' }), texto);
   return h('ul', { class: 'leyenda', 'aria-label': 'Significado de cada marca del calendario' },
-    item('cumplido', 'Cumplido'), item('fallado', 'Fallado'), item('libre', 'Libre'), item('sinTareas', 'Sin tareas'));
+    item('cumplido', 'Cumplido'), item('fallado', 'Fallado'), item('libre', 'Libre de tareas'), item('sinTareas', 'Sin tareas'), item('sinTrabajo', 'Sin trabajo (programado)'));
 }
 
 /* Calendario de un mes (días cumplidos en negro, fallados en rojo, hoy con contorno) y debajo la lista de ese mes.
@@ -1287,10 +1350,11 @@ function seccionMes(direccion) {
         onclick: () => abrirDetalleDia(dia),
       }, h('span', null, String(n))));
     } else {
-      const libre = esLibre(clave); // también los días libres programados que aún no han llegado
+      const tipo = tipoDia(clave); // también los días libres programados que aún no han llegado
+      const nombreTipo = tipo ? TIPOS_LIBRE.find((x) => x.id === tipo).corto : null;
       celdas.push(h('span', {
-        class: 'cal-dia sin-marca' + (esHoy ? ' hoy' : '') + (libre ? ' libre' : ''), 'aria-current': esHoy ? 'date' : null,
-        role: libre ? 'img' : null, 'aria-label': libre ? textoFechaDia(clave) + ': día libre' : null,
+        class: 'cal-dia sin-marca' + (esHoy ? ' hoy' : '') + (tipo === 'tareas' ? ' libre' : tipo === 'trabajo' ? ' sin-trabajo' : ''), 'aria-current': esHoy ? 'date' : null,
+        role: tipo ? 'img' : null, 'aria-label': tipo ? textoFechaDia(clave) + ': ' + nombreTipo : null,
       }, h('span', null, String(n))));
     }
   }

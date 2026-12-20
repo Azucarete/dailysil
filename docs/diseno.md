@@ -45,9 +45,10 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
 
 ## Días libres
-- Banda «Día libre» en Hoy: fondo suave con contorno gris y un icono de sombrilla (`libre`; no un sol, para no confundirlo con la mañana). Para los días libres se usa siempre el **contorno gris**, el mismo lenguaje que las etiquetas suaves; no se añade ningún color nuevo.
-- En el calendario, un día libre es un círculo con contorno gris; si es hoy, contorno oscuro sobre fondo suave.
-- Pantalla `#/libres` (se llega desde Rutina): botón «Hoy es día libre», dos selectores de fecha en dos columnas, y la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
+- Hay dos tipos y se distinguen por el icono y el contorno, nunca por un color nuevo. **Sin trabajo**: icono de maletín (`sinTrabajo`) y, en el calendario, contorno gris **discontinuo**. **Libre de tareas**: icono de sombrilla (`libre`) y contorno gris **continuo**.
+- Banda «Día sin trabajo» en Hoy: fondo suave con contorno gris y el maletín. El día libre de tareas es una tarjeta de mensaje, no una banda, porque no hay cadena debajo.
+- En el calendario, un día libre de tareas es un círculo con contorno gris; si es hoy, contorno oscuro sobre fondo suave. Los días sin trabajo ya cerrados se ven como cualquier día (negro o rojo).
+- Pantalla `#/libres` (se llega desde Rutina): selector de tipo (con una línea que cambia según el tipo, como las ayudas del interruptor del formulario), botón de hoy que cambia de texto, dos selectores de fecha en dos columnas y la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
 
 ## Iconos de franja y etiqueta «Atrasada» (0.5.2)
 - Cada franja lleva un icono pequeño y gris de 20 px: sol (`manana`), sol bajo (`tarde`) y luna (`noche`). Se ven en el título de cada franja de Rutina (junto a la flecha, que es lo único que gira al plegar) y en la cabecera de la tarjeta de Hoy. No se usa ningún color por franja: el color solo significa cumplido, fallado o importante.

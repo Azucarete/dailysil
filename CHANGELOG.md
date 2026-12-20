@@ -3,6 +3,20 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.6.0] - 2026-12-20
+
+### Cambiado
+- **Los días libres son ahora de dos tipos**, a petición del usuario (hasta ahora todos eran neutros):
+  - **Sin trabajo** (vacaciones, días sin trabajar): desaparecen las tareas «Solo días de trabajo» y el resto de la rutina cuenta como cualquier día, para acierto o fallo.
+  - **Libre de tareas** (un día para uno mismo): no aparece ninguna tarea y el día no cuenta como fallo ni como acierto.
+- Si un día es de los dos tipos, gana «Libre de tareas».
+- Los días libres ya programados pasan a ser «Sin trabajo». Los días ya cerrados como libres siguen siendo neutros.
+- La pantalla «Días libres» tiene un selector de tipo, con el botón de hoy que cambia según el tipo.
+- Hoy: banda «Día sin trabajo» (con la cadena normal) o tarjeta «Día libre de tareas».
+- Calendario: contorno continuo para los libres de tareas y discontinuo para los días sin trabajo programados. La leyenda lo explica en dos líneas.
+- El detalle de un día ya cerrado indica si fue un día sin trabajo.
+- Los datos guardan el `tipo` de cada rango y `sinTrabajo` en el día cerrado, con migración sin cambio de versión de formato.
+
 ## [0.5.2] - 2026-12-20
 
 ### Añadido

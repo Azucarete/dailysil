@@ -470,3 +470,8 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .franja-ic { flex: none; color: var(--gris); }
 .franja-ic svg { width: 20px; height: 20px; }
 .importante .actual-franja .franja-ic { color: inherit; }
+
+/* Dos tipos de día libre */
+.pista { color: var(--gris); font-size: 14px; }
+.cal-dia.sin-trabajo > span { border: 1.5px dashed var(--gris); color: var(--gris); }
+.leyenda-punto.sinTrabajo { border: 1.5px dashed var(--gris); }

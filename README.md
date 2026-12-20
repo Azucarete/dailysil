@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.5.2) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días libres y vacaciones, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.6.0) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -12,7 +12,7 @@ Web: <https://azucarete.github.io/dailysil/>
 - Cada tarea se marca como importante o normal; las importantes se destacan.
 - Tareas semanales fijas en un día concreto.
 - Cierre de día: un día incompleto queda registrado como fallado y no puede modificarse después.
-- Días libres y vacaciones, declarados con antelación, que no cuentan como fallo ni como acierto.
+- Días libres y vacaciones, declarados con antelación y de dos tipos: sin trabajo (la rutina sigue contando, salvo las tareas de trabajo) y libres de tareas (sin rutina, ni fallo ni acierto).
 - Racha, calendario y gráficas anuales.
 - Copia de seguridad de los datos.
 
@@ -67,7 +67,7 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 2. Crear y editar tareas, y aviso de novedades al actualizar (versión 0.2.0). Hecho.
 3. Pantalla «Hoy» con la cadena de tareas (versión 0.3.0). Hecho.
 4. Cierre de día e historial (versión 0.4.0). Hecho.
-5. Días libres y vacaciones (versión 0.5.0, ajustada en la 0.5.1). Hecho.
+5. Días libres y vacaciones (versión 0.5.0, con dos tipos desde la 0.6.0). Hecho.
 6. Reordenar la rutina (versión 0.3.1, adelantada). Hecho.
 7. Calendario, racha y estadísticas. El calendario del mes ya está (versión 0.4.1); faltan la racha y las gráficas.
 8. Copia de seguridad.

@@ -21,13 +21,14 @@ Forma actual: `{ "version": 1, "tareas": [ ... ], "hechas": { ... }, "historial"
 `historial` es una lista de días cerrados, del más antiguo al más nuevo (la pantalla la muestra al revés):
 - `fecha` (por ejemplo `2026-12-21`), la del día de la app (de 01:00 a 01:00)
 - `tareas`: para cada tarea que tocaba ese día de la semana, `id`, `nombre` y `franja` en ese momento, `importante` y `hecha` (verdadero o falso). Se guarda una copia del nombre para que cambiar la rutina después no reescriba el pasado.
-- `libre` (solo si es verdadero): el día era libre al cerrarse (0.5.0). Se guarda porque el estado de un día cerrado no debe cambiar después.
+- `libre` (solo si es verdadero): el día era «libre de tareas» al cerrarse; es neutro y no tiene tareas (0.5.0; en la 0.5.x también podía llevar tareas). Se guarda porque el estado de un día cerrado no debe cambiar después.
+- `sinTrabajo` (solo si es verdadero, 0.6.0): el día era «sin trabajo». Solo informativo: ese día cuenta con normalidad.
 - El estado del día (`libre`, `sinTareas`, `cumplido` o `fallado`) **no se guarda**: se calcula con `estadoDia` a partir de `libre` y de las tareas.
 
 `cerradoHasta` es la fecha del último día cerrado (o `null` si aún no se ha cerrado ninguno). Ver `docs/historial.md` para las reglas de cierre.
 
-## Días libres — implementado en 0.5.0
-`libres` es una lista de rangos `{ "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD" }`, ambos días incluidos, ordenada y sin solapes. Solo se pueden añadir para hoy o el futuro. Al leer unos datos antiguos que no la traen, `cargarDatos` la crea vacía (y descarta lo que no tenga forma de rango), sin cambiar de versión de formato. Los rangos que ya terminaron se borran al cerrar los días (su efecto queda en `libre` de cada día del historial). Ver `docs/libres.md`.
+## Días libres — implementado en 0.5.0, con tipo desde 0.6.0
+`libres` es una lista de rangos `{ "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD", "tipo": "trabajo" | "tareas" }`, ambos días incluidos, ordenada; los del mismo tipo no se solapan. Solo se pueden añadir para hoy (antes de las 12:00) o el futuro. Al leer unos datos que no la traen, `cargarDatos` la crea vacía; los rangos sin tipo (0.5.x) pasan a `trabajo`, y se descartan los que no tengan fechas válidas. No cambia la versión de formato. Los rangos que ya terminaron se borran al cerrar los días (su efecto queda en el día cerrado). Ver `docs/libres.md`.
 
 ## Reglas de integridad
 - Un día cerrado no se edita.

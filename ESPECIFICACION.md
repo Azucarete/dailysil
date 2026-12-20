@@ -16,7 +16,9 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 6. **Orden fijo pero editable.** Yo decido el orden y puedo cambiarlo cuando mi rutina cambie.
 7. **Cierre de día.** Si no se completa todo, el día queda cerrado y se marca como fallado. No se puede marcar nada de un día ya pasado (para no hacer trampa).
 8. **Historial.** Se guarda cada día: qué tareas se hicieron y cuáles no.
-9. **Días libres y vacaciones.** Se declaran **antes** o el mismo día, nunca después. No cuentan como fallo ni como acierto y salen aparte en las gráficas. Se puede marcar un día suelto o un rango. Las tareas pueden marcarse como "solo días de trabajo" (en un día libre desaparecen, y siguen las demás).
+9. **Días libres y vacaciones.** Se declaran **antes** o el mismo día (hoy, solo hasta las 12:00), nunca después. Se puede marcar un día suelto o un rango, y hay **dos tipos**:
+   - **Sin trabajo** (vacaciones, días sin ir a trabajar): desaparecen las tareas «solo días de trabajo» y el resto de la rutina **cuenta como siempre**, para acierto o fallo.
+   - **Libre de tareas** (un día para uno mismo): sin rutina; **no cuenta como fallo ni como acierto** y sale aparte en las gráficas.
 10. **Presión visible.** Pantalla de inicio con las tareas importantes pendientes y la racha de días seguidos; los días fallados se ven en rojo en el calendario y no se pueden cambiar.
 
 ## Funciones para más adelante
@@ -54,12 +56,11 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Historial:** nueva pestaña con la lista de días cerrados y su detalle, de solo lectura.
 
 ## Decisiones del paso 5 (2026-12-20)
-- **Día libre = no cuenta como fallo ni como acierto.** Las tareas «solo días de trabajo» desaparecen; las demás siguen apareciendo y se pueden hacer, pero no cambian el resultado.
-- **Solo hoy o el futuro**, nunca días pasados. El día de hoy, solo antes de las 12:00.
-- **Dónde:** pantalla «Días libres» dentro de Rutina, con un botón rápido «Hoy es día libre» y un formulario Desde/Hasta para vacaciones.
-- **Hoy solo hasta las 12:00** (0.5.1). Pasada esa hora, solo días futuros; así no se puede tapar un día que ya va mal.
+- **Dos tipos de día libre** (corregido el mismo día por el usuario; la 0.5.x los trataba como uno solo y neutro). «Sin trabajo» cuenta como cualquier día salvo que desaparecen las tareas «solo días de trabajo». «Libre de tareas» no tiene rutina y no cuenta como fallo ni como acierto. Si un día es de los dos tipos, gana «libre de tareas».
+- **Solo hoy o el futuro**, nunca días pasados. El día de hoy, solo antes de las 12:00 (para los dos tipos).
+- **Dónde:** pantalla «Días libres» dentro de Rutina, con selector de tipo, botón rápido para hoy y formulario Desde/Hasta para vacaciones.
 - Fines de semana: si ninguna tarea los incluye, son días «sin tareas» (neutros), no días libres.
-- Se puede **quitar** un día libre programado (con doble confirmación). Los que ya pasaron quedan en el historial.
+- Se puede **quitar** un día programado (con doble confirmación). Los que ya pasaron quedan en el historial.
 
 ## Dudas abiertas
 - Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.

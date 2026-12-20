@@ -15,19 +15,19 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 `{ fecha, tareas: [{ id, nombre, franja, importante, hecha }], libre?: true }`: las tareas que tocaban ese día de la semana, con una copia del nombre y de si era importante, para que cambiar la rutina después no reescriba el pasado. Las marcas del día (`datos.hechas[fecha]`) se pasan aquí y se borran de `hechas`. Detalles en `docs/datos.md`.
 
 ## Estado de un día (`estadoDia`)
-- `libre` (0.5.0): día libre o de vacaciones; no cuenta como fallo ni como acierto, aunque falten tareas. Tiene prioridad sobre los demás estados. Ver `docs/libres.md`.
+- `libre`: día **libre de tareas** (0.6.0; en la 0.5.x, cualquier día libre); neutro, no cuenta como fallo ni como acierto. Tiene prioridad sobre los demás estados. Ver `docs/libres.md`.
 - `sinTareas`: ese día no había ninguna tarea.
-- `cumplido`: todas las tareas hechas.
+- `cumplido`: todas las tareas hechas. Un día **sin trabajo** entra aquí o en `fallado` como cualquier otro.
 - `fallado`: falta alguna, aunque solo sea una normal (es lo que pide la especificación: día incompleto = fallado).
-- El estado **no se guarda**, se calcula desde las tareas. La racha (paso 7) se calculará aparte con el criterio decidido: un día suma si todas las **importantes** están hechas. Por eso cada fila del historial muestra también «importantes X de Y».
+- El estado **no se guarda**, se calcula desde las tareas. La racha (paso 7) se calculará aparte con el criterio decidido: un día suma si todas las **importantes** están hechas; los días `libre` y `sinTareas` ni suman ni rompen. Por eso cada fila del historial muestra también «importantes X de Y».
 
 ## Pantalla Historial
 - Cuarta pestaña de la barra. Se organiza **por meses** (`seccionMes`): arriba el calendario del mes y debajo la lista de los días cerrados de ese mes, del más reciente al más antiguo.
-- **Calendario** (0.4.1): cuadrícula de lunes a domingo. Día cumplido en negro, fallado en rojo, sin tareas en gris suave, libre con contorno gris (también los programados que aún no han llegado), hoy con contorno oscuro y los demás (futuros o anteriores al primer cierre) en gris sin marca. Los días cerrados son botones que abren el detalle. Encima, el mes con flechas: «anterior» se desactiva en el primer mes con datos y «siguiente» en el mes actual. Debajo, un resumen del mes («12 cumplidos · 6 fallados»).
+- **Calendario** (0.4.1): cuadrícula de lunes a domingo. Día cumplido en negro, fallado en rojo, sin tareas en gris suave, libre de tareas con contorno gris continuo, sin trabajo programado con contorno discontinuo (solo mientras no ha llegado), hoy con contorno oscuro y los demás (futuros o anteriores al primer cierre) en gris sin marca. Los días cerrados son botones que abren el detalle. Encima, el mes con flechas: «anterior» se desactiva en el primer mes con datos y «siguiente» en el mes actual. Debajo, un resumen del mes («12 cumplidos · 6 fallados»).
 - El mes que se ve (`mesVisto`) se guarda solo mientras se está en Historial: al salir y volver, arranca en el mes actual.
 - **Lista**: cada día con fecha corta, «hechas de total · importantes X de Y» y su etiqueta de estado (Cumplido en negro, Fallado en rojo, Sin tareas en suave).
 - Tocar un día, en el calendario o en la lista, abre una hoja con sus tareas: las hechas con marca y las que faltaron con borde rojo.
-- **Leyenda** (0.5.1): bajo el calendario, una línea con el significado de cada color: Cumplido, Fallado, Libre y Sin tareas (hoy no lleva, se entiende solo).
+- **Leyenda** (0.5.1): bajo el calendario, una línea con el significado de cada color: Cumplido, Fallado, Libre de tareas, Sin tareas y Sin trabajo (programado); ocupa dos líneas. Hoy no lleva, se entiende solo.
 - Sin días cerrados: el calendario se ve igual, con las flechas desactivadas y «Ningún día cerrado este mes».
 - No hay forma de editar un día cerrado: la pantalla es solo de lectura.
 

@@ -44,12 +44,14 @@
 
 - 2026-12-20: versión 0.5.2: iconos grises de franja (sol, sol bajo, luna) en Rutina y en la tarjeta de Hoy, sin color nuevo; el icono de día libre pasa a sombrilla; la tarea de una franja anterior lleva la etiqueta «Atrasada» en vez de «· pendiente» (apretaba la cabecera). Probado a 375 px con y sin «Importante».
 
+- 2026-12-20: versión 0.6.0: los días libres pasan a ser de dos tipos a petición del usuario («Sin trabajo» cuenta; «Libre de tareas» es neutro y sin rutina; ver `docs/libres.md`). La 0.5.x los trataba como uno solo y neutro, lo que no era lo que el usuario quería. Datos: `tipo` en cada rango (los anteriores pasan a «sin trabajo») y `sinTrabajo` en el día cerrado. Probado en el navegador: migración, tareas por tipo, solape, unión de rangos, cierre (cumplido/fallado/libre), pantalla, Hoy y calendario con leyenda.
+
 ## Pendiente
 - **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina ni los días libres futuros, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
 - Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
-- Probar en el iPhone la 0.5.0: crear «Hoy es día libre» y un rango; que las tareas «solo trabajo» desaparezcan; el calendario con contorno gris; quitar un día libre.
+- Probar en el iPhone la 0.6.0 y la 0.5.x: crear «Hoy es día libre» y un rango; que las tareas «solo trabajo» desaparezcan; el calendario con contorno gris; quitar un día libre.
 - Paso 7: racha y estadísticas con gráficas (el calendario del mes ya está, 0.4.1).
 - Paso 8: copia de seguridad (exportar e importar).
 - Paso 9: pulido, icono definitivo y atajo para abrir la app por la mañana.
