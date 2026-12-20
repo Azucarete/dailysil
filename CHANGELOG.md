@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.11.3] - 2026-12-20
+
+### Cambiado
+- **Título «Ahora»** sobre la tarea de la franja en curso, para separarla de «Atrasadas» y de «Después».
+- **Sin punto medio.** El carácter «·» que separaba palabras en varios textos (resumen del lunes, Historial, calendario y Estadísticas) se cambia por comas y dos puntos.
+
 ## [0.11.2] - 2026-12-20
 
 ### Cambiado

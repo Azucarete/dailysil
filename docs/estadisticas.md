@@ -19,7 +19,7 @@ Un día **sin trabajo** cuenta como cualquier otro, porque su efecto sale de sus
 - Un día no abierto se cierra con todo sin hacer (ver `docs/historial.md`), así que rompe la racha: es lo buscado.
 
 ## Pantalla Estadísticas (`#/estadisticas`)
-Se llega desde una fila al principio de **Historial** («Estadísticas · Racha de 4 días · mejor 19»). La pestaña activa sigue siendo Historial y arriba hay un enlace «Historial» para volver. Desde la 0.11.0 cada apartado es una **tarjeta** propia y hay círculos y columnas en vez de solo barras. De arriba abajo:
+Se llega desde una fila al principio de **Historial** («Estadísticas, Racha de 4 días, mejor 19»). La pestaña activa sigue siendo Historial y arriba hay un enlace «Historial» para volver. Desde la 0.11.0 cada apartado es una **tarjeta** propia y hay círculos y columnas en vez de solo barras. De arriba abajo:
 - Dos tarjetas: **Racha actual** (oscura) y **Mejor racha**.
 - Selector de **año** con flechas (solo años con datos y el actual). Se desliza en el sentido del cambio. Al salir de la pantalla vuelve al año actual (`anioVisto`).
 - **Resumen del año** (`.est-hero`): un círculo grande (`anillo`) con el porcentaje de tareas hechas sobre las que tocaban (importantes y normales) y, al lado, tres datos: días cumplidos, días fallados e **«Importantes hechas»** (el porcentaje de días, entre los que tenían alguna tarea importante, en que estaban hechas todas las importantes; da una idea de si se falla en lo esencial o solo en lo secundario).

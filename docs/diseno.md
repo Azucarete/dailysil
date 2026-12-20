@@ -39,7 +39,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Secciones plegables (franjas de Rutina): título con flecha y contador de elementos; animación de altura con filas de rejilla (`grid-template-rows` de `1fr` a `0fr`), única excepción a «solo `transform` y `opacity`» por ser la forma fluida de animar una altura variable. Desde 0.9.0 todo va con la misma curva (`cubic-bezier(.32, .72, 0, 1)`, 380 ms): la altura, el fundido y un pequeño deslizamiento vertical de las filas; al abrir cada fila entra 30 ms después de la anterior y al cerrar salen todas a la vez, más rápido (160 ms). Antes la altura y el fundido tenían tiempos distintos y las tareas desaparecían antes de que terminara el pliegue. El título de la franja es un botón de ancho completo con esquinas redondeadas y fondo suave mientras se pulsa. El estado se recuerda en `dailysil.ui.v1`.
 
 ## Historial
-- Cuarta pestaña de la barra (icono de calendario). Cada día cerrado es una fila-botón con fecha corta, «hechas de total · importantes» y su etiqueta de estado: Cumplido en negro, **Fallado en rojo** (`--rojo`) y Sin tareas en suave. Las etiquetas no se parten en dos líneas.
+- Cuarta pestaña de la barra (icono de calendario). Cada día cerrado es una fila-botón con fecha corta, «hechas de total, importantes» y su etiqueta de estado: Cumplido en negro, **Fallado en rojo** (`--rojo`) y Sin tareas en suave. Las etiquetas no se parten en dos líneas.
 - El detalle es una hoja: tareas hechas con marca y las que faltaron con borde y cruz en rojo.
 - **Calendario del mes** (0.4.1): ocupa todo el ancho de la pantalla (margen negativo de 8 px) para que cada día mida 49×48 px y cumpla los 48 px táctiles; el círculo visible es de 40 px. Negro = cumplido, rojo = fallado, gris suave = sin tareas, contorno = hoy. No se usan otros colores. Al cambiar de mes, el bloque se desliza desde el lado hacia el que se avanza (`entra-lado` / `entra-lado-inv`).
 - Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
@@ -52,7 +52,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 
 ## Iconos de franja y etiqueta «Atrasada» (0.5.2)
 - Cada franja lleva un icono pequeño y gris de 20 px: sol (`manana`), sol bajo (`tarde`) y luna (`noche`). Se ven en el título de cada franja de Rutina (junto a la flecha, que es lo único que gira al plegar) y en la cabecera de la tarjeta de Hoy. No se usa ningún color por franja: el color solo significa cumplido, fallado o importante.
-- La cabecera de la tarjeta de Hoy lleva a la izquierda el icono y el nombre de la franja y a la derecha las etiquetas: «Atrasada» (contorno suave, si la tarea es de una franja anterior) e «Importante». Si no caben en una fila, bajan a la siguiente. No se escribe «Mañana · pendiente» como un solo texto: apretaba la cabecera y se salía de la tarjeta.
+- La cabecera de la tarjeta de Hoy lleva a la izquierda el icono y el nombre de la franja y a la derecha las etiquetas: «Atrasada» (contorno suave, si la tarea es de una franja anterior) e «Importante». Si no caben en una fila, bajan a la siguiente. No se escribe «Mañana, pendiente» como un solo texto: apretaba la cabecera y se salía de la tarjeta.
 
 ## Leyenda del calendario
 Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplido, Fallado y Libre de tareas; abajo Sin tareas y Sin trabajo (programado). Cada punto de 14 px repite el estilo de su marca en el calendario. Se fijó el reparto 3 + 2 (0.9.1) porque, con una sola lista que se parte sola, cada móvil la repartía distinto según su ancho. Es una leyenda, no un texto explicativo fijo bajo un título; el detalle sigue en el «?». Se dejó fuera «Hoy», que se entiende solo.
@@ -93,6 +93,9 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 
 ## Pulsación en el iPhone
 - `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.
+
+## Sin punto medio (0.11.3)
+- No se usa el punto medio (·) para separar palabras en ningún texto de la app: se usan comas y dos puntos. Preferencia del usuario.
 
 ## Atrasadas (0.11.2)
 - Las tareas de franjas pasadas van en su propio apartado, arriba de la tarjeta: filas con contorno oscuro (no rojo, que se reserva para lo fallado), icono de reloj, su nombre con la etiqueta «Importante» debajo y el botón «Hecha». Ya no hay etiqueta «Atrasada» en la tarjeta grande.

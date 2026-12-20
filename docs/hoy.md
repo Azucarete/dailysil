@@ -17,6 +17,7 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 - Cabecera con el título, la fecha del día y el «?».
 - Progreso: «2 de 5 tareas» con una barra, y a la derecha cuántas **importantes** quedan («2 importantes pendientes»); al terminarlas pasa a «Importantes hechas». Cuenta todas las tareas del día, también las de franjas que aún no han llegado.
 - «Atrasadas» (0.11.2): arriba de la tarjeta, las tareas sin hacer de franjas que ya pasaron.
+- **«Ahora»** (0.11.3): título sobre la tarjeta de la tarea actual, para separarla de «Atrasadas» y de «Después».
 - Tarjeta de la tarea actual, grande, con la franja, el nombre y el botón «Hecho». Si es importante, la tarjeta es **negra** y lleva la etiqueta «Importante»; las normales son claras.
 - «Después»: las siguientes de la franja en curso, bloqueadas (candado), con su botón «Hecha». «Hechas»: las completadas (marca y texto tachado).
 - Mensajes cuando no hay tarea actual: «Tu rutina está vacía» (con botón a Rutina), «Hoy no tienes tareas», «Aún no toca nada», «Todo hecho por ahora» y «Día completado».
@@ -30,7 +31,7 @@ Icono y nombre de la franja a la izquierda; a la derecha, «Importante» cuando 
 Ver `docs/libres.md`.
 
 ## Resumen de la semana, aviso de copia y tareas en pausa (0.10.0)
-- **Lunes:** `tarjetaSemana` muestra «Tu semana pasada»: siete círculos (L M X J V S D) con el estado de cada día cerrado de la semana anterior (negro cumplido, rojo fallado, contorno libre de tareas, vacío sin datos), «Cumpliste N de M días» y la tarea que más falló. Como en las estadísticas, solo cuentan los días cumplidos o fallados. Debajo, hasta tres líneas con el **motivo y la nota** de los días de esa semana que los tengan («Lunes · Cansancio · «nota…»», con la nota recortada a 70 caracteres; 0.11.0). «Entendido» la oculta (`dailysil.semana.vista` = ese lunes). No sale si la semana anterior no tiene días cumplidos ni fallados.
+- **Lunes:** `tarjetaSemana` muestra «Tu semana pasada»: siete círculos (L M X J V S D) con el estado de cada día cerrado de la semana anterior (negro cumplido, rojo fallado, contorno libre de tareas, vacío sin datos), «Cumpliste N de M días» y la tarea que más falló. Como en las estadísticas, solo cuentan los días cumplidos o fallados. Debajo, hasta tres líneas con el **motivo y la nota** de los días de esa semana que los tengan («Lunes, Cansancio, «nota…»», con la nota recortada a 70 caracteres; 0.11.0). «Entendido» la oculta (`dailysil.semana.vista` = ese lunes). No sale si la semana anterior no tiene días cumplidos ni fallados.
 - **Aviso de copia:** al final de Hoy, una fila «Guarda una copia» que lleva a `#/copia` (`avisoDeCopia`). Sale con 30 días o más sin copia, o, si nunca se hizo una, cuando hay al menos 7 días de historial. «Luego» la aplaza 7 días (`dailysil.copia.aviso`). No sale con la app vacía.
 - **Tareas en pausa:** una tarea con `pausadaDesde` no aparece desde esa fecha (`estaPausada`, dentro de `tareasDelDia`). Si **todas** están pausadas, Hoy muestra «Tus tareas están en pausa» con un botón a Rutina.
 

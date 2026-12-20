@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.11.2 = las tareas de franjas pasadas van arriba como «Atrasadas» y ya no bloquean la cadena de la franja en curso. */
-const APP_VERSION = '0.11.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.11.3 = título «Ahora» sobre la tarea de la franja en curso, para separarla de «Atrasadas». */
+const APP_VERSION = '0.11.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.11.3': [
+    'En Hoy, la tarea de la franja en curso lleva ahora el título «Ahora», para distinguirla bien de «Atrasadas» y de «Después».',
+    'Quité el punto medio (·) que separaba palabras en varios textos de la app (resumen del lunes, Historial, calendario y Estadísticas) y lo cambié por comas y dos puntos.',
+  ],
   '0.11.2': [
     'Cuando cambia la franja, lo que te quedó sin hacer de la anterior pasa a un apartado «Atrasadas» arriba del todo. Ya no te bloquea: la tarea grande es siempre la de la franja en curso, y «Después» sigue a esa tarea.',
     'Puedes marcar las atrasadas con su botón «Hecha» cuando quieras. Siguen contando para el día y las importantes siguen sumando como pendientes.',
@@ -866,7 +870,7 @@ function pantallaHoy() {
     partes.push(tarjetaMensaje('Hoy no tienes tareas', e.sinTrabajo ? 'Es un día sin trabajo y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
     if (e.atrasadas.length) partes.push(grupoDeFilas('Atrasadas', e.atrasadas, 'atrasada', e.clave));
-    partes.push(tarjetaActual(e, tarjetaNueva));
+    partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Ahora'), tarjetaActual(e, tarjetaNueva)));
     if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada', e.clave));
   } else if (e.atrasadas.length) {
     partes.push(grupoDeFilas('Atrasadas', e.atrasadas, 'atrasada', e.clave));
@@ -940,8 +944,8 @@ function tarjetaSemana() {
     r.peor ? h('p', { class: 'texto semana-peor' }, 'La que más fallaste: ', h('strong', null, r.peor.nombre), ' (' + plural(r.peor.fallos, 'día', 'días') + ')') : null,
     r.anotados.slice(0, 3).map((a) => {
       const corta = a.nota && a.nota.length > 70 ? a.nota.slice(0, 70).trimEnd() + '…' : a.nota;
-      const resto = [a.motivo, corta ? '«' + corta + '»' : null].filter(Boolean).join(' · ');
-      return h('p', { class: 'texto semana-anota' }, h('strong', null, DIAS.find((d) => d.id === fechaDeClave(a.fecha).getDay()).nombre), ' · ' + resto);
+      const resto = [a.motivo, corta ? '«' + corta + '»' : null].filter(Boolean).join(', ');
+      return h('p', { class: 'texto semana-anota' }, h('strong', null, DIAS.find((d) => d.id === fechaDeClave(a.fecha).getDay()).nombre), ': ' + resto);
     }));
   return tarjeta;
 }
@@ -1473,7 +1477,7 @@ function pantallaLibres() {
     const n = diasDeRango(r);
     return h('li', null, h('div', { class: 'fila' + (resaltada ? ' resaltada' : '') },
       h('span', { class: 'fila-texto' }, h('strong', null, textoRango(r)),
-        h('span', { class: 'texto' }, (r.desde <= hoy ? 'En curso · ' : '') + nombreTipo.nombre + ' · ' + n + (n === 1 ? ' día' : ' días'))),
+        h('span', { class: 'texto' }, (r.desde <= hoy ? 'En curso: ' : '') + nombreTipo.nombre + ', ' + n + (n === 1 ? ' día' : ' días'))),
       quitar));
   };
   const main = h('main', null,
@@ -1868,9 +1872,9 @@ function filaDia(dia) {
   const r = resumenDia(dia);
   const estado = estadoDia(dia);
   const base = estado === 'sinTareas' ? 'Ninguna tarea ese día'
-    : estado === 'libre' ? (r.total ? 'Libre de tareas · ' + r.hechas + ' de ' + r.total : 'Libre de tareas')
-    : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
-  const detalle = base + (dia.motivo ? ' · ' + nombreMotivo(dia.motivo) : '') + (dia.nota ? ' · con nota' : '');
+    : estado === 'libre' ? (r.total ? 'Libre de tareas, ' + r.hechas + ' de ' + r.total : 'Libre de tareas')
+    : r.hechas + ' de ' + r.total + (r.importantes ? ', importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
+  const detalle = base + (dia.motivo ? ', ' + nombreMotivo(dia.motivo) : '') + (dia.nota ? ', con nota' : '');
   const li = h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia, () => li.replaceWith(filaDia(dia))) },
     h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
     etiquetaEstado(estado)));
@@ -2023,7 +2027,7 @@ function seccionMes(direccion) {
       DIAS.map((d) => h('span', { class: 'cal-semana', 'aria-hidden': 'true' }, d.corto)),
       celdas),
     leyendaCalendario(),
-    h('p', { class: 'texto cal-resumen' }, partes.length ? partes.join(' · ') : 'Ningún día cerrado este mes'),
+    h('p', { class: 'texto cal-resumen' }, partes.length ? partes.join(', ') : 'Ningún día cerrado este mes'),
     cerrados.length ? h('ul', { class: 'lista' }, cerrados.slice().reverse().map(filaDia)) : null);
   return seccion;
 }
@@ -2069,7 +2073,7 @@ function filaRacha(n) {
 function enlaceEstadisticas() {
   const r = calcularRacha();
   const resumen = datos.historial.length
-    ? 'Racha de ' + r.actual + (r.actual === 1 ? ' día' : ' días') + ' · mejor ' + r.mejor
+    ? 'Racha de ' + r.actual + (r.actual === 1 ? ' día' : ' días') + ', mejor ' + r.mejor
     : 'Racha y cumplimiento del año';
   return h('a', { class: 'fila fila-enlace', href: '#/estadisticas' },
     h('span', { class: 'fila-texto' }, h('strong', null, 'Estadísticas'), h('span', { class: 'texto' }, resumen)),
@@ -2180,7 +2184,7 @@ function mejorYPeor(items, mejorTexto, peorTexto) {
   const mejor = conDatos.reduce((a, b) => (b.valor > a.valor ? b : a));
   const peor = conDatos.reduce((a, b) => (b.valor < a.valor ? b : a));
   const pct = (x) => ' (' + Math.round(x.valor * 100) + ' %)';
-  return h('p', { class: 'texto est-nota' }, mejorTexto + ': ', h('strong', null, mejor.nombre + pct(mejor)), ' · ' + peorTexto + ': ', h('strong', null, peor.nombre + pct(peor)));
+  return h('p', { class: 'texto est-nota' }, mejorTexto + ': ', h('strong', null, mejor.nombre + pct(mejor)), '. ' + peorTexto + ': ', h('strong', null, peor.nombre + pct(peor)));
 }
 
 /* Tarjeta de una sección de las estadísticas: título, línea opcional y contenido. */
