@@ -27,6 +27,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Cambio de pantalla: aparece con un ligero desplazamiento y fundido. Hojas: suben desde abajo y bajan al cerrar. Botones: se reducen un poco al pulsarlos.
 - Toda acción del usuario que cambie datos (guardar, borrar, completar) da respuesta visible: aviso breve (`mostrarToast`) y, si procede, resaltado del elemento afectado.
 - Se respeta `prefers-reduced-motion`: las animaciones se reducen al mínimo.
+- Mientras hay una hoja abierta, el fondo no se mueve (clase `bloqueado` en `body`, gestionada por `abrirHoja`) y no se puede arrastrar para actualizar. Cualquier ventana nueva debe usar `abrirHoja`, no su propia versión.
 
 ## Ayuda y explicaciones
 - Las pantallas no llevan textos explicativos fijos bajo el título. Cada pantalla tiene un botón circular «?» (a la derecha del título) que abre una hoja con la explicación (`abrirHoja`, textos en `AYUDAS`). Texto sencillo, en español.

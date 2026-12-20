@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.3] - 2026-12-20
+
+### Corregido
+- Con una hoja abierta (novedades o ayuda), la pantalla de detrás ya no se desplaza ni rebota; al cerrar, vuelve a la misma posición.
+- Si el aviso de novedades recoge varias versiones, ya no repite el número de versión en el encabezado.
+
 ## [0.2.2] - 2026-12-20
 
 ### Cambiado

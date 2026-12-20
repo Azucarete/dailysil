@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.2.2 = la mañana pasa a durar hasta las 14:00. */
-const APP_VERSION = '0.2.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.3 = el fondo no se mueve con una hoja abierta. */
+const APP_VERSION = '0.2.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar. Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.3': [
+    'Con una ventana abierta (novedades o ayuda), la pantalla de detrás ya no se mueve.',
+  ],
   '0.2.2': [
     'La mañana ahora va de 6:00 a 14:00 y la tarde de 14:00 a 20:00.',
   ],
@@ -198,6 +201,7 @@ let hojaAbierta = null;
 function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
   if (hojaAbierta) return;
   const anterior = document.activeElement;
+  const posicion = window.scrollY;
   const alTeclear = (e) => { if (e.key === 'Escape') cerrar(); };
   const cerrar = () => {
     if (hojaAbierta !== velo) return;
@@ -206,6 +210,10 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
     velo.classList.add('saliendo');
     setTimeout(() => {
       velo.remove();
+      // Se libera el fondo y se vuelve a la misma posición en que estaba.
+      document.body.classList.remove('bloqueado');
+      document.body.style.top = '';
+      window.scrollTo(0, posicion);
       if (anterior && anterior.focus) anterior.focus();
       if (alCerrar) alCerrar();
     }, 220);
@@ -219,6 +227,10 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
       boton
     )
   );
+  // Mientras hay una hoja abierta, la pantalla de detrás no se mueve (ni con el dedo ni con el rebote).
+  velo.addEventListener('touchmove', (e) => { if (!e.target.closest('.dialogo')) e.preventDefault(); }, { passive: false });
+  document.body.style.top = -posicion + 'px';
+  document.body.classList.add('bloqueado');
   hojaAbierta = velo;
   document.body.append(velo);
   document.addEventListener('keydown', alTeclear);
@@ -433,7 +445,7 @@ function mostrarNovedades() {
 
   abrirHoja({
     titulo: 'DailySil se ha actualizado',
-    subtitulo: 'Versión ' + APP_VERSION,
+    subtitulo: versiones.length > 1 ? null : 'Versión ' + APP_VERSION,
     contenido: versiones.map((v) => h('div', { class: 'novedad' },
       versiones.length > 1 ? h('p', { class: 'novedad-version' }, 'Versión ' + v) : null,
       h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
