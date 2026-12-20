@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.10.2] - 2026-12-20
+
+### Corregido
+- **Una actualización ya no puede cortar una nota a medias.** Si llegaba una versión nueva mientras escribías en la ventana de un día del Historial, la app podía recargarse y perderse el texto, porque solo se vigilaban los formularios de pantalla completa. Ahora la recarga espera mientras haya una ventana abierta o un campo de texto en uso, y se hace sola al terminar: al cerrar la ventana, salir del campo, cambiar de pantalla o volver a la app. También se usa esa misma comprobación para el arrastre de actualizar y para el cierre automático de las 01:00.
+
+### Otros
+- Mejora traída de Buschedule 1.3.0, que ya la tenía. El resto de ideas que ofrecía se descartaron por no aplicar a DailySil (los datos propios ya se depuran al cargar y el arrastre no tiene datos remotos que comparar).
+
 ## [0.10.1] - 2026-12-20
 
 ### Corregido

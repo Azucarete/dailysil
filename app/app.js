@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.10.1 = borrar una tarea o quitarle el día de hoy solo vale desde mañana. */
-const APP_VERSION = '0.10.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.10.2 = la recarga por actualización espera mientras hay algo a medias (idea traída de Buschedule). */
+const APP_VERSION = '0.10.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.10.2': [
+    'Más cuidado al actualizar: si llega una versión nueva mientras escribes (una nota, el nombre de una tarea) o tienes una ventana abierta, la app espera a que termines antes de recargarse. Antes podía perderse una nota a medias.',
+  ],
   '0.10.1': [
     'Si borras una tarea, o le quitas el día de hoy, el cambio vale desde mañana: hoy sigue contando hasta que cierre el día. Así no se puede quitar lo que no se hizo.',
     'Al borrar una tarea que toca hoy, la lista de Rutina ya no la muestra, pero Hoy la mantiene hasta el cierre.',
@@ -715,6 +718,7 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
       window.scrollTo(0, posicion);
       if (anterior && anterior.focus) anterior.focus();
       if (alCerrar) alCerrar();
+      recargarSiPendiente();
     }, 220);
   };
   const boton = h('button', { type: 'button', class: 'boton', onclick: cerrar }, textoBoton || 'Cerrar');
@@ -1056,7 +1060,7 @@ function vigilarLaHora() {
     if (completando) return;
     // A la 01:00 el día termina: se cierra y, si no hay nada abierto encima, se redibuja la pantalla.
     const cerrados = cerrarDiasPasados();
-    const libre = !hojaAbierta && !hayFormularioAbierto();
+    const libre = !hayFormularioAbierto();
     if (cerrados) { if (libre) render(); avisarCierre(cerrados); return; }
     if (!firmaHoy || hojaAbierta) return;
     const e = estadoHoy();
@@ -1679,7 +1683,17 @@ function pantallaCopia() {
 
 /* ---------- Navegación ---------- */
 
-function hayFormularioAbierto() { return /^#\/(rutina\/.|libres|copia)/.test(location.hash); }
+/* ¿Hay algo a medias que una recarga estropearía? Un formulario (por la pantalla), una ventana abierta (por ejemplo la de la nota
+   de un día) o un campo de texto con el cursor dentro. Se mira en el momento, no solo por la ruta. */
+function hayFormularioAbierto() {
+  const a = document.activeElement;
+  return /^#\/(rutina\/.|libres|copia)/.test(location.hash) || !!hojaAbierta || !!(a && a.matches && a.matches('input, textarea, select'));
+}
+
+/* Si había una recarga esperando y ya no hay nada a medias, se recarga. */
+function recargarSiPendiente() {
+  if (recargaPendiente && !hayFormularioAbierto()) location.reload();
+}
 
 let recargaPendiente = false;
 
@@ -2156,6 +2170,8 @@ function registrarWorker() {
       if (document.visibilityState === 'visible') reg.update().catch(() => {});
     });
   }).catch(() => {});
+  // Cuando ya no hay nada a medias (se sale de un campo, se cambia algo, se vuelve a la app), se recarga lo que quedó esperando.
+  for (const ev of ['focusout', 'change', 'visibilitychange']) document.addEventListener(ev, () => setTimeout(recargarSiPendiente, 300));
 }
 
 /* ---------- Arrastrar hacia abajo para actualizar ---------- */
@@ -2210,7 +2226,7 @@ function iniciarArrastrarParaActualizar() {
   };
 
   document.addEventListener('touchstart', (e) => {
-    tocando = !ocupado && !hojaAbierta && !hayFormularioAbierto() && e.touches.length === 1;
+    tocando = !ocupado && !hayFormularioAbierto() && e.touches.length === 1;
     inicioY = null;
     distancia = 0;
   }, { passive: true });

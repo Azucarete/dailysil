@@ -22,7 +22,9 @@ Limitación: no se distingue una primera instalación de una actualización, as�
 Con la pantalla arriba del todo, arrastrar hacia abajo lanza `registro.update()` (busca una versión nueva), vuelve a leer los datos del móvil y repinta. Si hay versión nueva, el sistema normal la instala y recarga la app; si no, avisa «Todo al día». Sin conexión avisa de que se usan los datos del móvil. No actúa con formulario u hoja abiertos. El arrastre se mide desde el momento en que el dedo está sobre la pantalla ya arriba del todo (no desde que se toca), actúa con unos 96 px de arrastre (el movimiento visible es la mitad) y se cancela con `touchcancel`. Código: `iniciarArrastrarParaActualizar()` en `app.js` (iOS instalado no trae esta función de serie, por eso es propia).
 
 ## Recarga aplazada
-Si llega una versión nueva mientras hay un formulario abierto, la app no se recarga en ese momento (se perdería lo escrito): espera a que el usuario salga del formulario.
+Si llega una versión nueva mientras hay algo a medias, la app no se recarga en ese momento (se perdería lo escrito): marca `recargaPendiente` y espera. «Algo a medias» (`hayFormularioAbierto`, desde la 0.10.2) es cualquiera de estas tres cosas, mirada en el momento y no solo por la pantalla: una pantalla de formulario (`#/rutina/...`, `#/libres`, `#/copia`), una ventana abierta (por ejemplo la de la nota de un día) o un campo de texto con el cursor dentro.
+
+La recarga pendiente se reintenta (`recargarSiPendiente`) al cambiar de pantalla, al salir de un campo (`focusout`), al cambiar algo (`change`), al volver a la app (`visibilitychange`, con 300 ms de margen) y al cerrar una ventana. Antes solo se reintentaba al cambiar de pantalla, y una nota a medias en la ventana de un día podía perderse. Idea traída de Buschedule 1.3.0, que ya lo hacía.
 
 ## Lo que hay que hacer en cada versión
 - Añadir la entrada en `NOVEDADES` (`app.js`) si hay cambios que el usuario deba conocer.
