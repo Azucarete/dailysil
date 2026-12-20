@@ -62,7 +62,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - Se puede **quitar** un día programado (con doble confirmación). Los que ya pasaron quedan en el historial.
 
 ## Dudas abiertas
-- Tareas de una franja ya pasada (abrir la app a las 15:00 con tareas de la mañana sin hacer): en la 0.3.0 siguen pendientes y bloquean la cadena hasta el cierre del día. Es provisional hasta probarlo en el uso real.
+- **Tareas de una franja ya pasada (decidido el 2026-12-20, 0.11.2):** pasan a un apartado «Atrasadas», arriba del todo, y no bloquean la cadena. La tarea actual es siempre la de la franja en curso y «Después» sigue a esa tarea. Antes (0.3.0 a 0.11.1) una atrasada era la tarea actual y bloqueaba la cadena hasta el cierre del día.
 - Limitación aceptada: si cambio la hora del móvil puedo engañar a la app. No se puede evitar en una web.
 
 ## Decisiones del paso 9 (2026-12-20)

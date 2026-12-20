@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.11.1 = botón «Hecha» bien visible en «Después» y «Deshacer» en cualquier tarea hecha de hoy. */
-const APP_VERSION = '0.11.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.11.2 = las tareas de franjas pasadas van arriba como «Atrasadas» y ya no bloquean la cadena de la franja en curso. */
+const APP_VERSION = '0.11.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.11.2': [
+    'Cuando cambia la franja, lo que te quedó sin hacer de la anterior pasa a un apartado «Atrasadas» arriba del todo. Ya no te bloquea: la tarea grande es siempre la de la franja en curso, y «Después» sigue a esa tarea.',
+    'Puedes marcar las atrasadas con su botón «Hecha» cuando quieras. Siguen contando para el día y las importantes siguen sumando como pendientes.',
+  ],
   '0.11.1': [
     'Las tareas de «Después» tienen ahora un botón «Hecha» con texto, para que se vea claro que puedes marcarlas sin esperar su turno.',
     'Las tareas de «Hechas» tienen un botón «Deshacer»: si te equivocas al pulsar, puedes desmarcar cualquiera de hoy, no solo la última.',
@@ -181,6 +185,7 @@ const ICONOS = {
   novedades: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
   refrescar: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>',
   deshacer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
@@ -204,9 +209,9 @@ const AYUDAS = {
     titulo: 'Hoy',
     parrafos: [
       'Aquí ves la tarea que toca ahora. Cuando la hagas, pulsa «Hecho» y se desbloquea la siguiente.',
-      'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente, aparece con la etiqueta «Atrasada» y no te deja avanzar.',
+      'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si al cambiar de franja te queda algo sin hacer de la anterior, pasa a «Atrasadas», arriba del todo: no te bloquea, y la tarea grande es siempre la de la franja en curso.',
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer» en el aviso, y después puedes desmarcar cualquier tarea de la lista «Hechas» con su botón «Deshacer» mientras el día siga abierto.',
-      'Si un día haces las cosas en otro orden, pulsa «Hecha» junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
+      'Si un día haces las cosas en otro orden, pulsa «Hecha» junto a una tarea de «Después» o de «Atrasadas» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'Cuando llevas días seguidos, arriba verás tu racha: los días seguidos en que has hecho todas las tareas importantes.',
       'Los lunes aparece una tarjeta con tu semana anterior: qué días cumpliste, cuáles fallaste y la tarea que más fallaste. «Entendido» la oculta hasta el lunes siguiente.',
       'Si pasa un mes sin guardar una copia de seguridad, abajo del todo verás un recordatorio. «Luego» lo aplaza una semana.',
@@ -605,11 +610,14 @@ function estadoHoy() {
   const ids = datos.hechas[clave] || [];
   const hecha = (t) => ids.includes(t.id);
   // Solo se ven las tareas de la franja actual y de las anteriores; las demás aparecen cuando llega su hora.
+  // Las de franjas ya pasadas que quedaron sin hacer son «atrasadas»: van aparte y no bloquean la cadena de la franja en curso.
   const visibles = deHoy.filter((t) => posicion(t) <= franja);
-  const pendientes = visibles.filter((t) => !hecha(t));
+  const atrasadas = visibles.filter((t) => posicion(t) < franja && !hecha(t));
+  const pendientes = visibles.filter((t) => posicion(t) === franja && !hecha(t));
   const indiceProxima = FRANJAS.findIndex((x, i) => i > franja && deHoy.some((t) => posicion(t) === i));
   return {
     clave, franja, visibles, ids, libre: tipo === 'tareas', sinTrabajo: tipo === 'trabajo',
+    atrasadas,
     actual: pendientes[0] || null,
     siguientes: pendientes.slice(1),
     hechas: visibles.filter(hecha),
@@ -857,8 +865,12 @@ function pantallaHoy() {
   } else if (e.total === 0) {
     partes.push(tarjetaMensaje('Hoy no tienes tareas', e.sinTrabajo ? 'Es un día sin trabajo y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
+    if (e.atrasadas.length) partes.push(grupoDeFilas('Atrasadas', e.atrasadas, 'atrasada', e.clave));
     partes.push(tarjetaActual(e, tarjetaNueva));
     if (e.siguientes.length) partes.push(grupoDeFilas('Después', e.siguientes, 'bloqueada', e.clave));
+  } else if (e.atrasadas.length) {
+    partes.push(grupoDeFilas('Atrasadas', e.atrasadas, 'atrasada', e.clave));
+    partes.push(tarjetaMensaje('Sin más tareas por ahora', 'Te quedan las atrasadas de arriba.' + (e.proxima ? ' ' + textoProxima(e.proxima) : '')));
   } else if (e.visibles.length === 0) {
     partes.push(tarjetaMensaje('Aún no toca nada', textoProxima(e.proxima)));
   } else if (e.proxima) {
@@ -1004,13 +1016,10 @@ function progresoDelDia(e, animar) {
 function tarjetaActual(e, animar) {
   const t = e.actual;
   const franja = FRANJAS.find((f) => f.id === t.franja);
-  const pasada = FRANJAS.indexOf(franja) < e.franja;
   const tarjeta = h('section', { class: 'tarjeta-actual' + (t.importante ? ' importante' : '') + (animar ? ' entra-lado' : '') },
     h('div', { class: 'actual-cab' },
       h('span', { class: 'actual-franja' }, iconoFranja(franja.id), franja.nombre),
-      pasada || t.importante ? h('span', { class: 'actual-etiquetas' },
-        pasada ? h('span', { class: 'etiqueta suave' }, 'Atrasada') : null,
-        t.importante ? h('span', { class: 'etiqueta claro' }, 'Importante') : null) : null),
+      t.importante ? h('span', { class: 'actual-etiquetas' }, h('span', { class: 'etiqueta claro' }, 'Importante')) : null),
     h('h2', { class: 'actual-nombre' }, t.nombre),
     h('button', { type: 'button', class: 'boton', onclick: () => completarTarea(t.id, tarjeta) }, icono('ok'), 'Hecho'));
   return tarjeta;
@@ -1025,16 +1034,16 @@ function tarjetaMensaje(titulo, texto, accion, sello) {
     accion);
 }
 
-/* Filas: «Después» (bloqueadas, con candado y un botón «Hecha» para darlas por hechas sin esperar a su turno)
+/* Filas: «Atrasadas» (de una franja ya pasada, con reloj y botón «Hecha»), «Después» (bloqueadas, con candado y un botón «Hecha» para darlas por hechas sin esperar a su turno)
    y «Hechas» (con la marca y un botón «Deshacer» por si el toque fue un error). «clave» = el día abierto. */
 function grupoDeFilas(titulo, tareas, tipo, clave) {
   const fila = (t) => {
     const div = h('div', { class: 'fila ' + tipo },
-      icono(tipo === 'hecha' ? 'ok' : 'candado'),
+      icono(tipo === 'hecha' ? 'ok' : tipo === 'atrasada' ? 'reloj' : 'candado'),
       h('span', { class: 'fila-texto' },
         h('span', { class: 'fila-nombre' }, t.nombre),
         t.importante ? h('span', { class: 'etiqueta' + (tipo === 'hecha' ? ' suave' : '') }, 'Importante') : null),
-      tipo === 'bloqueada' ? h('button', {
+      tipo !== 'hecha' ? h('button', {
         type: 'button', class: 'fila-hecha', 'aria-label': 'Marcar «' + t.nombre + '» como hecha',
         onclick: () => completarTarea(t.id, div),
       }, icono('ok'), 'Hecha') : h('button', {
@@ -1058,7 +1067,7 @@ function grupoDeFilas(titulo, tareas, tipo, clave) {
 function completarTarea(id, elemento) {
   if (completando) return;
   const e = estadoHoy();
-  const tarea = e.actual && e.actual.id === id ? e.actual : e.siguientes.find((t) => t.id === id);
+  const tarea = e.actual && e.actual.id === id ? e.actual : e.siguientes.concat(e.atrasadas).find((t) => t.id === id);
   if (!tarea) return;
   completando = true;
   if (!datos.hechas[e.clave]) datos.hechas[e.clave] = [];

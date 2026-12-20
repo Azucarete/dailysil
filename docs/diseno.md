@@ -94,6 +94,9 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 ## Pulsación en el iPhone
 - `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.
 
+## Atrasadas (0.11.2)
+- Las tareas de franjas pasadas van en su propio apartado, arriba de la tarjeta: filas con contorno oscuro (no rojo, que se reserva para lo fallado), icono de reloj, su nombre con la etiqueta «Importante» debajo y el botón «Hecha». Ya no hay etiqueta «Atrasada» en la tarjeta grande.
+
 ## Botones de las filas de Hoy (0.11.1)
 - «Hecha» (en «Después») y «Deshacer» (en «Hechas») son píldoras de 48 px con icono y texto, en vez de un círculo solo con una marca. «Hecha» va en negro con borde oscuro; «Deshacer» es más discreta (gris). La etiqueta «Importante» de esas filas pasa debajo del nombre para dejar sitio.
 

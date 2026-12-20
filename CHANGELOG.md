@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.11.2] - 2026-12-20
+
+### Cambiado
+- **Las tareas atrasadas ya no bloquean la cadena.** Cuando cambia la franja, lo que quedó sin hacer de la anterior pasa a un apartado «Atrasadas», arriba del todo, con su botón «Hecha». La tarea grande es siempre la de la franja en curso y «Después» sigue a esa tarea. Las atrasadas siguen contando para el día y para las importantes pendientes.
+- La tarjeta grande ya no lleva la etiqueta «Atrasada».
+
 ## [0.11.1] - 2026-12-20
 
 ### Cambiado
