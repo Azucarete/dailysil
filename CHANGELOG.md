@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.6] - 2026-12-20
+
+### Corregido
+- Las hojas (ayuda y novedades) ya no muestran barra de desplazamiento; el texto se sigue desplazando con el dedo.
+
 ## [0.2.5] - 2026-12-20
 
 ### Añadido

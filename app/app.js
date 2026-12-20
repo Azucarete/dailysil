@@ -1,5 +1,5 @@
-/* DailySil: aplicación. Versión 0.2.5 = franjas desplegables en Rutina. */
-const APP_VERSION = '0.2.5'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.6 = sin barra de desplazamiento visible en las hojas. */
+const APP_VERSION = '0.2.6'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar (y en el botón «Novedades»). Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
