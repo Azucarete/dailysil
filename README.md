@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.5.1) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días libres y vacaciones, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.5.2) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días libres y vacaciones, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
 
 Web: <https://azucarete.github.io/dailysil/>
 

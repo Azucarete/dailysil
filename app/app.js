@@ -1,8 +1,13 @@
-/* DailySil: aplicación. Versión 0.5.1 = límite de las 12:00 para declarar hoy y leyenda del calendario. */
-const APP_VERSION = '0.5.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.5.2 = iconos de franja (sol, sol bajo y luna). */
+const APP_VERSION = '0.5.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.5.2': [
+    'Cada franja del día tiene ahora un pequeño icono gris: un sol para la mañana, un sol bajo para la tarde y una luna para la noche. Se ven en Rutina y en la tarjeta de Hoy, para reconocer la franja de un vistazo.',
+    'Si te queda una tarea de una franja anterior, la tarjeta de Hoy la marca ahora con una etiqueta «Atrasada», en lugar de añadir texto junto al nombre de la franja.',
+    'El icono de los días libres pasa a ser una sombrilla, para no confundirlo con el sol de la mañana.',
+  ],
   '0.5.1': [
     'El día de hoy solo se puede declarar libre hasta las 12:00. Pasada esa hora, solo se pueden declarar días futuros. Así no se puede usar para tapar un día que ya va mal.',
     'El calendario del Historial tiene ahora una pequeña leyenda con el significado de cada color: cumplido, fallado, libre y sin tareas.',
@@ -108,7 +113,10 @@ const ICONOS = {
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
-  libre: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  libre: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
+  manana: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  tarde: '<path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M3 17h18M12 8.5v2M6.3 11.3l1.4 1.4M17.7 11.3l-1.4 1.4"/>',
+  noche: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   arriba: '<path d="M6 15l6-6 6 6"/>',
   ordenar: '<path d="M8 20V4M8 4L4.5 7.5M8 4l3.5 3.5"/><path d="M16 4v16M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
 };
@@ -119,7 +127,7 @@ const AYUDAS = {
     titulo: 'Hoy',
     parrafos: [
       'Aquí ves la tarea que toca ahora. Cuando la hagas, pulsa «Hecho» y se desbloquea la siguiente.',
-      'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente y no te deja avanzar.',
+      'Las tareas de la tarde y de la noche aparecen cuando llega su franja. Si te queda alguna de una franja anterior, sigue pendiente, aparece con la etiqueta «Atrasada» y no te deja avanzar.',
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
       'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'El día se cierra a la 01:00.',
@@ -196,6 +204,13 @@ function icono(nombre) {
   const span = h('span', { class: 'icono', 'aria-hidden': 'true' });
   span.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONOS[nombre] + '</svg>';
   return span;
+}
+
+/* Icono pequeño y gris de una franja: sol (mañana), sol bajo (tarde) o luna (noche). */
+function iconoFranja(id) {
+  const ic = icono(id);
+  ic.classList.add('franja-ic');
+  return ic;
 }
 
 function nuevoId() {
@@ -657,8 +672,10 @@ function tarjetaActual(e, animar) {
   const pasada = FRANJAS.indexOf(franja) < e.franja;
   const tarjeta = h('section', { class: 'tarjeta-actual' + (t.importante ? ' importante' : '') + (animar ? ' entra-lado' : '') },
     h('div', { class: 'actual-cab' },
-      h('span', { class: 'actual-franja' }, franja.nombre + (pasada ? ' · pendiente' : '')),
-      t.importante ? h('span', { class: 'etiqueta claro' }, 'Importante') : null),
+      h('span', { class: 'actual-franja' }, iconoFranja(franja.id), franja.nombre),
+      pasada || t.importante ? h('span', { class: 'actual-etiquetas' },
+        pasada ? h('span', { class: 'etiqueta suave' }, 'Atrasada') : null,
+        t.importante ? h('span', { class: 'etiqueta claro' }, 'Importante') : null) : null),
     h('h2', { class: 'actual-nombre' }, t.nombre),
     h('button', { type: 'button', class: 'boton', onclick: () => completarTarea(t.id, tarjeta) }, icono('ok'), 'Hecho'));
   return tarjeta;
@@ -839,6 +856,7 @@ function franjaDesplegable(franja, tareas) {
   },
     h('span', { class: 'franja-titulo' },
       icono('chevron'),
+      iconoFranja(franja.id),
       franja.nombre,
       tareas.length ? h('span', { class: 'contador', 'aria-label': tareas.length + (tareas.length === 1 ? ' tarea' : ' tareas') }, String(tareas.length)) : null
     ),

@@ -42,6 +42,8 @@
 
 - 2026-12-20: versión 0.5.1: el día de hoy solo se puede declarar libre hasta las 12:00 (con la rendija de medianoche cerrada) y leyenda del calendario (Cumplido, Fallado, Libre, Sin tareas). Probado a 06:00, 11:59, 12:00, 20:00, 00:30 y 01:30. Aclarado que un fin de semana sin tareas es «sin tareas», no «libre».
 
+- 2026-12-20: versión 0.5.2: iconos grises de franja (sol, sol bajo, luna) en Rutina y en la tarjeta de Hoy, sin color nuevo; el icono de día libre pasa a sombrilla; la tarea de una franja anterior lleva la etiqueta «Atrasada» en vez de «· pendiente» (apretaba la cabecera). Probado a 375 px con y sin «Importante».
+
 ## Pendiente
 - **Uso real a partir de enero de 2027.** Lo que se hace ahora (diciembre de 2026) es de pruebas. Antes de empezar de verdad hay que borrar el historial de prueba (`historial`, `hechas` y `cerradoHasta`) sin tocar la rutina ni los días libres futuros, para que el calendario y las gráficas del año salgan limpios. Proponerle al usuario una forma sencilla de hacerlo (por ejemplo un botón de reinicio del historial con doble confirmación, o hacerlo junto con la copia de seguridad del paso 8).
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).

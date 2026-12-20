@@ -45,9 +45,13 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 - Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
 
 ## Días libres
-- Banda «Día libre» en Hoy: fondo suave con contorno gris y un icono de sol (`libre`). Para los días libres se usa siempre el **contorno gris**, el mismo lenguaje que las etiquetas suaves; no se añade ningún color nuevo.
+- Banda «Día libre» en Hoy: fondo suave con contorno gris y un icono de sombrilla (`libre`; no un sol, para no confundirlo con la mañana). Para los días libres se usa siempre el **contorno gris**, el mismo lenguaje que las etiquetas suaves; no se añade ningún color nuevo.
 - En el calendario, un día libre es un círculo con contorno gris; si es hoy, contorno oscuro sobre fondo suave.
 - Pantalla `#/libres` (se llega desde Rutina): botón «Hoy es día libre», dos selectores de fecha en dos columnas, y la lista de programados con «Quitar» en dos toques (el segundo en rojo). Los selectores usan `minmax(0, 1fr)` para no desbordar en pantallas estrechas.
+
+## Iconos de franja y etiqueta «Atrasada» (0.5.2)
+- Cada franja lleva un icono pequeño y gris de 20 px: sol (`manana`), sol bajo (`tarde`) y luna (`noche`). Se ven en el título de cada franja de Rutina (junto a la flecha, que es lo único que gira al plegar) y en la cabecera de la tarjeta de Hoy. No se usa ningún color por franja: el color solo significa cumplido, fallado o importante.
+- La cabecera de la tarjeta de Hoy lleva a la izquierda el icono y el nombre de la franja y a la derecha las etiquetas: «Atrasada» (contorno suave, si la tarea es de una franja anterior) e «Importante». Si no caben en una fila, bajan a la siguiente. No se escribe «Mañana · pendiente» como un solo texto: apretaba la cabecera y se salía de la tarjeta.
 
 ## Leyenda del calendario
 Una línea pequeña (13 px, gris) con cuatro puntos de 14 px que repiten los estilos del calendario. Es una leyenda, no un texto explicativo fijo bajo un título; el detalle sigue en el «?». Se dejó fuera «Hoy» para que quepa en una línea en 375 px.

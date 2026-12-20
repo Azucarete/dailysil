@@ -10,7 +10,7 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 ## La cadena
 - Entre las tareas del día (las que incluyen el día de la semana de hoy), solo se ven las de la **franja actual y las anteriores**. Las de franjas futuras aparecen cuando llega su hora.
 - Las visibles se ordenan por franja y, dentro de ella, por `orden` (el que el usuario fija en Rutina con «Ordenar»). La primera sin hacer es la **actual**; las demás quedan bloqueadas.
-- Si queda una tarea sin hacer de una franja anterior (por ejemplo, abrir la app a las 15:00 con la cama de la mañana sin hacer), sigue siendo la actual, con el aviso «· pendiente», y bloquea la cadena hasta que se haga o se cierre el día.
+- Si queda una tarea sin hacer de una franja anterior (por ejemplo, abrir la app a las 15:00 con la cama de la mañana sin hacer), sigue siendo la actual, con la etiqueta «Atrasada» junto al nombre de la franja (no como parte de su texto), y bloquea la cadena hasta que se haga o se cierre el día.
 - **Hacer las cosas en otro orden** (0.3.2): cada tarea de «Después» lleva un círculo con una marca para darla por hecha sin completar antes la actual, que sigue pendiente. Es la salida para los días en que el orden real no es el de la lista (desayunar sin lavarse los dientes, o al revés). Solo vale para tareas ya visibles: una de una franja que aún no ha llegado no se puede marcar (`completarTarea` lo comprueba por dentro: solo acepta la actual o una de `siguientes`). La cadena sigue marcando cuál toca ahora; esto solo permite saltarse el orden con un gesto deliberado.
 
 ## Qué se ve
@@ -19,6 +19,9 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 - Tarjeta de la tarea actual, grande, con la franja, el nombre y el botón «Hecho». Si es importante, la tarjeta es **negra** y lleva la etiqueta «Importante»; las normales son claras.
 - «Después»: las siguientes visibles, bloqueadas (candado), con su círculo para marcarlas como hechas. «Hechas»: las completadas (marca y texto tachado).
 - Mensajes cuando no hay tarea actual: «Tu rutina está vacía» (con botón a Rutina), «Hoy no tienes tareas», «Aún no toca nada», «Todo hecho por ahora» y «Día completado».
+
+## Cabecera de la tarjeta (0.5.2)
+Icono y nombre de la franja a la izquierda; a la derecha, «Atrasada» e «Importante» cuando corresponde.
 
 ## Días libres (0.5.0)
 Si hoy es día libre (`estadoHoy().libre`), las tareas «solo días de trabajo» no cuentan ni aparecen, y se muestra la banda «Día libre». El resto de la cadena funciona igual. Ver `docs/libres.md`.

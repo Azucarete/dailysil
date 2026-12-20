@@ -131,8 +131,8 @@ button.pestana:active { background: var(--nube); }
 }
 .franja-cab .texto { font-size: 18px; font-weight: 400; letter-spacing: 0; }
 .franja-titulo { display: flex; align-items: center; gap: 8px; }
-.franja-titulo .icono { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-.franja-cab[aria-expanded="false"] .franja-titulo .icono { transform: rotate(-90deg); }
+.franja-titulo > .icono:first-child { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.franja-cab[aria-expanded="false"] .franja-titulo > .icono:first-child { transform: rotate(-90deg); }
 .contador {
   display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px;
   background: var(--nube); font-size: 14px; font-weight: 600; letter-spacing: 0;
@@ -205,8 +205,10 @@ button.pestana:active { background: var(--nube); }
   background: var(--nube);
 }
 .tarjeta-actual.importante { background: var(--carbon); color: #fff; }
-.actual-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-.actual-franja { font-weight: 600; color: var(--gris); }
+.actual-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 32px; }
+.actual-etiquetas { display: flex; align-items: center; gap: 8px; margin-left: auto; } /* si no caben a la derecha, bajan a su propia fila */
+.importante .etiqueta.suave { color: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.actual-franja { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; color: var(--gris); }
 .importante .actual-franja { color: rgba(255, 255, 255, .78); }
 .etiqueta.claro { background: #fff; color: var(--carbon); }
 .actual-nombre {
@@ -463,3 +465,8 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .leyenda-punto.fallado { background: var(--rojo); }
 .leyenda-punto.libre { box-shadow: inset 0 0 0 1.5px var(--gris); }
 .leyenda-punto.sinTareas { background: var(--nube); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+
+/* Iconos de franja: pequeños y grises (en la tarjeta negra de Hoy heredan su tono claro) */
+.franja-ic { flex: none; color: var(--gris); }
+.franja-ic svg { width: 20px; height: 20px; }
+.importante .actual-franja .franja-ic { color: inherit; }

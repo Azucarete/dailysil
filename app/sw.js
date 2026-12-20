@@ -2,7 +2,7 @@
    Estrategia para TODO: primero la red (saltándose la caché del navegador) y, si no responde
    en unos segundos o no hay conexión, la última copia guardada. Con conexión se abre siempre
    la versión más reciente; sin ella, la última descargada. Ver docs/actualizaciones.md. */
-const CACHE = 'dailysil-v19'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
+const CACHE = 'dailysil-v20'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
 const BASE = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const LIMITE_RED_MS = 4000;
 

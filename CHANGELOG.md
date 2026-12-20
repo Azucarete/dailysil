@@ -3,6 +3,16 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.5.2] - 2026-12-20
+
+### Añadido
+- Iconos pequeños y grises para cada franja del día: sol (mañana), sol bajo (tarde) y luna (noche), en los títulos de franja de Rutina y en la tarjeta de Hoy. No se añade ningún color nuevo.
+- Etiqueta «Atrasada» en la tarjeta de Hoy cuando la tarea es de una franja anterior.
+
+### Cambiado
+- El icono de los días libres pasa a ser una sombrilla, para no confundirlo con el sol de la mañana.
+- La cabecera de la tarjeta de Hoy ya no escribe «Mañana · pendiente» como un solo texto, que la apretaba y se salía de la tarjeta.
+
 ## [0.5.1] - 2026-12-20
 
 ### Cambiado
