@@ -36,13 +36,14 @@
 
 - 2026-12-20: versión 0.4.0, paso 4: cierre de día a la 01:00 e historial (ver `docs/historial.md`). `cerrarDiasPasados` cierra los días terminados (al abrir, cada 15 s y al volver a la app); los días sin abrir la app quedan fallados. Nueva pestaña Historial con la lista y el detalle de cada día (solo lectura). Datos: `historial` y `cerradoHasta`, con migración sin cambio de versión. Probado con horas simuladas (migración, tres días sin abrir, límite exacto de la 01:00, idempotencia, cierre en vivo con la app abierta); falta probar con el dedo.
 
+- 2026-12-20: versión 0.4.1: calendario del mes en Historial (a petición del usuario): días cumplidos en negro, fallados en rojo, sin tareas en suave, hoy con contorno; flechas de mes, resumen del mes y lista de ese mes debajo; tocar un día abre su detalle. Probado en el navegador (cambio de mes y de año, límites, historial vacío, tamaño táctil 49x48); falta probar con el dedo.
+
 ## Pendiente
 - Probar en el iPhone, sin haberlo visto aún con el dedo: la 0.3.0 (cadena de tareas, «Deshacer», tarjeta negra de las importantes, halo de Rutina) y lo anterior (0.2.5 franjas desplegables y hojas; 0.2.9 gestos).
 - Confirmar con el uso real la regla provisional de las tareas de una franja pasada: siguen pendientes y bloquean la cadena (ver `docs/hoy.md`).
 - Probar en el iPhone la 0.4.0: que a la 01:00 el día se cierre y aparezca en Historial, y la lista de días.
-- Calendario del mes en Historial (el usuario lo ha pedido; encaja con el paso 7).
 - Paso 5: días libres y vacaciones.
-- Paso 7: calendario, racha y estadísticas con gráficas.
+- Paso 7: racha y estadísticas con gráficas (el calendario del mes ya está, 0.4.1).
 - Paso 8: copia de seguridad (exportar e importar).
 - Paso 9: pulido, icono definitivo y atajo para abrir la app por la mañana.
 

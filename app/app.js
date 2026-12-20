@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.4.0 = cierre de día a la 01:00 e historial. */
-const APP_VERSION = '0.4.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.4.1 = calendario del mes en Historial. */
+const APP_VERSION = '0.4.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.4.1': [
+    'Historial tiene ahora un calendario del mes: los días cumplidos en negro, los fallados en rojo y hoy con contorno, para ver de un vistazo cómo llevas el mes.',
+    'Con las flechas cambias de mes y, tocando un día, ves qué tareas hiciste. Debajo, la lista de los días de ese mes.',
+  ],
   '0.4.0': [
     'Cada día se cierra a la 01:00: lo que hiciste queda guardado y ya no se puede cambiar.',
     'Nueva pestaña Historial: ves todos los días cerrados, del más reciente al más antiguo, como cumplidos o fallados. Toca uno para ver qué tareas hiciste y cuáles no.',
@@ -94,6 +98,7 @@ const ICONOS = {
   candado: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   historial: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   cerrar: '<path d="M7 7l10 10M17 7L7 17"/>',
+  adelante: '<path d="M9 5l7 7-7 7"/>',
   arriba: '<path d="M6 15l6-6 6 6"/>',
   ordenar: '<path d="M8 20V4M8 4L4.5 7.5M8 4l3.5 3.5"/><path d="M16 4v16M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
 };
@@ -122,7 +127,8 @@ const AYUDAS = {
   historial: {
     titulo: 'Historial',
     parrafos: [
-      'Aquí queda guardado cada día que ya ha terminado, del más reciente al más antiguo. Toca un día para ver qué tareas hiciste y cuáles no.',
+      'Arriba tienes el calendario del mes: un día en negro es un día cumplido, en rojo un día fallado, y el contorno marca hoy. Con las flechas cambias de mes.',
+      'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
       'Fíjate en las importantes: aunque el día salga como fallado, aquí ves si las importantes estaban hechas.',
@@ -939,6 +945,7 @@ function render() {
   cabeceraActual = null;
   firmaHoy = ''; // solo la pantalla Hoy la rellena
   if (!/^#?\/?rutina\/?$/.test(location.hash)) { ordenando = false; ordenCambiado = false; } // el modo Ordenar no sobrevive a salir de la lista
+  if (!/^#?\/?historial\/?$/.test(location.hash)) mesVisto = null; // el calendario vuelve al mes actual al salir del Historial
   const partes = location.hash.replace(/^#\/?/, '').split('/');
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
@@ -1035,13 +1042,78 @@ function abrirDetalleDia(dia) {
   });
 }
 
+let mesVisto = null; // { a: año, m: mes de 0 a 11 } que enseña el calendario; null = el mes actual
+
+const ETIQUETAS_ESTADO = { cumplido: 'cumplido', fallado: 'fallado', sinTareas: 'sin tareas' };
+
+/* Calendario de un mes (días cumplidos en negro, fallados en rojo, hoy con contorno) y debajo la lista de ese mes.
+   «direccion» (-1, 0 o 1) = hacia dónde se desliza al cambiar de mes. */
+function seccionMes(direccion) {
+  const f = diaLogico(ahora());
+  const actual = { a: f.getFullYear(), m: f.getMonth() };
+  if (!mesVisto) mesVisto = actual;
+  const indice = (x) => x.a * 12 + x.m;
+  let primero = actual;
+  if (datos.historial.length) { const p = fechaDeClave(datos.historial[0].fecha); primero = { a: p.getFullYear(), m: p.getMonth() }; }
+  const hoy = claveDia(f);
+  const porFecha = {};
+  datos.historial.forEach((d) => { porFecha[d.fecha] = d; });
+  const dos = (n) => String(n).padStart(2, '0');
+
+  const celdas = [];
+  const desfase = (new Date(mesVisto.a, mesVisto.m, 1).getDay() + 6) % 7; // la semana empieza en lunes
+  for (let i = 0; i < desfase; i++) celdas.push(h('span', { 'aria-hidden': 'true' }));
+  const cerrados = [];
+  let cumplidos = 0, fallados = 0;
+  const diasMes = new Date(mesVisto.a, mesVisto.m + 1, 0).getDate();
+  for (let n = 1; n <= diasMes; n++) {
+    const clave = mesVisto.a + '-' + dos(mesVisto.m + 1) + '-' + dos(n);
+    const dia = porFecha[clave];
+    const esHoy = clave === hoy;
+    if (dia) {
+      const estado = estadoDia(dia);
+      if (estado === 'cumplido') cumplidos++; else if (estado === 'fallado') fallados++;
+      cerrados.push(dia);
+      celdas.push(h('button', {
+        type: 'button', class: 'cal-dia ' + estado,
+        'aria-label': textoFechaDia(clave) + ': ' + ETIQUETAS_ESTADO[estado],
+        onclick: () => abrirDetalleDia(dia),
+      }, h('span', null, String(n))));
+    } else {
+      celdas.push(h('span', { class: 'cal-dia sin-marca' + (esHoy ? ' hoy' : ''), 'aria-current': esHoy ? 'date' : null }, h('span', null, String(n))));
+    }
+  }
+
+  const nombreMes = new Date(mesVisto.a, mesVisto.m, 1).toLocaleDateString('es-ES', { month: 'long' });
+  const cambiarMes = (delta) => {
+    const i = indice(mesVisto) + delta;
+    mesVisto = { a: Math.floor(i / 12), m: i % 12 };
+    seccion.replaceWith(seccionMes(delta));
+  };
+  const flecha = (delta, ic, texto, desactivada) => h('button', {
+    type: 'button', 'aria-label': texto, disabled: desactivada, onclick: () => cambiarMes(delta),
+  }, icono(ic));
+  const partes = [];
+  if (cumplidos) partes.push(cumplidos + (cumplidos === 1 ? ' cumplido' : ' cumplidos'));
+  if (fallados) partes.push(fallados + (fallados === 1 ? ' fallado' : ' fallados'));
+
+  const seccion = h('section', { class: 'mes' + (direccion > 0 ? ' desde-der' : direccion < 0 ? ' desde-izq' : '') },
+    h('div', { class: 'cal-nav' },
+      flecha(-1, 'atras', 'Mes anterior', indice(mesVisto) <= indice(primero)),
+      h('span', { class: 'cal-titulo', 'aria-live': 'polite' }, nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1) + ' ' + mesVisto.a),
+      flecha(1, 'adelante', 'Mes siguiente', indice(mesVisto) >= indice(actual))),
+    h('div', { class: 'cal-rejilla' },
+      DIAS.map((d) => h('span', { class: 'cal-semana', 'aria-hidden': 'true' }, d.corto)),
+      celdas),
+    h('p', { class: 'texto cal-resumen' }, partes.length ? partes.join(' · ') : 'Ningún día cerrado este mes'),
+    cerrados.length ? h('ul', { class: 'lista' }, cerrados.slice().reverse().map(filaDia)) : null);
+  return seccion;
+}
+
 function pantallaHistorial() {
-  const dias = datos.historial.slice().reverse();
   return h('main', null,
     cabecera('Historial', null, AYUDAS.historial),
-    dias.length
-      ? h('ul', { class: 'lista' }, dias.map(filaDia))
-      : tarjetaMensaje('Todavía no hay días cerrados', 'Cada día se cierra a la 01:00 y aparecerá aquí.'),
+    seccionMes(0),
     pie());
 }
 

@@ -41,6 +41,7 @@ Fuente del sistema (`-apple-system`, SF Pro en el iPhone). Titulares en peso 600
 ## Historial
 - Cuarta pestaña de la barra (icono de calendario). Cada día cerrado es una fila-botón con fecha corta, «hechas de total · importantes» y su etiqueta de estado: Cumplido en negro, **Fallado en rojo** (`--rojo`) y Sin tareas en suave. Las etiquetas no se parten en dos líneas.
 - El detalle es una hoja: tareas hechas con marca y las que faltaron con borde y cruz en rojo.
+- **Calendario del mes** (0.4.1): ocupa todo el ancho de la pantalla (margen negativo de 8 px) para que cada día mida 49×48 px y cumpla los 48 px táctiles; el círculo visible es de 40 px. Negro = cumplido, rojo = fallado, gris suave = sin tareas, contorno = hoy. No se usan otros colores. Al cambiar de mes, el bloque se desliza desde el lado hacia el que se avanza (`entra-lado` / `entra-lado-inv`).
 - Con cuatro pestañas, cada una mide un cuarto de la barra (unos 86 px): mantener los textos cortos.
 
 ## Ordenar la rutina

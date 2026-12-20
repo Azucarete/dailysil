@@ -3,6 +3,17 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.4.1] - 2026-12-20
+
+### Añadido
+- **Calendario del mes en Historial**, para ver de un vistazo cómo se lleva el mes: días cumplidos en negro, fallados en rojo, días sin tareas en gris suave y hoy con contorno. La semana empieza en lunes.
+- Flechas para cambiar de mes (con una animación suave y los límites en el primer mes con datos y el mes actual) y un resumen del mes, como «12 cumplidos · 6 fallados».
+- Al tocar un día del calendario se abre su detalle, igual que desde la lista. La lista de debajo muestra solo los días del mes que se ve.
+- Cada día del calendario mide 49×48 px, para pulsarlo cómodamente.
+
+### Cambiado
+- El Historial se organiza por meses: el calendario arriba y los días de ese mes debajo.
+
 ## [0.4.0] - 2026-12-20
 
 ### Añadido

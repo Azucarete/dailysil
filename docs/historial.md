@@ -21,13 +21,16 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 - El estado **no se guarda**, se calcula desde las tareas. La racha (paso 7) se calculará aparte con el criterio decidido: un día suma si todas las **importantes** están hechas. Por eso cada fila del historial muestra también «importantes X de Y».
 
 ## Pantalla Historial
-- Cuarta pestaña de la barra. Lista de días cerrados, del más reciente al más antiguo, con fecha, «hechas de total · importantes», y la etiqueta de estado (Cumplido en negro, Fallado en rojo, Sin tareas en suave).
-- Tocar un día abre una hoja con sus tareas: las hechas con marca y las que faltaron con borde rojo.
-- Sin días cerrados: mensaje «Todavía no hay días cerrados».
+- Cuarta pestaña de la barra. Se organiza **por meses** (`seccionMes`): arriba el calendario del mes y debajo la lista de los días cerrados de ese mes, del más reciente al más antiguo.
+- **Calendario** (0.4.1): cuadrícula de lunes a domingo. Día cumplido en negro, fallado en rojo, sin tareas en gris suave, hoy con contorno y los demás (futuros o anteriores al primer cierre) en gris sin marca. Los días cerrados son botones que abren el detalle. Encima, el mes con flechas: «anterior» se desactiva en el primer mes con datos y «siguiente» en el mes actual. Debajo, un resumen del mes («12 cumplidos · 6 fallados»).
+- El mes que se ve (`mesVisto`) se guarda solo mientras se está en Historial: al salir y volver, arranca en el mes actual.
+- **Lista**: cada día con fecha corta, «hechas de total · importantes X de Y» y su etiqueta de estado (Cumplido en negro, Fallado en rojo, Sin tareas en suave).
+- Tocar un día, en el calendario o en la lista, abre una hoja con sus tareas: las hechas con marca y las que faltaron con borde rojo.
+- Sin días cerrados: el calendario se ve igual, con las flechas desactivadas y «Ningún día cerrado este mes».
 - No hay forma de editar un día cerrado: la pantalla es solo de lectura.
 
 ## Pruebas
 Con `window.__ahoraPrueba = '2026-12-25T01:01'` y `cerrarDiasPasados()` en la consola del navegador se pueden simular cierres (ver `docs/hoy.md`).
 
 ## Pendiente
-Calendario del mes con los días de color, racha y gráficas (paso 7); días libres (paso 5), que se guardarán en el día cerrado.
+Racha y gráficas (paso 7); días libres (paso 5), que se guardarán en el día cerrado y tendrán su propio color en el calendario.
