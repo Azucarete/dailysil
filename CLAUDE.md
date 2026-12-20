@@ -20,7 +20,7 @@ CLAUDE.md           Este archivo
 NOTAS.md            Lo hecho y lo pendiente (actualizar al final de cada sesión)
 README.md           Presentación pública del proyecto; CHANGELOG.md historial de versiones
 app/                La app (index.html, styles.css, app.js, sw.js, manifest, icons/)
-docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md, copia.md
+docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md, copia.md, seguridad.md
 scripts/            generar_iconos.py
 ```
 Lee los archivos de `docs/` solo cuando haga falta.
@@ -41,6 +41,7 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Sin emojis en ningún sitio. Iconos SVG propios definidos en el código.
 - Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML` (única excepción: el marcado SVG estático de `icono()` en `app.js`; los iconos nuevos se añaden al objeto `ICONOS`).
 - **Toda** versión añade su entrada en `NOVEDADES` (`app.js`), aunque sea un arreglo pequeño: es el texto del aviso que ve el usuario al actualizar, y sin entrada no hay aviso. Comprobarlo antes de publicar.
+- Seguridad (ver `docs/seguridad.md`): `index.html` lleva una política de seguridad de contenido: nada de scripts, estilos ni eventos en línea (`style=""`, `onclick=""`), nada de `eval`, y nada cargado de otros sitios sin ampliar la política a propósito. Los ids de tarea son texto libre: nunca como clave de un `{}` normal (usar `Map` u `Object.create(null)`). El almacenamiento va siempre por `leerLocal` y `escribirLocal`. Todo dato nuevo que pueda venir de un archivo de copia se valida en `validarCopia` y se depura en `depurarDatos`.
 - Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1.
 - Animaciones fluidas y discretas en todo (solo `transform` y `opacity`, 120-300 ms). Cada acción que cambie datos da respuesta visible con `mostrarToast`. Sin textos explicativos fijos bajo los títulos: la explicación va en el botón «?» (`AYUDAS` en `app.js`). Detalles en `docs/diseno.md`.
 - Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).

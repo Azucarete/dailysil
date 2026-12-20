@@ -2,7 +2,7 @@
 
 Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
 
-**Estado:** en desarrollo. La versión actual (0.9.1) permite crear y ordenar la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, y consultar el historial de días cerrados, con un calendario del mes; el resto de funciones llegará por pasos (ver [Hoja de ruta](#hoja-de-ruta)).
+**Estado:** en desarrollo. La versión actual (0.10.0) permite crear, ordenar y pausar tareas de la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, consultar el historial con un calendario del mes y notas por día, ver la racha y las estadísticas del año, y guardar y restaurar una copia de seguridad.
 
 Web: <https://azucarete.github.io/dailysil/>
 
@@ -13,7 +13,8 @@ Web: <https://azucarete.github.io/dailysil/>
 - Tareas semanales fijas en un día concreto.
 - Cierre de día: un día incompleto queda registrado como fallado y no puede modificarse después.
 - Días libres y vacaciones, declarados con antelación y de dos tipos: sin trabajo (la rutina sigue contando, salvo las tareas de trabajo) y libres de tareas (sin rutina, ni fallo ni acierto).
-- Racha, calendario y gráficas anuales.
+- Racha, calendario y estadísticas anuales (por mes, por franja del día y tareas que más se fallan), con un resumen de la semana los lunes.
+- Pausar una tarea sin perder su historial, y añadir una nota a cualquier día cerrado.
 - Copia de seguridad: guardar y restaurar los datos en un archivo, y borrar el historial de prueba.
 
 La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).
@@ -33,6 +34,8 @@ Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de
 - Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (y todo el historial está en la pantalla «Novedades», dentro de «Más»). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
 - Cada pantalla tiene un botón «?» con su explicación, y las acciones dan respuesta visual con animaciones suaves: ver [docs/diseno.md](docs/diseno.md).
 
+Seguridad: la app solo carga código propio (política de seguridad de contenido), valida y depura todo dato que lee y no envía nada a ningún sitio. Detalles y límites conocidos en [docs/seguridad.md](docs/seguridad.md).
+
 Limitaciones conocidas: una web instalada en iPhone no puede bloquear el uso del móvil ni lanzar avisos a hora fija de forma fiable, y no es posible impedir que se cambie la hora del dispositivo.
 
 ## Desarrollo local
@@ -49,7 +52,7 @@ Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/genera
 
 ```
 app/                 La aplicación (es lo que se publica)
-docs/                Documentación de diseño, datos, actualizaciones, pantalla Hoy, historial y días libres
+docs/                Documentación de diseño, datos, seguridad, actualizaciones, pantalla Hoy, historial, días libres, estadísticas y copia
 scripts/             Utilidades (generación de iconos)
 .github/workflows/   Publicación automática en GitHub Pages
 ESPECIFICACION.md    Qué hace la app y decisiones tomadas

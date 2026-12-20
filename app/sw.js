@@ -2,7 +2,7 @@
    Estrategia para TODO: primero la red (saltándose la caché del navegador) y, si no responde
    en unos segundos o no hay conexión, la última copia guardada. Con conexión se abre siempre
    la versión más reciente; sin ella, la última descargada. Ver docs/actualizaciones.md. */
-const CACHE = 'dailysil-v25'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
+const CACHE = 'dailysil-v26'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
 const BASE = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const LIMITE_RED_MS = 4000;
 
@@ -25,7 +25,7 @@ self.addEventListener('activate', (e) => {
 function redPrimero(peticion) {
   const nueva = new Request(peticion.url, { cache: 'no-cache', credentials: 'same-origin' });
   const red = fetch(nueva).then((res) => {
-    if (res && res.ok) {
+    if (res && res.ok && res.type === 'basic') { // solo respuestas propias y correctas
       const copia = res.clone();
       caches.open(CACHE).then((c) => c.put(peticion.url, copia));
     }

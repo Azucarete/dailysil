@@ -3,6 +3,28 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.10.0] - 2026-12-20
+
+### Añadido
+- **Aviso de copia de seguridad** en Hoy: pasado un mes sin copia (o con una semana de historial y ninguna copia) aparece una fila discreta que lleva a «Copia de seguridad». «Luego» la aplaza siete días.
+- **Resumen de la semana** los lunes en Hoy: siete círculos con el estado de cada día, los días cumplidos y la tarea que más falló. «Entendido» la oculta hasta el lunes siguiente.
+- **Estadísticas por franja del día**: cumplimiento de mañana, tarde y noche, cuando hay datos de al menos dos franjas.
+- **Pausar tareas**: en la ficha de una tarea, el interruptor «Pausar tarea» la quita de Hoy desde mañana sin perder su historial; se reactiva con el mismo interruptor. Etiquetas «Pausada» y «Pausa desde mañana» en Rutina, y mensaje propio en Hoy si todas están pausadas.
+- **Notas en días cerrados**: hasta 200 caracteres por día, desde el detalle del día. No cambian lo hecho ni lo fallado; la lista indica «con nota».
+- Aviso en rojo para fallos reales (no se pudo guardar, algo ha fallado).
+- Documento `docs/seguridad.md` con el modelo de seguridad, los límites conocidos y cómo repetir la revisión.
+
+### Seguridad
+- **Política de seguridad de contenido** en `index.html`: solo se ejecuta y se carga código, estilos e imágenes propios; no se permiten conexiones a otros sitios, formularios ni cambios de base de direcciones. Cabecera `referrer` sin envío.
+- **Corregida una contaminación de prototipos** en las estadísticas: una copia de seguridad manipulada con un id de tarea como `__proto__` podía escribir propiedades en `Object.prototype`. Ahora se usan `Map` y objetos sin prototipo. Solo se podía provocar importando un archivo hecho a propósito.
+- Los datos del móvil se **depuran al cargar** (`depurarDatos`): lo que no tiene la forma esperada se descarta, tras guardar una copia en bruto, en vez de dejar la app en blanco.
+- Todo acceso a `localStorage` es a prueba de fallos y se avisa si no se puede guardar. Los fallos inesperados se muestran en vez de dejar la pantalla sin respuesta.
+- El service worker solo guarda en caché respuestas propias y correctas.
+- La validación de copias comprueba los campos nuevos (`pausadaDesde`, `nota`).
+
+### Corregido
+- Los botones de los días de la semana del formulario de tarea medían 43 px de ancho (el mínimo del proyecto es 48). Ahora miden 48 px y el círculo sigue siendo redondo.
+
 ## [0.9.1] - 2026-12-20
 
 ### Cambiado

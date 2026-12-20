@@ -28,6 +28,11 @@ Icono y nombre de la franja a la izquierda; a la derecha, «Atrasada» e «Impor
 - **Libre de tareas** (`estadoHoy().libre`): no hay tareas, ni progreso ni cadena; una tarjeta «Día libre de tareas» lo dice. No cuenta como fallo ni acierto.
 Ver `docs/libres.md`.
 
+## Resumen de la semana, aviso de copia y tareas en pausa (0.10.0)
+- **Lunes:** `tarjetaSemana` muestra «Tu semana pasada»: siete círculos (L M X J V S D) con el estado de cada día cerrado de la semana anterior (negro cumplido, rojo fallado, contorno libre de tareas, vacío sin datos), «Cumpliste N de M días» y la tarea que más falló. Como en las estadísticas, solo cuentan los días cumplidos o fallados. «Entendido» la oculta (`dailysil.semana.vista` = ese lunes). No sale si la semana anterior no tiene días cumplidos ni fallados.
+- **Aviso de copia:** al final de Hoy, una fila «Guarda una copia» que lleva a `#/copia` (`avisoDeCopia`). Sale con 30 días o más sin copia, o, si nunca se hizo una, cuando hay al menos 7 días de historial. «Luego» la aplaza 7 días (`dailysil.copia.aviso`). No sale con la app vacía.
+- **Tareas en pausa:** una tarea con `pausadaDesde` no aparece desde esa fecha (`estaPausada`, dentro de `tareasDelDia`). Si **todas** están pausadas, Hoy muestra «Tus tareas están en pausa» con un botón a Rutina.
+
 ## Marcar y deshacer
 - «Hecho» guarda **al instante** (`datos.hechas`). La tarjeta sale hacia un lado, entra la siguiente y la barra de progreso se mueve desde donde estaba. Un doble toque marca una sola tarea.
 - Aparece el aviso «Tarea hecha» con el botón «Deshacer» (4,5 s), también al marcar una tarea de «Después». Solo deshace la última tarea hecha y solo con el día aún abierto (`deshacerTarea`). No hay otra forma de desmarcar una tarea.

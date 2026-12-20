@@ -1,8 +1,16 @@
-/* DailySil: aplicación. Versión 0.9.1 = leyenda del calendario en dos filas fijas. */
-const APP_VERSION = '0.9.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.10.0 = aviso de copia, resumen semanal, estadísticas por franja, pausar tareas y notas en días cerrados. */
+const APP_VERSION = '0.10.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.10.0': [
+    'Aviso de copia de seguridad: si pasa un mes sin guardar una copia, Hoy te lo recuerda. «Luego» lo aplaza una semana.',
+    'Los lunes, Hoy muestra un resumen de la semana anterior: qué días cumpliste, cuáles fallaste y la tarea que más fallaste.',
+    'Estadísticas por franja del día: cuánto cumples por la mañana, por la tarde y por la noche.',
+    'Pausar una tarea: en su ficha, «Pausar tarea» la quita de Hoy desde mañana sin perder su historial. La reactivas cuando quieras.',
+    'Notas en días cerrados: en el detalle de un día puedes escribir una nota (por ejemplo, «estuve enfermo»). La nota no cambia lo hecho ni lo fallado.',
+    'Más seguridad: la app solo carga lo suyo, avisa si el móvil no deja guardar y se protege de datos dañados. Un archivo de copia con datos manipulados ya no puede alterar el funcionamiento de la app.',
+  ],
   '0.9.1': [
     'La leyenda del calendario del Historial se reparte siempre igual: Cumplido, Fallado y Libre de tareas arriba; Sin tareas y Sin trabajo abajo.',
   ],
@@ -109,6 +117,20 @@ const NOVEDADES = {
 
 const CLAVE_DATOS = 'dailysil.datos.v1';
 const CLAVE_VERSION_VISTA = 'dailysil.version.vista';
+const FECHA_CLAVE = /^\d{4}-\d{2}-\d{2}$/;
+const CLAVE_AVISO_COPIA = 'dailysil.copia.aviso';    // hasta qué día se oculta el aviso de copia (se aplaza con «Luego»)
+const CLAVE_SEMANA_VISTA = 'dailysil.semana.vista';  // lunes cuyo resumen semanal ya se cerró
+const DIAS_AVISO_COPIA = 30;   // sin copia desde hace tanto, Hoy lo recuerda
+const DIAS_PRIMER_AVISO = 7;   // si nunca se ha hecho copia: cuando ya hay una semana de historial
+const LIMITE_NOTA = 200; // caracteres como máximo en la nota de un día cerrado
+
+/* localStorage puede fallar (almacenamiento bloqueado o lleno): estas dos nunca lanzan error. */
+function leerLocal(clave) {
+  try { return localStorage.getItem(clave); } catch (e) { return null; }
+}
+function escribirLocal(clave, valor) {
+  try { localStorage.setItem(clave, valor); return true; } catch (e) { return false; }
+}
 
 const FRANJAS = [ // «desde» = hora en que empieza la franja
   { id: 'manana', nombre: 'Mañana', horas: '6:00 a 14:00', desde: 6 }, // 14:00 es provisional (hora de salir del trabajo)
@@ -161,6 +183,8 @@ const AYUDAS = {
       'Las importantes se ven en negro y con su etiqueta. Si te equivocas, tienes unos segundos para pulsar «Deshacer».',
       'Si un día haces las cosas en otro orden, pulsa el círculo con la marca que hay junto a una tarea de «Después» para darla por hecha sin completar antes la actual. La actual sigue pendiente.',
       'Cuando llevas días seguidos, arriba verás tu racha: los días seguidos en que has hecho todas las tareas importantes.',
+      'Los lunes aparece una tarjeta con tu semana anterior: qué días cumpliste, cuáles fallaste y la tarea que más fallaste. «Entendido» la oculta hasta el lunes siguiente.',
+      'Si pasa un mes sin guardar una copia de seguridad, abajo del todo verás un recordatorio. «Luego» lo aplaza una semana.',
       'El día se cierra a la 01:00.',
       'Si hoy es un día sin trabajo, lo verás indicado arriba: las tareas «solo días de trabajo» no aparecen y el resto cuenta como siempre. Si es un día libre de tareas, no hay rutina y no cuenta como fallo ni como acierto.',
     ],
@@ -172,6 +196,7 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'Pulsa «Ordenar» para mover las tareas con las flechas, hacia arriba o hacia abajo dentro de su franja, y «Listo» al terminar. Ese es el orden en que las verás en Hoy. Para pasar una tarea a otra franja, edítala.',
+      'Si una tarea deja de tocarte, ábrela y activa «Pausar tarea»: desaparece de Hoy desde mañana sin perder su historial, y la reactivas cuando quieras.',
       'Los días libres, la copia de seguridad y las novedades están en «Más».',
     ],
   },
@@ -192,6 +217,7 @@ const AYUDAS = {
       'La fila «Estadísticas», arriba, te lleva a tu racha y al cumplimiento del año.',
       'Debajo, la lista de los días cerrados de ese mes, del más reciente al más antiguo. Toca un día, en el calendario o en la lista, para ver qué tareas hiciste y cuáles no.',
       'Un día se cierra a la 01:00. Si lo has hecho todo, queda como cumplido; si falta algo, como fallado. Un día cerrado no se puede cambiar.',
+      'Eso sí, dentro de un día cerrado puedes escribir una nota (por ejemplo, «estuve enfermo»). La nota no cambia lo hecho ni lo fallado, y los días con nota lo indican en la lista.',
       'Un día libre de tareas se ve con contorno gris continuo y no cuenta como fallo ni como acierto. Un día sin ninguna tarea (por ejemplo un domingo en que no tienes nada) sale en gris suave y tampoco cuenta. Un día sin trabajo cuenta como cualquier otro; se ve con contorno discontinuo solo mientras no ha llegado.',
       'Debajo del calendario tienes una leyenda con el significado de cada color.',
       'Si un día no abres la app, al abrirla de nuevo ese día se cierra con todas sus tareas sin hacer.',
@@ -205,6 +231,7 @@ const AYUDAS = {
       'Los días libres de tareas, los días sin tareas y los días sin ninguna tarea importante ni la cortan ni la suman. Los días sin trabajo cuentan como cualquier otro.',
       'El día de hoy suma a la racha en cuanto haces todas sus importantes. Si no llegas, no suma, y a la 01:00 el día se cierra y la corta.',
       'El cumplimiento es el porcentaje de tareas hechas sobre las que te tocaban, importantes y normales. No cuentan los días libres de tareas ni los días sin tareas.',
+      'Por franja del día compara tu cumplimiento por la mañana, la tarde y la noche; solo aparece cuando hay datos de al menos dos franjas.',
       'Las tareas que más fallas se cuentan por días cerrados. Con las flechas cambias de año.',
     ],
   },
@@ -214,6 +241,7 @@ const AYUDAS = {
       'Guardar copia crea un archivo con tu rutina, tu historial y tus días libres. En el iPhone se abre el menú de compartir: elige «Guardar en Archivos».',
       'Haz una copia de vez en cuando. Si el navegador borra los datos de la app o cambias de móvil, con la copia lo recuperas todo.',
       'Restaurar copia lee un archivo guardado y reemplaza lo que tienes ahora por su contenido. Antes te enseña qué contiene, y no cambia nada hasta que confirmas.',
+      'Cuando pasa un mes sin copia, Hoy te lo recuerda.',
       'Los días entre la fecha de la copia y hoy se cierran como no hechos, igual que cuando no abres la app.',
       'Borrar historial elimina los días cerrados y las marcas de hoy, pero mantiene tu rutina y tus días libres por venir. Sirve para empezar de cero tras las pruebas.',
     ],
@@ -241,6 +269,7 @@ const AYUDAS = {
       'Días: en qué días de la semana te toca. Para una tarea semanal, marca un solo día.',
       'Importante: las tareas importantes son las que sí o sí hay que hacer, y se destacan en la app.',
       'Solo días de trabajo: la tarea desaparece en los días sin trabajo (vacaciones incluidas).',
+      'Pausar tarea (al editar): deja de aparecer en Hoy desde mañana, sin perder su historial. Al reactivarla vuelve a tocar.',
     ],
   },
 };
@@ -302,44 +331,98 @@ function normalizarRangosLibres(lista) {
     : [];
 }
 
+/* Deja los datos con la forma esperada: lo que no cuadra se descarta (y devuelve true para guardar antes una copia en bruto).
+   Así un dato roto, venga de donde venga, no puede dejar la app en blanco. No inventa ni borra nada que esté bien. */
+function depurarDatos(d) {
+  let cambiado = false;
+  const texto = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+  const ids = new Set(), tareas = [];
+  for (const t of d.tareas) {
+    if (!t || typeof t !== 'object' || !texto(t.id, 80) || ids.has(t.id) || !texto(t.nombre, 120)
+      || !FRANJAS.some((f) => f.id === t.franja) || !Array.isArray(t.dias)) { cambiado = true; continue; }
+    ids.add(t.id);
+    t.dias = t.dias.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+    if (!Number.isFinite(t.orden)) t.orden = tareas.length + 1;
+    t.importante = t.importante === true;
+    t.soloTrabajo = t.soloTrabajo === true;
+    if (t.pausadaDesde !== undefined && !(typeof t.pausadaDesde === 'string' && FECHA_CLAVE.test(t.pausadaDesde))) delete t.pausadaDesde;
+    tareas.push(t);
+  }
+  d.tareas = tareas;
+  // Migración 0.3.0: los datos anteriores no tenían «hechas»; se añade vacío sin tocar nada más.
+  const hechas = {};
+  if (d.hechas && typeof d.hechas === 'object' && !Array.isArray(d.hechas)) {
+    for (const [k, v] of Object.entries(d.hechas)) {
+      if (FECHA_CLAVE.test(k) && Array.isArray(v)) hechas[k] = v.filter((x) => typeof x === 'string'); else cambiado = true;
+    }
+  }
+  d.hechas = hechas;
+  // Migración 0.4.0: igual, el historial y la fecha del último cierre.
+  const fechas = new Set(), historial = [];
+  for (const dia of Array.isArray(d.historial) ? d.historial : []) {
+    if (!dia || typeof dia !== 'object' || !FECHA_CLAVE.test(dia.fecha) || fechas.has(dia.fecha) || !Array.isArray(dia.tareas)) { cambiado = true; continue; }
+    fechas.add(dia.fecha);
+    dia.tareas = dia.tareas.filter((x) => {
+      const bien = x && typeof x === 'object' && texto(x.id, 80) && typeof x.nombre === 'string' && typeof x.importante === 'boolean' && typeof x.hecha === 'boolean';
+      if (!bien) cambiado = true;
+      return bien;
+    });
+    dia.tareas.forEach((x) => { if (!FRANJAS.some((f) => f.id === x.franja)) x.franja = 'manana'; });
+    if (typeof dia.nota === 'string' && dia.nota.trim()) dia.nota = dia.nota.trim().slice(0, LIMITE_NOTA); else delete dia.nota;
+    historial.push(dia);
+  }
+  historial.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  d.historial = historial;
+  if (!(typeof d.cerradoHasta === 'string' && FECHA_CLAVE.test(d.cerradoHasta))) d.cerradoHasta = null;
+  // Migraciones 0.5.0 y 0.6.0: la lista de días libres, con su tipo (los anteriores pasan a «sin trabajo»).
+  d.libres = normalizarRangosLibres(d.libres);
+  return cambiado;
+}
+
 function cargarDatos() {
-  const texto = localStorage.getItem(CLAVE_DATOS);
+  const texto = leerLocal(CLAVE_DATOS);
   if (!texto) return datosVacios();
   try {
     const d = JSON.parse(texto);
-    if (d && Array.isArray(d.tareas)) {
-      // Migración 0.3.0: los datos anteriores no tenían «hechas»; se añade vacío sin tocar nada más.
-      if (!d.hechas || typeof d.hechas !== 'object' || Array.isArray(d.hechas)) d.hechas = {};
-      // Migración 0.4.0: igual, se añaden el historial y la fecha del último cierre vacíos.
-      if (!Array.isArray(d.historial)) d.historial = [];
-      if (typeof d.cerradoHasta !== 'string') d.cerradoHasta = null;
-      // Migración 0.5.0: se añade la lista de días libres vacía (y se descarta lo que no tenga forma de rango).
-      // Migración 0.6.0: cada rango lleva su tipo; los anteriores a los dos tipos pasan a ser «sin trabajo».
-      d.libres = normalizarRangosLibres(d.libres);
+    if (d && typeof d === 'object' && Array.isArray(d.tareas)) {
+      if (depurarDatos(d)) escribirLocal(CLAVE_DATOS + '.corrupto', texto); // algo no cuadraba: queda una copia en bruto
       return d;
     }
   } catch (e) { /* se trata abajo */ }
   // Datos ilegibles: se conserva una copia para poder recuperarlos y se empieza de cero.
-  localStorage.setItem(CLAVE_DATOS + '.corrupto', texto);
+  escribirLocal(CLAVE_DATOS + '.corrupto', texto);
   return datosVacios();
 }
 
 let datos = cargarDatos();
 
-function guardarDatos() { localStorage.setItem(CLAVE_DATOS, JSON.stringify(datos)); }
+/* Guarda y devuelve true; si el móvil no deja (sin espacio o almacenamiento bloqueado) lo avisa con un mensaje en rojo. */
+let ultimoFalloGuardado = 0;
+function guardarDatos() {
+  if (escribirLocal(CLAVE_DATOS, JSON.stringify(datos))) return true;
+  const ahoraMs = Date.now();
+  if (ahoraMs - ultimoFalloGuardado > 5000) {
+    ultimoFalloGuardado = ahoraMs;
+    mostrarToast('No se ha podido guardar: el móvil no deja o no tiene espacio.', null, true);
+  }
+  return false;
+}
 
 /* Preferencias de la interfaz (no son datos del usuario): por ahora, qué franjas están plegadas en Rutina. */
 const CLAVE_UI = 'dailysil.ui.v1';
 
 function cargarUI() {
   try {
-    const u = JSON.parse(localStorage.getItem(CLAVE_UI));
+    const u = JSON.parse(leerLocal(CLAVE_UI));
     if (u && Array.isArray(u.franjasCerradas)) return u;
   } catch (e) { /* se usan los valores por defecto */ }
   return { franjasCerradas: [] };
 }
 
-function guardarUI(ui) { localStorage.setItem(CLAVE_UI, JSON.stringify(ui)); }
+function guardarUI(ui) { escribirLocal(CLAVE_UI, JSON.stringify(ui)); }
+
+/* Una tarea pausada deja de tocar desde el día «pausadaDesde» (el siguiente al que se pausó, para no poder quitar hoy lo que no se ha hecho). */
+function estaPausada(t, clave) { return !!t.pausadaDesde && clave >= t.pausadaDesde; }
 
 function tareasDeFranja(franja) {
   return datos.tareas
@@ -363,6 +446,8 @@ function guardarTarea(id, borrador) {
     const tarea = datos.tareas.find((t) => t.id === id);
     if (tarea.franja !== campos.franja) tarea.orden = siguienteOrden(campos.franja);
     Object.assign(tarea, campos);
+    if (borrador.pausada) { if (!tarea.pausadaDesde) tarea.pausadaDesde = sumarDias(claveDia(diaLogico(ahora())), 1); }
+    else delete tarea.pausadaDesde;
   } else {
     idGuardada = nuevoId();
     datos.tareas.push({ id: idGuardada, orden: siguienteOrden(campos.franja), ...campos });
@@ -458,7 +543,7 @@ function tareasDelDia(clave) {
   if (tipo === 'tareas') return [];
   const posicion = (t) => FRANJAS.findIndex((x) => x.id === t.franja);
   return datos.tareas
-    .filter((t) => t.dias.includes(diaSemana) && !(tipo === 'trabajo' && t.soloTrabajo))
+    .filter((t) => t.dias.includes(diaSemana) && !(tipo === 'trabajo' && t.soloTrabajo) && !estaPausada(t, clave))
     .sort((a, b) => posicion(a) - posicion(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
@@ -627,11 +712,11 @@ function abrirHoja({ titulo, subtitulo, contenido, textoBoton, alCerrar }) {
 /* Aviso breve con una marca que se dibuja. Desaparece solo. */
 let toastActual = null;
 
-/* «accion» (opcional) = { texto, alPulsar }: añade un botón al aviso, que dura más tiempo. */
-function mostrarToast(texto, accion) {
+/* «accion» (opcional) = { texto, alPulsar }: añade un botón al aviso, que dura más tiempo. «esError»: aviso en rojo, para fallos. */
+function mostrarToast(texto, accion, esError) {
   if (toastActual) toastActual.remove();
-  const t = h('div', { class: 'toast' + (accion ? ' con-accion' : ''), role: 'status' },
-    icono('ok'), h('span', { class: 'toast-texto' }, texto));
+  const t = h('div', { class: 'toast' + (accion ? ' con-accion' : '') + (esError ? ' error' : ''), role: esError ? 'alert' : 'status' },
+    icono(esError ? 'cerrar' : 'ok'), h('span', { class: 'toast-texto' }, texto));
   if (accion) {
     t.append(h('button', {
       type: 'button', class: 'toast-accion',
@@ -643,7 +728,7 @@ function mostrarToast(texto, accion) {
   setTimeout(() => {
     t.classList.add('saliendo');
     setTimeout(() => { t.remove(); if (toastActual === t) toastActual = null; }, 250);
-  }, accion ? 4500 : 2200);
+  }, accion ? 4500 : esError ? 5000 : 2200);
 }
 
 /* Aviso (con su botón opcional) y tarea a resaltar que se muestran en la pantalla a la que se navega tras una acción. */
@@ -705,6 +790,8 @@ function pantallaHoy() {
   const partes = [cabecera('Hoy', textoFecha(), AYUDAS.hoy)];
   const racha = calcularRacha(e);
   if (racha.actual > 0) partes.push(filaRacha(racha.actual));
+  const semana = tarjetaSemana();
+  if (semana) partes.push(semana);
   if (e.sinTrabajo) partes.push(bandaSinTrabajo());
   if (e.total > 0) partes.push(progresoDelDia(e, animar));
   if (e.libre) {
@@ -712,6 +799,9 @@ function pantallaHoy() {
   } else if (datos.tareas.length === 0) {
     partes.push(tarjetaMensaje('Tu rutina está vacía', 'Añade tus tareas y aquí verás la cadena de cada día.',
       h('a', { class: 'boton', href: '#/rutina' }, 'Crear mi rutina')));
+  } else if (datos.tareas.every((x) => estaPausada(x, e.clave))) {
+    partes.push(tarjetaMensaje('Tus tareas están en pausa', 'Reactívalas en Rutina cuando quieras volver a la cadena.',
+      h('a', { class: 'boton', href: '#/rutina' }, 'Ir a Rutina')));
   } else if (e.total === 0) {
     partes.push(tarjetaMensaje('Hoy no tienes tareas', e.sinTrabajo ? 'Es un día sin trabajo y no te queda ninguna tarea que no sea solo de días de trabajo.' : 'Ninguna tarea de tu rutina toca este día.'));
   } else if (e.actual) {
@@ -725,9 +815,97 @@ function pantallaHoy() {
     partes.push(tarjetaMensaje('Día completado', 'Has hecho todas las tareas de hoy.', null, true));
   }
   if (e.hechas.length) partes.push(grupoDeFilas('Hechas', e.hechas, 'hecha'));
+  const copia = avisoCopia();
+  if (copia) partes.push(copia);
   partes.push(pie());
   const main = h('main', animar ? { class: 'sin-entrada' } : null, partes);
   return main;
+}
+
+/* ---------- Resumen semanal y aviso de copia (ver docs/hoy.md) ---------- */
+
+function diasEntre(a, b) { return Math.round((fechaDeClave(b) - fechaDeClave(a)) / 86400000); }
+
+/* Cómo fue la semana que empieza en «lunes» (de lunes a domingo), a partir de los días ya cerrados. Como en las estadísticas,
+   solo cuentan los días cumplidos o fallados. «dias» lleva el estado de cada día (null si no está en el historial). */
+function resumenSemana(lunes) {
+  const porFecha = new Map(datos.historial.map((d) => [d.fecha, d]));
+  const fallos = new Map(); // Map y no un objeto: el id de una tarea es un texto cualquiera
+  const dias = [];
+  let cumplidos = 0, fallados = 0;
+  for (let i = 0; i < 7; i++) {
+    const dia = porFecha.get(sumarDias(lunes, i));
+    const estado = dia ? estadoDia(dia) : null;
+    dias.push(estado);
+    if (estado !== 'cumplido' && estado !== 'fallado') continue;
+    if (estado === 'cumplido') cumplidos++; else fallados++;
+    dia.tareas.filter((x) => !x.hecha).forEach((x) => {
+      const f = fallos.get(x.id) || { nombre: x.nombre, fallos: 0 };
+      f.nombre = x.nombre; f.fallos++;
+      fallos.set(x.id, f);
+    });
+  }
+  const peor = [...fallos.values()].sort((a, b) => b.fallos - a.fallos || a.nombre.localeCompare(b.nombre, 'es'))[0] || null;
+  return { dias, cumplidos, fallados, peor };
+}
+
+/* Los lunes: tarjeta con la semana anterior. Se cierra con «Entendido» y no vuelve hasta el lunes siguiente. */
+function tarjetaSemana() {
+  const f = diaLogico(ahora());
+  if (f.getDay() !== 1) return null;
+  const hoy = claveDia(f);
+  if (leerLocal(CLAVE_SEMANA_VISTA) === hoy) return null;
+  const r = resumenSemana(sumarDias(hoy, -7));
+  const total = r.cumplidos + r.fallados;
+  if (total === 0) return null;
+  const tarjeta = h('section', { class: 'tarjeta-semana', 'aria-label': 'Resumen de la semana pasada' },
+    h('div', { class: 'semana-cab' },
+      h('strong', null, 'Tu semana pasada'),
+      h('button', {
+        type: 'button', class: 'semana-cerrar',
+        onclick: () => {
+          escribirLocal(CLAVE_SEMANA_VISTA, hoy);
+          tarjeta.classList.add('saliendo');
+          setTimeout(() => tarjeta.remove(), 220);
+        },
+      }, 'Entendido')),
+    h('div', { class: 'semana-dias', 'aria-hidden': 'true' },
+      DIAS.map((d, i) => h('span', { class: 'semana-dia ' + (r.dias[i] || 'nada') }, d.corto))),
+    h('p', { class: 'semana-texto' }, 'Cumpliste ' + r.cumplidos + ' de ' + plural(total, 'día', 'días')),
+    r.peor ? h('p', { class: 'texto semana-peor' }, 'La que más fallaste: ', h('strong', null, r.peor.nombre), ' (' + plural(r.peor.fallos, 'día', 'días') + ')') : null);
+  return tarjeta;
+}
+
+/* Si toca, devuelve { dias } (días desde la última copia; null si nunca se hizo una). Toca pasado un mes sin copia, o con una
+   semana de historial y ninguna copia, salvo que se haya aplazado con «Luego». */
+function avisoDeCopia() {
+  if (datos.tareas.length === 0 && datos.historial.length === 0) return null;
+  const hoy = claveDia(diaLogico(ahora()));
+  const hasta = leerLocal(CLAVE_AVISO_COPIA);
+  if (hasta && FECHA_CLAVE.test(hasta) && hoy < hasta) return null;
+  const ultima = ultimaCopia();
+  if (ultima) { const d = diasEntre(ultima, hoy); return d >= DIAS_AVISO_COPIA ? { dias: d } : null; }
+  return datos.historial.length >= DIAS_PRIMER_AVISO ? { dias: null } : null;
+}
+
+/* Fila discreta al final de Hoy que lleva a la copia de seguridad. «Luego» la aplaza siete días. */
+function avisoCopia() {
+  const a = avisoDeCopia();
+  if (!a) return null;
+  const texto = a.dias === null ? 'Aún no has guardado ninguna copia de tus datos.' : 'Hace ' + plural(a.dias, 'día', 'días') + ' que no guardas una copia.';
+  const caja = h('div', { class: 'aviso-copia' },
+    h('a', { class: 'aviso-copia-enlace', href: '#/copia' }, icono('copia'),
+      h('span', null, h('strong', null, 'Guarda una copia'), h('small', null, texto))),
+    h('button', {
+      type: 'button', class: 'aviso-copia-luego',
+      onclick: () => {
+        escribirLocal(CLAVE_AVISO_COPIA, sumarDias(claveDia(diaLogico(ahora())), 7));
+        caja.classList.add('saliendo');
+        setTimeout(() => caja.remove(), 220);
+        mostrarToast('Te lo recuerdo en 7 días');
+      },
+    }, 'Luego'));
+  return caja;
 }
 
 /* Aviso de que hoy es un día sin trabajo (la rutina cuenta como siempre, salvo las tareas de trabajo). */
@@ -866,8 +1044,10 @@ let ordenCambiado = false; // se movió alguna tarea en este modo (para avisar a
 /* conMover: la franja tiene más de una tarea, así que cada fila lleva sus flechas (solo visibles en modo Ordenar). */
 function filaTarea(t, conMover) {
   const resaltar = avisoPendiente && avisoPendiente.resaltar === t.id;
+  const hoyClave = claveDia(diaLogico(ahora()));
+  const pausa = !t.pausadaDesde ? null : hoyClave >= t.pausadaDesde ? 'Pausada' : 'Pausa desde mañana';
   const li = h('li', { class: conMover ? 'con-mover' : null }, h('a', {
-    class: 'fila' + (resaltar ? ' resaltada' : ''), href: '#/rutina/' + encodeURIComponent(t.id),
+    class: 'fila' + (resaltar ? ' resaltada' : '') + (pausa === 'Pausada' ? ' pausada' : ''), href: '#/rutina/' + encodeURIComponent(t.id),
     onclick: (e) => { if (ordenando) e.preventDefault(); },
   },
     h('span', { class: 'fila-texto' },
@@ -877,7 +1057,8 @@ function filaTarea(t, conMover) {
     ),
     h('span', { class: 'etiquetas' },
       t.importante ? h('span', { class: 'etiqueta' }, 'Importante') : null,
-      t.soloTrabajo ? h('span', { class: 'etiqueta suave' }, 'Solo trabajo') : null
+      t.soloTrabajo ? h('span', { class: 'etiqueta suave' }, 'Solo trabajo') : null,
+      pausa ? h('span', { class: 'etiqueta suave' }, pausa) : null
     )
   ));
   if (conMover) {
@@ -1022,8 +1203,8 @@ function pantallaFormulario(id) {
   const existente = id ? datos.tareas.find((t) => t.id === id) : null;
   if (id && !existente) { location.hash = '#/rutina'; return h('main'); }
   const b = existente
-    ? { nombre: existente.nombre, franja: existente.franja, dias: new Set(existente.dias), importante: existente.importante, soloTrabajo: existente.soloTrabajo }
-    : { nombre: '', franja: 'manana', dias: new Set([1, 2, 3, 4, 5]), importante: false, soloTrabajo: false };
+    ? { nombre: existente.nombre, franja: existente.franja, dias: new Set(existente.dias), importante: existente.importante, soloTrabajo: existente.soloTrabajo, pausada: !!existente.pausadaDesde }
+    : { nombre: '', franja: 'manana', dias: new Set([1, 2, 3, 4, 5]), importante: false, soloTrabajo: false, pausada: false };
 
   const error = h('p', { class: 'error', role: 'alert' });
   const campoNombre = h('input', {
@@ -1063,9 +1244,12 @@ function pantallaFormulario(id) {
     class: 'formulario', novalidate: true,
     onsubmit: (e) => {
       e.preventDefault();
+      const estabaPausada = !!existente && !!existente.pausadaDesde; // antes de guardar: guardarTarea cambia el mismo objeto
       const resultado = guardarTarea(existente ? existente.id : null, b);
       if (resultado.error) { error.textContent = resultado.error; return; }
-      avisoPendiente = { texto: existente ? 'Cambios guardados' : 'Tarea añadida', resaltar: resultado.id };
+      const texto = !existente ? 'Tarea añadida' : !estabaPausada && b.pausada ? 'Tarea pausada desde mañana'
+        : estabaPausada && !b.pausada ? 'Tarea reactivada' : 'Cambios guardados';
+      avisoPendiente = { texto, resaltar: resultado.id };
       location.hash = '#/rutina';
     },
   },
@@ -1078,6 +1262,7 @@ function pantallaFormulario(id) {
       grupoSegmentado('Importancia', [{ valor: 'normal', texto: 'Normal' }, { valor: 'importante', texto: 'Importante' }],
         b.importante ? 'importante' : 'normal', (v) => { b.importante = v === 'importante'; })),
     interruptor('Solo días de trabajo', 'Desaparece en los días sin trabajo, vacaciones incluidas.', b.soloTrabajo, (v) => { b.soloTrabajo = v; }),
+    existente ? interruptor('Pausar tarea', 'Deja de aparecer en Hoy desde mañana. Lo ya cerrado no cambia y puedes reactivarla cuando quieras.', b.pausada, (v) => { b.pausada = v; }) : null,
     error,
     h('button', { type: 'submit', class: 'boton' }, 'Guardar'),
     botonBorrar
@@ -1251,7 +1436,6 @@ function pantallaLibres() {
 const CLAVE_ULTIMA_COPIA = 'dailysil.copia.ultima'; // fecha de la última copia guardada (no forma parte de los datos)
 const CLAVE_ANTERIOR = CLAVE_DATOS + '.anterior';   // los datos de antes de restaurar o borrar, por si hace falta recuperarlos
 const TAMANO_MAX_COPIA = 5 * 1024 * 1024;
-const FECHA_CLAVE = /^\d{4}-\d{2}-\d{2}$/;
 
 function ultimaCopia() {
   try { const f = localStorage.getItem(CLAVE_ULTIMA_COPIA); return FECHA_CLAVE.test(f) ? f : null; } catch (e) { return null; }
@@ -1281,8 +1465,10 @@ function validarCopia(texto) {
       || !Array.isArray(x.dias) || !x.dias.every((n) => Number.isInteger(n) && n >= 0 && n <= 6)
       || typeof x.importante !== 'boolean' || typeof x.soloTrabajo !== 'boolean') return malo;
     ids.add(x.id);
-    tareas.push({ id: x.id, orden: Number.isFinite(x.orden) ? x.orden : tareas.length + 1, nombre: x.nombre, franja: x.franja,
-      dias: [...new Set(x.dias)], importante: x.importante, soloTrabajo: x.soloTrabajo });
+    const tarea = { id: x.id, orden: Number.isFinite(x.orden) ? x.orden : tareas.length + 1, nombre: x.nombre, franja: x.franja,
+      dias: [...new Set(x.dias)], importante: x.importante, soloTrabajo: x.soloTrabajo };
+    if (typeof x.pausadaDesde === 'string' && FECHA_CLAVE.test(x.pausadaDesde)) tarea.pausadaDesde = x.pausadaDesde;
+    tareas.push(tarea);
   }
   const hechas = {};
   if (d.hechas !== undefined) {
@@ -1305,6 +1491,7 @@ function validarCopia(texto) {
     const limpio = { fecha: dia.fecha, tareas: lista };
     if (dia.libre === true) limpio.libre = true;
     if (dia.sinTrabajo === true) limpio.sinTrabajo = true;
+    if (typeof dia.nota === 'string' && dia.nota.trim()) limpio.nota = dia.nota.trim().slice(0, LIMITE_NOTA);
     historial.push(limpio);
   }
   historial.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
@@ -1549,19 +1736,19 @@ window.addEventListener('hashchange', () => {
 /* ---------- Aviso de novedades ---------- */
 
 function mostrarNovedades() {
-  const vista = localStorage.getItem(CLAVE_VERSION_VISTA);
+  const vista = leerLocal(CLAVE_VERSION_VISTA);
   if (vista === APP_VERSION) return;
   const versiones = Object.keys(NOVEDADES)
     .filter((v) => compararVersiones(v, APP_VERSION) <= 0 && (vista ? compararVersiones(v, vista) > 0 : v === APP_VERSION))
     .sort((a, b) => compararVersiones(b, a));
-  if (versiones.length === 0) { localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION); return; }
+  if (versiones.length === 0) { escribirLocal(CLAVE_VERSION_VISTA, APP_VERSION); return; }
 
   abrirHoja({
     titulo: 'DailySil se ha actualizado',
     subtitulo: versiones.length > 1 ? null : 'Versión ' + APP_VERSION,
     contenido: listaNovedades(versiones, versiones.length > 1),
     textoBoton: 'Entendido',
-    alCerrar: () => localStorage.setItem(CLAVE_VERSION_VISTA, APP_VERSION),
+    alCerrar: () => escribirLocal(CLAVE_VERSION_VISTA, APP_VERSION),
   });
 }
 
@@ -1591,16 +1778,18 @@ function etiquetaEstado(estado) {
 function filaDia(dia) {
   const r = resumenDia(dia);
   const estado = estadoDia(dia);
-  const detalle = estado === 'sinTareas' ? 'Ninguna tarea ese día'
+  const base = estado === 'sinTareas' ? 'Ninguna tarea ese día'
     : estado === 'libre' ? (r.total ? 'Libre de tareas · ' + r.hechas + ' de ' + r.total : 'Libre de tareas')
     : r.hechas + ' de ' + r.total + (r.importantes ? ' · importantes ' + r.importantesHechas + ' de ' + r.importantes : '');
-  return h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia) },
+  const detalle = base + (dia.nota ? ' · con nota' : '');
+  const li = h('li', null, h('button', { type: 'button', class: 'fila fila-dia', onclick: () => abrirDetalleDia(dia, () => li.replaceWith(filaDia(dia))) },
     h('span', { class: 'fila-texto' }, h('strong', null, textoFechaDia(dia.fecha, true)), h('span', { class: 'texto' }, detalle)),
     etiquetaEstado(estado)));
+  return li;
 }
 
 /* Hoja con las tareas de un día cerrado: las hechas con su marca y las que faltaron en rojo (en un día libre, en gris). */
-function abrirDetalleDia(dia) {
+function abrirDetalleDia(dia, alGuardarNota) {
   const estado = estadoDia(dia);
   const libre = estado === 'libre';
   const cuerpo = [];
@@ -1615,7 +1804,36 @@ function abrirDetalleDia(dia) {
   } else if (!libre) {
     cuerpo.push(h('p', { class: 'parrafo' }, 'Ese día no tenías ninguna tarea en tu rutina.'));
   }
+  cuerpo.push(bloqueNota(dia, alGuardarNota));
   abrirHoja({ titulo: textoFechaDia(dia.fecha), contenido: cuerpo, textoBoton: 'Cerrar' });
+}
+
+/* Nota de un día cerrado (por ejemplo, «estuve enfermo»). Es lo único que se puede escribir en un día cerrado:
+   no cambia lo hecho ni lo fallado. Se inserta siempre como valor del campo, nunca como marcado. */
+function bloqueNota(dia, alGuardar) {
+  const campo = h('textarea', { id: 'nota-dia', rows: '3', maxlength: String(LIMITE_NOTA), placeholder: 'Por ejemplo: estuve enfermo.', autocomplete: 'off' });
+  campo.value = dia.nota || '';
+  const contador = h('small', { class: 'texto nota-contador' });
+  const boton = h('button', { type: 'button', class: 'boton claro ancho', disabled: true, onclick: () => {
+    const texto = campo.value.trim().slice(0, LIMITE_NOTA);
+    if (texto) dia.nota = texto; else delete dia.nota;
+    if (!guardarDatos()) return;
+    campo.value = texto;
+    boton.disabled = true;
+    actualizar();
+    if (alGuardar) alGuardar(); // la fila de la lista pasa a decir «con nota» (o deja de decirlo)
+    mostrarToast(texto ? 'Nota guardada' : 'Nota borrada');
+  } }, 'Guardar nota');
+  const actualizar = () => {
+    contador.textContent = campo.value.length + ' / ' + LIMITE_NOTA;
+    boton.disabled = campo.value.trim() === (dia.nota || '');
+  };
+  campo.addEventListener('input', actualizar);
+  // Con el teclado del iPhone abierto, se asegura de que el campo quede a la vista.
+  campo.addEventListener('focus', () => setTimeout(() => campo.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
+  actualizar();
+  boton.disabled = true;
+  return h('div', { class: 'campo' }, h('label', { for: 'nota-dia' }, 'Nota del día'), campo, contador, boton);
 }
 
 let mesVisto = null; // { a: año, m: mes de 0 a 11 } que enseña el calendario; null = el mes actual
@@ -1755,7 +1973,7 @@ let anioVisto = null; // año que enseñan las estadísticas; null = el actual
 
 /* Cifras de un año a partir de los días cerrados. Solo cuentan los días cumplidos o fallados: no los libres de tareas ni los sin tareas. */
 function estadisticasDelAnio(anio) {
-  const meses = [], tareas = {};
+  const meses = [], tareas = Object.create(null), franjas = Object.create(null); // sin prototipo: el id de una tarea es un texto cualquiera
   let diasCumplidos = 0, diasFallados = 0, hechas = 0, total = 0;
   datos.historial.slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).forEach((dia) => {
     if (dia.fecha.slice(0, 4) !== String(anio)) return;
@@ -1767,6 +1985,8 @@ function estadisticasDelAnio(anio) {
     if (estado === 'cumplido') { mes.cumplidos++; diasCumplidos++; } else { mes.fallados++; diasFallados++; }
     dia.tareas.forEach((t) => {
       mes.total++; total++;
+      const fr = franjas[t.franja] || (franjas[t.franja] = { hechas: 0, total: 0 });
+      fr.total++; if (t.hecha) fr.hechas++;
       if (t.hecha) { mes.hechas++; hechas++; }
       if (!tareas[t.id]) tareas[t.id] = { id: t.id, nombre: t.nombre, importante: t.importante, dias: 0, fallos: 0 };
       const x = tareas[t.id];
@@ -1774,7 +1994,7 @@ function estadisticasDelAnio(anio) {
       if (!t.hecha) x.fallos++;
     });
   });
-  return { meses, tareas: Object.values(tareas), diasCumplidos, diasFallados, hechas, total };
+  return { meses, franjas, tareas: Object.values(tareas), diasCumplidos, diasFallados, hechas, total };
 }
 
 /* Barra horizontal que se llena con una animación suave. */
@@ -1830,6 +2050,18 @@ function seccionAnio(direccion, anios) {
         h('span', { class: 'texto' }, plural(mes.cumplidos, 'cumplido', 'cumplidos') + ' · ' + plural(mes.fallados, 'fallado', 'fallados'))));
     });
     partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Cumplimiento por mes'), h('ul', { class: 'est-lista' }, filasMes)));
+    // Solo tiene sentido comparar si hay datos de al menos dos franjas.
+    const franjasConDatos = FRANJAS.filter((f) => e.franjas[f.id] && e.franjas[f.id].total > 0);
+    if (franjasConDatos.length > 1) {
+      partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Por franja del día'),
+        h('ul', { class: 'est-lista' }, franjasConDatos.map((f) => {
+          const x = e.franjas[f.id], p = x.hechas / x.total;
+          return h('li', { class: 'est-fila' },
+            h('div', { class: 'est-cab' }, h('span', { class: 'est-nombre' }, iconoFranja(f.id), h('strong', null, f.nombre)), h('span', null, Math.round(p * 100) + ' %')),
+            barraEstadistica(p, 'Cumplimiento de la ' + f.nombre.toLowerCase(), false),
+            h('span', { class: 'texto' }, x.hechas + ' de ' + plural(x.total, 'tarea', 'tareas')));
+        }))));
+    }
     const falladas = e.tareas.filter((x) => x.fallos > 0)
       .sort((a, b) => b.fallos - a.fallos || b.fallos / b.dias - a.fallos / a.dias || a.nombre.localeCompare(b.nombre, 'es')).slice(0, 5);
     partes.push(h('section', { class: 'grupo' }, h('h3', { class: 'grupo-titulo' }, 'Tareas que más fallas'),
@@ -1978,6 +2210,17 @@ function iniciarArrastrarParaActualizar() {
     tocando = false; inicioY = null; distancia = 0; colocar(0, true);
   });
 }
+
+/* Si algo falla sin que nadie lo espere, la persona lo ve en vez de quedarse con una pantalla que no responde. */
+let ultimoAvisoFallo = 0;
+function avisarFallo() {
+  const ahoraMs = Date.now();
+  if (ahoraMs - ultimoAvisoFallo < 10000) return;
+  ultimoAvisoFallo = ahoraMs;
+  mostrarToast('Algo ha fallado. Tus datos están guardados; si se repite, cierra y abre la app.', null, true);
+}
+window.addEventListener('error', avisarFallo);
+window.addEventListener('unhandledrejection', avisarFallo);
 
 const diasCerradosAlAbrir = cerrarDiasPasados(); // antes de dibujar: Hoy ya nace con el día nuevo
 render();

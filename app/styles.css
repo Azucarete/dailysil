@@ -323,14 +323,16 @@ input[type="text"]:focus, input[type="date"]:focus { outline: none; border-color
 .seg:active { transform: scale(.97); }
 .seg[aria-pressed="true"] { background: var(--carbon); color: #fff; }
 
-.dias { display: flex; justify-content: space-between; gap: 4px; }
+/* Siete botones en una fila de móvil: para que cada uno mida al menos 48 px de ancho, la fila sale 6 px a cada lado del margen
+   y el círculo (40 px) se dibuja dentro de un botón de 48 px: el borde de 4 px es zona táctil sin pintar. */
+.dias { display: flex; justify-content: space-between; margin: 0 -6px; }
 .dia {
-  flex: 1; max-width: 52px; min-height: 52px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--nube); font-weight: 600; cursor: pointer;
+  flex: 1; max-width: 52px; min-height: 48px; aspect-ratio: 1; padding: 4px; border: 0; border-radius: 50%;
+  background-color: var(--nube); background-clip: content-box; font-weight: 600; cursor: pointer;
 }
 .dia { transition: background-color .18s, color .18s, transform .12s; }
 .dia:active { transform: scale(.92); }
-.dia[aria-pressed="true"] { background: var(--carbon); color: #fff; }
+.dia[aria-pressed="true"] { background-color: var(--carbon); color: #fff; }
 
 .interruptor {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -394,6 +396,7 @@ body.bloqueado { position: fixed; left: 0; right: 0; width: 100%; overflow: hidd
   animation: toast-entra .28s cubic-bezier(.2, .8, .2, 1);
 }
 .toast.saliendo { animation: toast-sale .25s ease-in forwards; }
+.toast.error { background: var(--rojo); white-space: normal; max-width: calc(100vw - 32px); border-radius: 24px; text-align: left; }
 .toast.con-accion { padding-right: 8px; }
 .toast-accion {
   min-height: 48px; margin: -8px 0; padding: 0 16px; border: 0; border-radius: 999px;
@@ -512,3 +515,38 @@ main.entra { animation: entrar .24s cubic-bezier(.2, .7, .2, 1); }
 .zona-copia { display: flex; flex-direction: column; gap: 12px; }
 .zona-copia:empty { display: none; }
 .acciones-copia { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+
+/* Pausar tareas, resumen de la semana, aviso de copia y notas (0.10.0) */
+.fila.pausada strong { color: var(--gris); }
+.fila.pausada .fila-dias span.activo { background: var(--gris); }
+.tarjeta-semana { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-radius: 24px; background: var(--nube); }
+.tarjeta-semana p { margin: 0; }
+.semana-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.semana-cerrar {
+  flex: none; min-height: 48px; margin: -8px -12px -8px 0; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--gris); font-weight: 500; cursor: pointer; transition: background-color .2s;
+}
+.semana-cerrar:active { background: rgba(31, 32, 37, .08); }
+.semana-dias { display: flex; gap: 6px; }
+.semana-dia { flex: 1; max-width: 40px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 600; }
+.semana-dia.cumplido { background: var(--carbon); color: #fff; }
+.semana-dia.fallado { background: var(--rojo); color: #fff; }
+.semana-dia.libre { box-shadow: inset 0 0 0 1.5px var(--gris); color: var(--gris); }
+.semana-dia.sinTareas, .semana-dia.nada { background: #fff; color: var(--gris); }
+.semana-texto { font-size: 20px; font-weight: 600; letter-spacing: -.2px; }
+.semana-peor strong { color: var(--tinta); font-weight: 600; }
+.aviso-copia { display: flex; align-items: stretch; border-radius: 24px; background: var(--nube); overflow: hidden; }
+.aviso-copia-enlace { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 12px 8px 12px 20px; transition: opacity .15s; }
+.aviso-copia-enlace:active { opacity: .7; }
+.aviso-copia-enlace > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.aviso-copia-enlace small { color: var(--gris); font-size: 14px; }
+.aviso-copia-luego { flex: none; min-width: 72px; min-height: 48px; padding: 0 16px; border: 0; background: transparent; color: var(--gris); font-weight: 500; cursor: pointer; transition: background-color .2s; }
+.aviso-copia-luego:active { background: rgba(31, 32, 37, .08); }
+.tarjeta-semana.saliendo, .aviso-copia.saliendo { animation: sale-lado .22s ease-in forwards; pointer-events: none; }
+textarea {
+  width: 100%; min-height: 96px; padding: 14px 20px; border: 2px solid transparent; border-radius: 16px;
+  background: var(--nube); font: inherit; font-size: 18px; line-height: 1.4; resize: none; -webkit-appearance: none; appearance: none;
+}
+textarea:focus { outline: none; border-color: var(--carbon); }
+textarea::placeholder { color: var(--gris); opacity: 1; }
+.nota-contador { align-self: flex-end; font-size: 13px; }

@@ -24,13 +24,14 @@ Se llega desde una fila al principio de **Historial** («Estadísticas · Racha 
 - Selector de **año** con flechas (solo años con datos y el actual). Se desliza en el sentido del cambio. Al salir de la pantalla vuelve al año actual (`anioVisto`).
 - **Cumplimiento del año:** porcentaje de tareas hechas sobre las que tocaban (importantes y normales), con los días cumplidos y fallados.
 - **Cumplimiento por mes:** una fila por cada mes con datos, con porcentaje, barra y días cumplidos/fallados.
+- **Por franja del día (0.10.0):** cumplimiento de mañana, tarde y noche (porcentaje, barra y «N de M tareas»), con el icono de cada franja. Solo sale cuando hay datos de **al menos dos** franjas: con una sola no hay nada que comparar. Usa la franja que tenía cada tarea al cerrar el día.
 - **Tareas que más fallas:** hasta cinco, ordenadas por días fallados (y, a igualdad, por proporción), con barra roja, etiqueta «Importante» si lo es y «N de M días».
 - Un año sin datos muestra «Sin datos en AAAA». Con el historial vacío, la racha sale en 0.
 
 ## Qué cuenta y qué no
 - Las **gráficas incluyen todas las tareas**, importantes y normales; solo la racha mira las importantes.
 - Para los porcentajes y las tareas fallidas solo cuentan los días **cumplidos o fallados** (`estadoDia`). No cuentan los libres de tareas ni los sin tareas.
-- Las tareas se agrupan por `id`; si se renombra una, sale con el nombre más reciente.
+- Las tareas se agrupan por `id`; si se renombra una, sale con el nombre más reciente. La agrupación usa un objeto sin prototipo (`Object.create(null)`) porque el id es texto libre (ver `docs/seguridad.md`).
 
 ## Pruebas
 Con `window.__ahoraPrueba` y un `datos.historial` generado en la consola se puede simular un año entero. En la 0.7.0 se comprobó contra un cálculo independiente (414 días): racha actual y mejor, tareas hechas y totales, días cumplidos y fallados, y suma por meses.

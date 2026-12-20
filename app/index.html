@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <!-- Política de seguridad: solo se ejecuta y se carga lo que viene de la propia app; nada de scripts ni estilos en línea, ni conexiones a otros sitios. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DailySil</title>
   <meta name="description" content="Rutinas diarias en cadena para crear hábito.">

@@ -29,7 +29,8 @@ Implementado en la 0.4.0 (`cerrarDia`, `cerrarDiasPasados`, `estadoDia`, `pantal
 - Tocar un día, en el calendario o en la lista, abre una hoja con sus tareas: las hechas con marca y las que faltaron con borde rojo.
 - **Leyenda** (0.5.1): bajo el calendario, una línea con el significado de cada color: Cumplido, Fallado, Libre de tareas, Sin tareas y Sin trabajo (programado); ocupa dos líneas. Hoy no lleva, se entiende solo.
 - Sin días cerrados: el calendario se ve igual, con las flechas desactivadas y «Ningún día cerrado este mes».
-- No hay forma de editar un día cerrado: la pantalla es solo de lectura.
+- **Notas (0.10.0):** al final de la hoja de un día hay un campo «Nota del día» (hasta 200 caracteres, con contador) y «Guardar nota» (`bloqueNota`). Es lo único editable de un día cerrado: no cambia lo hecho ni lo fallado. Vaciar el campo y guardar borra la nota. La lista de días añade «· con nota» y se actualiza al guardar. El texto se guarda y se muestra siempre como valor del campo, nunca como marcado.
+- No hay forma de editar lo hecho o lo fallado de un día cerrado.
 
 ## Pruebas
 Con `window.__ahoraPrueba = '2026-12-25T01:01'` y `cerrarDiasPasados()` en la consola del navegador se pueden simular cierres (ver `docs/hoy.md`).

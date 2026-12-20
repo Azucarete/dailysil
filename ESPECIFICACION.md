@@ -69,3 +69,11 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Barra inferior:** Hoy, Rutina, Historial y **Más**. Más reúne lo que no se usa a diario (Días libres, Copia de seguridad y Novedades); Rutina queda solo con las tareas.
 - **Icono definitivo:** la cadena de tareas (hecho, el que toca, bloqueado). Ver `docs/diseno.md`.
 - **Sin atajo de iPhone** para abrir la app por la mañana: el usuario la abre a diario por su cuenta.
+
+## Decisiones de la 0.10.0 (2026-12-20)
+- **Aviso de copia de seguridad** en Hoy tras un mes sin copia (o una semana de historial sin ninguna). «Luego» lo aplaza una semana.
+- **Resumen semanal** los lunes: días cumplidos y fallados de la semana anterior y la tarea que más falló.
+- **Estadísticas por franja del día** (mañana, tarde y noche), solo con datos de al menos dos franjas.
+- **Pausar tareas:** una tarea pausada deja de tocar **desde mañana** (nunca desde hoy, para no poder quitar lo no hecho), conserva su historial y se reactiva cuando se quiera.
+- **Notas en días cerrados:** hasta 200 caracteres por día. Es la única excepción a «un día cerrado no se puede modificar» y no altera lo hecho ni lo fallado.
+- **Revisión de seguridad y cumplimiento** (ver `docs/seguridad.md`): política de seguridad de contenido, datos depurados al cargar, almacenamiento a prueba de fallos y corrección de una contaminación de prototipos con una copia manipulada.

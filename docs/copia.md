@@ -33,3 +33,6 @@ Para empezar de cero tras las pruebas (uso real desde enero de 2027, ver `NOTAS.
 
 ## Pruebas
 En la 0.8.0 se comprobó: ida y vuelta (lo exportado se vuelve a leer idéntico), 13 archivos defectuosos rechazados, copia mínima aceptada, restaurar con el selector de archivos real, cancelar sin cambios, copia antigua con aviso de días, guardar con el menú de compartir (simulado), con descarga y cancelado, y el borrado conservando rutina y días libres.
+
+## Aviso de copia (0.10.0)
+Hoy muestra una fila discreta «Guarda una copia» cuando pasan 30 días sin copia (o hay una semana de historial y nunca se hizo una). Ver `docs/hoy.md`. La copia incluye los campos nuevos (`pausadaDesde` de las tareas y `nota` de los días), y `validarCopia` los comprueba: `pausadaDesde` con formato de fecha, `nota` recortada a 200 caracteres.

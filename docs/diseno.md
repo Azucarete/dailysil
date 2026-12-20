@@ -93,3 +93,11 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 
 ## Pulsación en el iPhone
 - `-webkit-tap-highlight-color: transparent` en todo: el recuadro gris que dibuja el iPhone por defecto se veía como un bloque oscuro sobre los títulos de franja, que ocupan todo el ancho. Cada elemento tiene su propio efecto al pulsar (`:active`: fondo suave, opacidad o escala); las filas-enlace (`a.fila`) comparten el de las filas-botón.
+
+## Piezas de la 0.10.0
+- **Tarjeta «Tu semana pasada»:** fondo suave, siete círculos de 40 px máximo con la letra del día (mismos colores que el calendario: negro, rojo, contorno gris, blanco), una línea en negrita y, debajo, la tarea más fallada en gris. «Entendido» es un botón de 48 px de alto alineado a la derecha.
+- **Aviso de copia:** fila suave de 64 px con icono, título, una línea gris y un botón «Luego» de 48 px a la derecha. Es discreto a propósito: no es una alarma.
+- **Tareas pausadas:** la fila se ve con el nombre y los días en gris y la etiqueta «Pausada» (o «Pausa desde mañana»).
+- **Nota del día:** campo de varias líneas con el mismo estilo que los de una línea (fondo suave, esquinas de 16 px, borde oscuro al enfocar), contador «0 / 200» y botón «Guardar nota» deshabilitado hasta que cambie el texto. Al enfocarlo se desplaza para quedar a la vista con el teclado abierto.
+- **Aviso de error** (`mostrarToast(texto, null, true)`): igual que los avisos normales pero en rojo, con una cruz y que puede ocupar varias líneas. Solo para fallos reales (no se pudo guardar, algo ha fallado).
+- **Días de la semana del formulario:** siete botones de 48 px de ancho; el círculo visible mide 40 px y los 4 px de alrededor son zona táctil sin pintar (`background-clip: content-box`). La fila sobresale 6 px a cada lado del margen para que quepan en un móvil de 375 px.
