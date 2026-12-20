@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.2.7] - 2026-12-20
+
+### Cambiado
+- **Novedades** pasa de ser una ventana a una **pantalla propia** de la barra inferior (`#/novedades`), con una tarjeta por versión y su botón «?». La ventana de aviso que aparece tras actualizar se mantiene.
+
+### Corregido
+- La 0.2.6 no tenía entrada en la lista de novedades y por eso no mostró aviso; se añade con esta versión. A partir de ahora toda versión lleva su entrada.
+
 ## [0.2.6] - 2026-12-20
 
 ### Corregido

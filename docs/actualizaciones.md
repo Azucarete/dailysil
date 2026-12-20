@@ -12,7 +12,9 @@ Se copia el sistema de Buschedule (`D:\Proyectos CLAUDE\Buschedule`), que ya fun
 ## Aviso de novedades
 Al actualizarse, `mostrarNovedades()` (en `app.js`) enseña una ventana con los cambios. Guarda en `localStorage` (`dailysil.version.vista`) la última versión que el usuario ya vio, y muestra las novedades de todas las versiones posteriores a esa. El texto sale del objeto `NOVEDADES` de `app.js`: **en cada versión con cambios visibles hay que añadir su entrada**, en español y con frases sencillas. Una versión sin entrada no muestra ventana.
 
-El botón **Novedades** de la barra inferior (`verNovedades()`) reabre la hoja con todo el historial de `NOVEDADES`, de la versión más nueva a la más antigua, sin tocar la versión "vista".
+La pestaña **Novedades** de la barra inferior (`pantallaNovedades()`, ruta `#/novedades`) es una pantalla con todo el historial de `NOVEDADES`, una tarjeta por versión, de la más nueva a la más antigua. No afecta a la versión "vista". La ventana de aviso tras actualizar sigue existiendo y solo recoge las versiones que el usuario aún no ha visto.
+
+**Regla:** toda versión debe tener su entrada en `NOVEDADES`, aunque sea pequeña; sin entrada no hay aviso (así se perdió el de la 0.2.6).
 
 Limitación: no se distingue una primera instalación de una actualización, así que en una instalación nueva también saldrá la ventana una vez.
 

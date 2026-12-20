@@ -1,8 +1,14 @@
-/* DailySil: aplicación. Versión 0.2.6 = sin barra de desplazamiento visible en las hojas. */
-const APP_VERSION = '0.2.6'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.2.7 = Novedades pasa a ser una pantalla propia. */
+const APP_VERSION = '0.2.7'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
-/* Novedades que se muestran al actualizar (y en el botón «Novedades»). Añade una entrada por versión con cambios visibles. */
+/* Novedades que se muestran al actualizar y en la pantalla «Novedades». Añade una entrada por versión con cambios visibles. */
 const NOVEDADES = {
+  '0.2.7': [
+    'Novedades ahora es una pantalla propia de la barra inferior, con una tarjeta por versión, en lugar de una ventana.',
+  ],
+  '0.2.6': [
+    'Las ventanas de ayuda y de novedades ya no muestran barra de desplazamiento.',
+  ],
   '0.2.5': [
     'En Rutina, Mañana, Tarde y Noche se pueden plegar y desplegar tocando su título. La app recuerda cómo las dejas.',
     'El botón «Novedades» pasa a la barra inferior, junto a Hoy y Rutina.',
@@ -74,6 +80,13 @@ const AYUDAS = {
       'Pulsa «Añadir tarea» y elige su franja del día, los días en que toca y si es importante. Toca una tarea de la lista para editarla o borrarla.',
       'Toca el título de una franja (Mañana, Tarde o Noche) para plegarla o desplegarla; la app recuerda cómo la dejas.',
       'El orden dentro de cada franja será el orden en que las verás en Hoy.',
+    ],
+  },
+  novedades: {
+    titulo: 'Novedades',
+    parrafos: [
+      'Aquí ves los cambios de cada versión de DailySil, de la más reciente a la más antigua.',
+      'Cuando la app se actualice, te lo avisará con una ventana y los cambios nuevos aparecerán arriba del todo.',
     ],
   },
   tarea: {
@@ -285,9 +298,8 @@ function barra(activa) {
   const pestana = (ruta, nombre, ic) => h('a', {
     href: '#/' + ruta, class: 'pestana', 'aria-current': activa === ruta ? 'page' : null,
   }, icono(ic), h('span', null, nombre));
-  // «Novedades» no es una pantalla, sino un botón que abre la hoja; se ve igual que las pestañas (icono + texto).
-  const novedades = h('button', { type: 'button', class: 'pestana', onclick: verNovedades }, icono('novedades'), h('span', null, 'Novedades'));
-  return h('nav', { class: 'barra', 'aria-label': 'Secciones' }, pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'), novedades);
+  return h('nav', { class: 'barra', 'aria-label': 'Secciones' },
+    pestana('hoy', 'Hoy', 'hoy'), pestana('rutina', 'Rutina', 'rutina'), pestana('novedades', 'Novedades', 'novedades'));
 }
 
 /* Grupo de botones del que solo se elige uno. */
@@ -476,6 +488,8 @@ function render() {
   let contenido, pestana = null;
   if (partes[0] === 'rutina' && partes[1]) {
     contenido = pantallaFormulario(partes[1] === 'nueva' ? null : decodeURIComponent(partes[1]));
+  } else if (partes[0] === 'novedades') {
+    contenido = pantallaNovedades(); pestana = 'novedades';
   } else if (partes[0] === 'rutina') {
     contenido = pantallaRutina(); pestana = 'rutina';
   } else {
@@ -522,10 +536,17 @@ function listaNovedades(versiones, conEncabezados) {
   ));
 }
 
-/* Botón «Novedades» del pie: todo el historial de cambios, de la versión más nueva a la más antigua. */
-function verNovedades() {
+/* Pantalla «Novedades»: todo el historial de cambios, de la versión más nueva a la más antigua. */
+function pantallaNovedades() {
   const versiones = Object.keys(NOVEDADES).sort((a, b) => compararVersiones(b, a));
-  abrirHoja({ titulo: 'Novedades', contenido: listaNovedades(versiones, true), textoBoton: 'Cerrar' });
+  return h('main', null,
+    cabecera('Novedades', null, AYUDAS.novedades),
+    versiones.map((v) => h('section', { class: 'tarjeta novedad-tarjeta' },
+      h('h2', null, 'Versión ' + v),
+      h('ul', null, NOVEDADES[v].map((t) => h('li', null, t)))
+    )),
+    pie()
+  );
 }
 
 /* ---------- Actualización automática (ver docs/actualizaciones.md) ---------- */

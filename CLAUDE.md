@@ -40,7 +40,7 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Idioma de la app, comentarios y documentación: español.
 - Sin emojis en ningún sitio. Iconos SVG propios definidos en el código.
 - Todo texto que no sea fijo se inserta con `textContent`, nunca con `innerHTML` (única excepción: el marcado SVG estático de `icono()` en `app.js`; los iconos nuevos se añaden al objeto `ICONOS`).
-- Cada versión con cambios visibles añade su entrada en `NOVEDADES` (`app.js`): es el texto del aviso que ve el usuario al actualizar.
+- **Toda** versión añade su entrada en `NOVEDADES` (`app.js`), aunque sea un arreglo pequeño: es el texto del aviso que ve el usuario al actualizar, y sin entrada no hay aviso. Comprobarlo antes de publicar.
 - Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1.
 - Animaciones fluidas y discretas en todo (solo `transform` y `opacity`, 120-300 ms). Cada acción que cambie datos da respuesta visible con `mostrarToast`. Sin textos explicativos fijos bajo los títulos: la explicación va en el botón «?» (`AYUDAS` en `app.js`). Detalles en `docs/diseno.md`.
 - Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).

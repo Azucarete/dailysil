@@ -22,7 +22,10 @@
 
 - 2026-12-20: versión 0.2.6: sin barra de desplazamiento visible en las hojas.
 
+- 2026-12-20: versión 0.2.7: Novedades es una pantalla propia; añadida la entrada de la 0.2.6 que faltaba (regla nueva: toda versión lleva entrada en `NOVEDADES`).
+
 ## Pendiente
+- Paso 3 (pantalla Hoy): antes hay que resolver con el usuario las dudas abiertas (tarea de tarde por la mañana; hora de cierre del día; qué cuenta para la racha).
 - Probar en el iPhone la 0.2.5 (franjas desplegables, hojas, barra de tres botones) y lo anterior (0.2.1: arrastrar para actualizar con el dedo).
 - (Anterior) Probar en el iPhone la 0.2.1: arrastrar para actualizar con el dedo (que no choque con el gesto del sistema y se sienta fluido), avisos y hoja de ayuda.
 - (Anterior) Confirmar en el iPhone que la 0.2.0 llega sola, muestra el aviso de novedades y permite crear tareas (los datos de prueba del navegador del ordenador no pasan al móvil).

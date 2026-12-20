@@ -98,6 +98,10 @@ button.pestana { padding: 0; border: 0; background: transparent; cursor: pointer
 button.pestana:active { background: var(--nube); }
 .pestana[aria-current="page"] { color: var(--tinta); font-weight: 600; background: var(--nube); }
 
+/* Pantalla de novedades: una tarjeta por versión */
+.novedad-tarjeta h2 { font-size: 20px; }
+.novedad-tarjeta ul { margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+
 /* Lista de la rutina */
 .franja { display: flex; flex-direction: column; }
 .franja h2 { display: block; }
