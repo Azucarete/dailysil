@@ -3,13 +3,24 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.2] - 2026-12-21
+
+### Añadido
+- **Pantallas de arranque de iPhone** (`apple-touch-startup-image`) de un solo color, claras y oscuras, para todos los tamaños de iPhone desde el 5s hasta el 17 Pro Max y el Air (26 imágenes en `app/inicio/`, generadas con `scripts/generar_inicio.py`). Quitan el destello blanco al abrir la app con el modo oscuro. Hay que quitar la app de la pantalla de inicio y volver a añadirla para que el iPhone las recoja.
+
+### Cambiado
+- La tarjeta de la tarea importante en modo oscuro ya no lleva borde claro.
+
+### Corregido
+- La 0.12.1 no llegó a publicarse en la web (falló el despliegue de GitHub Pages por un retraso de GitHub); sus cambios llegan con esta versión.
+
 ## [0.12.1] - 2026-12-21
 
 ### Corregido
 - **Animación de inicio.** El icono y el nombre arrancan a la vez, esperando a que el icono esté cargado (antes el nombre podía salir primero). Se añade `color-scheme` para reducir el destello blanco al abrir con el modo oscuro.
 
 ### Cambiado
-- **Tarjeta de la tarea importante en modo oscuro.** Pasa de blanca a gris oscuro con borde claro, etiqueta «Importante» y botón claro, para que no ocupe tanta pantalla. En modo claro no cambia.
+- **Tarjeta de la tarea importante en modo oscuro.** Pasa de blanca a gris oscuro con etiqueta «Importante» y botón claro, para que no ocupe tanta pantalla. En modo claro no cambia. (El borde claro que llevaba esta versión se quitó en la 0.12.2.)
 
 ## [0.12.0] - 2026-12-21
 
