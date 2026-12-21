@@ -3,6 +3,15 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.0] - 2026-12-21
+
+### Añadido
+- **Modo oscuro.** En Más, el bloque «Apariencia» permite elegir Auto (sigue al iPhone), Claro u Oscuro. El tema se aplica antes de dibujar la pantalla (`tema.js`), sin parpadeo, y cambia también el color de la barra del navegador. Contraste de 4,5:1 comprobado en todas las pantallas.
+- **Animación de inicio.** Al abrir la app de cero aparece el icono y el nombre en el centro y después se muestra Hoy (unos 1,6 s). Sale una vez por sesión y no sale con «Reducir movimiento» activado.
+
+### Cambiado
+- Todos los colores de la hoja de estilos pasan a variables, con valores para claro y oscuro.
+
 ## [0.11.4] - 2026-12-21
 
 ### Cambiado

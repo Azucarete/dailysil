@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.11.4 = la tarjeta de la tarea actual muestra en qué tarea de la franja vas y cuál sigue. */
-const APP_VERSION = '0.11.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.12.0 = modo oscuro (Más > Apariencia) y animación de inicio. */
+const APP_VERSION = '0.12.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.12.0': [
+    'Modo oscuro: en Más, el bloque «Apariencia» te deja elegir Auto (sigue al iPhone), Claro u Oscuro.',
+    'Al abrir la app de cero sale una pequeña animación con el icono y el nombre antes de mostrar Hoy. No sale si tienes activado «Reducir movimiento» en el iPhone.',
+  ],
   '0.11.4': [
     'La tarjeta de la tarea de ahora tiene menos hueco vacío: unos puntitos te dicen en qué tarea de la franja vas (relleno = hecha, grande = la de ahora) y debajo ves cuál es la siguiente.',
   ],
@@ -291,6 +295,7 @@ const AYUDAS = {
       'Días libres: declara vacaciones, días sin trabajo o días libres de tareas.',
       'Copia de seguridad: guarda y restaura tus datos, y borra el historial de prueba.',
       'Novedades: los cambios de cada versión de DailySil.',
+      'Apariencia: elige Claro, Oscuro o Auto, que sigue al iPhone.',
     ],
   },
   novedades: {
@@ -1256,6 +1261,20 @@ function enlaceNovedades() {
     icono('adelante'));
 }
 
+/* Bloque de Más para elegir el tema. «auto» sigue al iPhone. tema.js lo aplica; aquí solo se guarda la elección. */
+function bloqueApariencia() {
+  const nombres = { auto: 'Auto', claro: 'Claro', oscuro: 'Oscuro' };
+  return h('section', { class: 'fila apariencia' },
+    h('strong', null, 'Apariencia'),
+    grupoSegmentado('Apariencia', [
+      { valor: 'auto', texto: nombres.auto }, { valor: 'claro', texto: nombres.claro }, { valor: 'oscuro', texto: nombres.oscuro },
+    ], temaGuardado(), (valor) => {
+      aplicarTema(valor);
+      if (escribirLocal(CLAVE_TEMA, valor)) mostrarToast('Apariencia: ' + nombres[valor].toLowerCase());
+      else mostrarToast('No se pudo guardar la apariencia', null, true);
+    }));
+}
+
 /* Pantalla «Más»: lo que no se usa cada día. */
 function pantallaMas() {
   return h('main', null,
@@ -1263,6 +1282,7 @@ function pantallaMas() {
     enlaceLibres(),
     enlaceCopia(),
     enlaceNovedades(),
+    bloqueApariencia(),
     pie());
 }
 
@@ -2433,6 +2453,15 @@ function avisarFallo() {
 }
 window.addEventListener('error', avisarFallo);
 window.addEventListener('unhandledrejection', avisarFallo);
+
+/* Animación de inicio (0.12.0): vive en index.html y se retira al terminar su fundido. Si no se ve (ya salió en esta sesión o hay «reducir movimiento»), se quita ya. */
+(function retirarInicio() {
+  const inicio = document.getElementById('inicio');
+  if (!inicio) return;
+  if (getComputedStyle(inicio).display === 'none') { inicio.remove(); return; }
+  inicio.addEventListener('animationend', (ev) => { if (ev.target === inicio) inicio.remove(); });
+  setTimeout(() => inicio.remove(), 3000); // por si el navegador no avisa del final de la animación
+})();
 
 const diasCerradosAlAbrir = cerrarDiasPasados(); // antes de dibujar: Hoy ya nace con el día nuevo
 render();

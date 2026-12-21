@@ -84,7 +84,22 @@ Pequeña leyenda (13 px, gris) en **dos filas fijas**, centradas: arriba Cumplid
 - Botones y objetivos táctiles de al menos 48 px.
 - Una sola cosa principal por pantalla: en "Hoy", la tarea actual.
 - Las tareas importantes se distinguen sin depender solo del color (etiqueta de texto o forma).
-- Tema claro primero; oscuro más adelante.
+- Tema claro y oscuro (0.12.0, ver abajo).
+
+## Modo oscuro (0.12.0)
+- Elección en **Más > Apariencia**: Auto (sigue al iPhone, por defecto), Claro u Oscuro. Se guarda en `localStorage` (`dailysil.tema`: `auto`, `claro` u `oscuro`).
+- `tema.js` (se carga en la cabecera, antes de dibujar) pone `data-tema="claro|oscuro"` en `<html>` (en Auto no hay atributo) y cambia el color de la barra (`theme-color`). Así no hay parpadeo. En Auto sigue los cambios del iPhone con la app abierta.
+- **Todos los colores van en variables** de `:root` (`styles.css`), con un bloque oscuro en `@media (prefers-color-scheme: dark)` y otro en `:root[data-tema="oscuro"]` (deben ser iguales). Regla: nunca un color suelto en una regla; si hace falta uno nuevo, se crea la variable en claro y en oscuro.
+- `--carbon` es el color fuerte (botones, rellenos, tarjeta de lo importante) y **se invierte**: casi negro en claro, casi blanco en oscuro. Lo que va encima usa `--sc` (blanco en claro, negro en oscuro) y sus variantes `--sc-78`, `--sc-16`, `--sc-30`. Por eso la tarjeta importante es **clara sobre fondo oscuro**, y su botón, oscuro.
+- Los rojos son dos: `--rojo` (relleno, con texto blanco encima) y `--rojo-texto` (rojo usado como texto o icono, más claro en oscuro). Ningún color único cumple el contraste en las dos situaciones.
+- Otras variables: `--superficie` (círculos y botones sobre la nube), `--borde-suave`, `--cristal` (barras translúcidas), `--palanca`/`--perilla` (interruptor), `--velo`, `--linea`, `--pulsado`, `--pista`.
+- Comprobado el contraste de 4,5:1 en todas las pantallas en oscuro con un script que mide cada texto contra su fondo.
+
+## Animación de inicio (0.12.0)
+- Al abrir la app de cero: fondo del tema, el icono (aparece con un pequeño crecimiento) y debajo el nombre «DailySil» (sube y aparece un poco después); a los 1,3 s todo se desvanece y queda Hoy. Dura unos 1,65 s. Solo `transform` y `opacity`.
+- Vive en `index.html` (`#inicio`) para verse desde el primer instante, y `app.js` la retira al acabar su fundido (`retirarInicio`).
+- **Solo una vez por sesión** (`sessionStorage` `dailysil.inicio`, que decide `tema.js` antes de dibujar y marca `sin-inicio` en `<html>`): al volver a la app ya abierta, o al recargar por una actualización, no sale. Con «Reducir movimiento» del iPhone tampoco sale.
+- El iPhone enseña antes, por su cuenta, una pantalla fija mientras carga la app instalada; no se puede cambiar desde aquí. La animación nace sobre el fondo del tema para que el salto se note lo menos posible.
 
 ## Icono de la app (0.9.0)
 - Una cadena vertical de tres puntos sobre el carbón: arriba el **hecho** (círculo blanco con una marca), en medio el que **toca** (aro blanco) y abajo el **bloqueado** (aro tenue, 38 % de opacidad). La unión de arriba, ya recorrida, es blanca; la que llega al bloqueado comparte capa y opacidad con su aro (se pinta una sola vez para que no se sumen donde se tocan). Mismo grosor (3,6 sobre 100) en aros, uniones y marca.

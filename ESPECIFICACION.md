@@ -24,7 +24,8 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 ## Funciones para más adelante
 - Estadísticas y gráficas anuales: **ya están** el porcentaje de cumplimiento, las rachas, las tareas que más se fallan y la comparación por mes (0.7.0). Falta la comparación por franja. **Las gráficas incluyen todas las tareas, importantes y normales**, y permiten distinguirlas entre sí; no solo salen las importantes.
 - Copia de seguridad: **hecha** (0.8.0): guardar y restaurar un archivo con los datos, y borrar el historial de prueba conservando rutina y días libres.
-- Tema oscuro.
+- Tema oscuro: **hecho** (0.12.0), con elección Auto, Claro u Oscuro en Más > Apariencia.
+- Animación de inicio: **hecha** (0.12.0), al abrir la app de cero (icono y nombre en el centro, luego Hoy).
 
 ## Lo que NO haremos
 - Bloquear el móvil o impedir usar otras apps: iOS no lo permite.
