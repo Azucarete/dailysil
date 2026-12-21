@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.3] - 2026-12-21
+
+### Corregido
+- **Animación de inicio.** En una grabación de pantalla del iPhone se vio que primero salía un cuadrado vacío y después el icono, y que el nombre iba por detrás. Causa: el icono era una imagen que se descargaba aparte y la animación no la esperaba si tardaba, y el nombre tenía un retraso intencionado. Ahora el icono es un dibujo vectorial dentro de `index.html` (misma geometría que los iconos), no depende de ninguna descarga, y icono y nombre forman un solo bloque con una sola animación. La animación arranca tras el primer dibujo.
+
 ## [0.12.2] - 2026-12-21
 
 ### Añadido

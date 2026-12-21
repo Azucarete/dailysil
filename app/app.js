@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.12.2 = pantallas de arranque de iPhone (sin destello blanco) y tarjeta importante sin borde en oscuro. */
-const APP_VERSION = '0.12.2'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.12.3 = animación de inicio con el icono dibujado en la página y todo el bloque saliendo a la vez. */
+const APP_VERSION = '0.12.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.12.3': [
+    'Animación de inicio arreglada: ya no sale primero un cuadrado vacío ni el nombre va por detrás del icono. El icono está ahora dibujado dentro de la página, así que aparece a la vez que el texto, como un solo bloque.',
+  ],
   '0.12.2': [
     'Sin destello blanco al abrir: el iPhone enseña ahora una pantalla del color de la app (clara u oscura) mientras carga, para todos los modelos de iPhone. Para verla hay que quitar la app de la pantalla de inicio y volver a añadirla.',
     'La tarjeta de la tarea importante en modo oscuro ya no lleva borde: queda en gris oscuro, con la etiqueta «Importante».',
