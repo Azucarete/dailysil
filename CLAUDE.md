@@ -33,7 +33,7 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Si algo falla al compilar o ejecutar, da solo los errores relevantes, no todo el registro.
 - Al acabar una tarea, recuerda al usuario hacer /clear (y /compact si la sesión se alarga).
 - GitHub (`Azucarete/dailysil`, público): el usuario autorizó que hagas commit, push y publicación sin pedirlo cada vez. Mensajes de commit claros y en español. Nunca subas datos personales.
-- Mantén GitHub al día y profesional: `README.md`, `CHANGELOG.md` (una entrada por versión), etiqueta `vX.Y.Z` y release con las mismas notas. Sin emojis en nada de esto.
+- Mantén GitHub al día y profesional: `README.md`, `CHANGELOG.md` (una entrada por versión), etiqueta `vX.Y.Z` y release con el mismo título (`vX.Y.Z`, con la v) y las mismas notas. Tras publicar una versión, comprobar que la web sirve la nueva (`APP_VERSION` y `CACHE` en la web publicada). Sin emojis en nada de esto.
 - Actualiza `NOTAS.md` al final de cada sesión, y README o estos archivos si cambia algo de uso o mantenimiento.
 
 ## Reglas técnicas
