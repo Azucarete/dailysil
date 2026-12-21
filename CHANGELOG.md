@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.11.4] - 2026-12-21
+
+### Cambiado
+- **Tarjeta de la tarea actual más útil.** Unos puntos indican en qué tarea de la franja vas (relleno: hecha, grande: la de ahora, hueco: pendiente) y una línea muestra la siguiente tarea («Después: ...»). La tarjeta es algo más baja, con menos hueco vacío.
+
 ## [0.11.3] - 2026-12-20
 
 ### Cambiado

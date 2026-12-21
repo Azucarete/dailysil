@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.11.3 = título «Ahora» sobre la tarea de la franja en curso, para separarla de «Atrasadas». */
-const APP_VERSION = '0.11.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.11.4 = la tarjeta de la tarea actual muestra en qué tarea de la franja vas y cuál sigue. */
+const APP_VERSION = '0.11.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.11.4': [
+    'La tarjeta de la tarea de ahora tiene menos hueco vacío: unos puntitos te dicen en qué tarea de la franja vas (relleno = hecha, grande = la de ahora) y debajo ves cuál es la siguiente.',
+  ],
   '0.11.3': [
     'En Hoy, la tarea de la franja en curso lleva ahora el título «Ahora», para distinguirla bien de «Atrasadas» y de «Después».',
     'Quité el punto medio (·) que separaba palabras en varios textos de la app (resumen del lunes, Historial, calendario y Estadísticas) y lo cambié por comas y dos puntos.',
@@ -1020,11 +1023,20 @@ function progresoDelDia(e, animar) {
 function tarjetaActual(e, animar) {
   const t = e.actual;
   const franja = FRANJAS.find((f) => f.id === t.franja);
+  // Las tareas de esta franja: un punto por cada una (lleno = hecha, grande = la de ahora, hueco = pendiente).
+  const deFranja = e.visibles.filter((x) => x.franja === t.franja);
+  const hechasFranja = deFranja.filter((x) => e.ids.includes(x.id)).length;
+  const textoPuestos = 'Tarea ' + (hechasFranja + 1) + ' de ' + deFranja.length;
+  const siguiente = e.siguientes[0];
   const tarjeta = h('section', { class: 'tarjeta-actual' + (t.importante ? ' importante' : '') + (animar ? ' entra-lado' : '') },
     h('div', { class: 'actual-cab' },
       h('span', { class: 'actual-franja' }, iconoFranja(franja.id), franja.nombre),
       t.importante ? h('span', { class: 'actual-etiquetas' }, h('span', { class: 'etiqueta claro' }, 'Importante')) : null),
     h('h2', { class: 'actual-nombre' }, t.nombre),
+    h('div', { class: 'actual-pie' },
+      h('span', { class: 'puntos', role: 'img', 'aria-label': textoPuestos + ' de esta franja' },
+        deFranja.map((x) => h('span', { class: 'punto' + (e.ids.includes(x.id) ? ' hecho' : x.id === t.id ? ' ahora' : '') }))),
+      h('span', { class: 'actual-siguiente' }, siguiente ? 'Después: ' + siguiente.nombre : 'Es la última de esta franja')),
     h('button', { type: 'button', class: 'boton', onclick: () => completarTarea(t.id, tarjeta) }, icono('ok'), 'Hecho'));
   return tarjeta;
 }

@@ -18,7 +18,7 @@ Implementada en la 0.3.0 (`pantallaHoy` y funciones cercanas en `app/app.js`). E
 - Progreso: «2 de 5 tareas» con una barra, y a la derecha cuántas **importantes** quedan («2 importantes pendientes»); al terminarlas pasa a «Importantes hechas». Cuenta todas las tareas del día, también las de franjas que aún no han llegado.
 - «Atrasadas» (0.11.2): arriba de la tarjeta, las tareas sin hacer de franjas que ya pasaron.
 - **«Ahora»** (0.11.3): título sobre la tarjeta de la tarea actual, para separarla de «Atrasadas» y de «Después».
-- Tarjeta de la tarea actual, grande, con la franja, el nombre y el botón «Hecho». Si es importante, la tarjeta es **negra** y lleva la etiqueta «Importante»; las normales son claras.
+- Tarjeta de la tarea actual, grande, con la franja, el nombre, **puntos de progreso de la franja** (0.11.4: relleno = hecha, grande = la de ahora, hueco = pendiente), la línea «Después: siguiente tarea» (o «Es la última de esta franja») y el botón «Hecho». Si es importante, la tarjeta es **negra** y lleva la etiqueta «Importante»; las normales son claras.
 - «Después»: las siguientes de la franja en curso, bloqueadas (candado), con su botón «Hecha». «Hechas»: las completadas (marca y texto tachado).
 - Mensajes cuando no hay tarea actual: «Tu rutina está vacía» (con botón a Rutina), «Hoy no tienes tareas», «Aún no toca nada», «Todo hecho por ahora» y «Día completado».
 
