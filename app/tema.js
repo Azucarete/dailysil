@@ -30,6 +30,18 @@ if (window.matchMedia) { // en «auto», si el iPhone cambia de claro a oscuro c
   if (mq.addEventListener) mq.addEventListener('change', alCambiar);
 }
 
+/* La animación de inicio arranca (clase «listo») cuando el icono ya está decodificado, para que icono y nombre salgan a la vez.
+   Si tardara más de 0,8 s, arranca igualmente. */
+document.addEventListener('DOMContentLoaded', () => {
+  const inicio = document.getElementById('inicio');
+  if (!inicio) return;
+  const icono = inicio.querySelector('img');
+  let hecho = false;
+  const empezar = () => { if (!hecho) { hecho = true; inicio.classList.add('listo'); } };
+  setTimeout(empezar, 800);
+  if (icono && icono.decode) icono.decode().then(empezar, empezar); else empezar();
+});
+
 /* Animación de inicio: solo al abrir la app de cero (una vez por sesión). Si ya salió, se oculta antes del primer dibujo. */
 try {
   if (sessionStorage.getItem(CLAVE_INICIO_VISTO)) document.documentElement.classList.add('sin-inicio');

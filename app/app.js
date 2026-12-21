@@ -1,8 +1,12 @@
-/* DailySil: aplicación. Versión 0.12.0 = modo oscuro (Más > Apariencia) y animación de inicio. */
-const APP_VERSION = '0.12.0'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.12.1 = animación de inicio sin desfases ni destello blanco. */
+const APP_VERSION = '0.12.1'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.12.1': [
+    'Animación de inicio más limpia: el icono y el nombre salen siempre a la vez, y se reduce el destello blanco al abrir la app con el modo oscuro.',
+    'En modo oscuro, la tarjeta de la tarea importante ya no es blanca: es oscura, con un borde claro y la etiqueta «Importante», para que destaque sin ocupar tanta pantalla.',
+  ],
   '0.12.0': [
     'Modo oscuro: en Más, el bloque «Apariencia» te deja elegir Auto (sigue al iPhone), Claro u Oscuro.',
     'Al abrir la app de cero sale una pequeña animación con el icono y el nombre antes de mostrar Hoy. No sale si tienes activado «Reducir movimiento» en el iPhone.',
@@ -2460,7 +2464,7 @@ window.addEventListener('unhandledrejection', avisarFallo);
   if (!inicio) return;
   if (getComputedStyle(inicio).display === 'none') { inicio.remove(); return; }
   inicio.addEventListener('animationend', (ev) => { if (ev.target === inicio) inicio.remove(); });
-  setTimeout(() => inicio.remove(), 3000); // por si el navegador no avisa del final de la animación
+  setTimeout(() => inicio.remove(), 4500); // por si el navegador no avisa del final de la animación
 })();
 
 const diasCerradosAlAbrir = cerrarDiasPasados(); // antes de dibujar: Hoy ya nace con el día nuevo

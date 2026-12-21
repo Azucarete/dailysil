@@ -3,6 +3,14 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.1] - 2026-12-21
+
+### Corregido
+- **Animación de inicio.** El icono y el nombre arrancan a la vez, esperando a que el icono esté cargado (antes el nombre podía salir primero). Se añade `color-scheme` para reducir el destello blanco al abrir con el modo oscuro.
+
+### Cambiado
+- **Tarjeta de la tarea importante en modo oscuro.** Pasa de blanca a gris oscuro con borde claro, etiqueta «Importante» y botón claro, para que no ocupe tanta pantalla. En modo claro no cambia.
+
 ## [0.12.0] - 2026-12-21
 
 ### Añadido
