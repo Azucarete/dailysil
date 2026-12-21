@@ -1,10 +1,34 @@
+<div align="center">
+
+<img src="app/icons/icon-192.png" width="96" alt="Icono de DailySil">
+
 # DailySil
 
-Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del día en cadena: no se pasa a la siguiente hasta completar la anterior. Guarda el historial para ver, a final de año, qué se ha cumplido y qué no.
+**Rutinas diarias en cadena para crear hábito: no se pasa a la siguiente tarea sin completar la anterior.**
 
-**Estado:** en desarrollo. La versión actual (0.12.4) permite crear, ordenar y pausar tareas de la rutina, hacer cada día la cadena de tareas en la pantalla «Hoy», declarar días sin trabajo y libres de tareas, consultar el historial con un calendario del mes y notas por día, ver la racha y las estadísticas del año, y guardar y restaurar una copia de seguridad.
+[![Publicación](https://github.com/Azucarete/dailysil/actions/workflows/pages.yml/badge.svg)](https://github.com/Azucarete/dailysil/actions/workflows/pages.yml)
+[![Web](https://img.shields.io/badge/web-azucarete.github.io%2Fdailysil-1f2025?logo=githubpages&logoColor=white)](https://azucarete.github.io/dailysil/)
+[![PWA](https://img.shields.io/badge/PWA-iPhone-d63a2c)](#instalar-en-el-móvil)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-1f8a4c)](LICENSE)
+[![Versión](https://img.shields.io/github/v/release/Azucarete/dailysil?color=2a6fdb)](https://github.com/Azucarete/dailysil/releases)
 
-Web: <https://azucarete.github.io/dailysil/>
+[**Abrir la app**](https://azucarete.github.io/dailysil/)
+
+</div>
+
+---
+
+## Qué es
+
+Una app web instalable (PWA) de rutinas diarias para el móvil, sin tiendas de aplicaciones, sin cuentas y **sin conexión**. Muestra las tareas del día **una a una**, en cadena, por franjas (mañana, tarde y noche). Guarda el historial para ver, a final de año, qué se ha cumplido y qué no. Es un proyecto personal.
+
+**Estado:** en desarrollo. La versión actual (0.12.4) tiene todo lo imprescindible; la **1.0.0** está prevista para enero de 2027, cuando empiece el uso real.
+
+## Capturas
+
+<p align="center"><img src="assets/screenshots/capturas-v1.png" width="900" alt="Capturas de la app: Hoy, Rutina, Historial, Estadísticas, Más y el modo oscuro"></p>
+
+<sub>Capturas con datos de ejemplo inventados. Se rehacen con `scripts/hacer_capturas.mjs`.</sub>
 
 ## Qué hace
 
@@ -20,15 +44,31 @@ Web: <https://azucarete.github.io/dailysil/>
 
 La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).
 
-## Instalación en iPhone
+## Instalar en el móvil
+
+<img src="assets/qr-app.png" width="140" align="right" alt="Código QR de la app">
+
+Abre la app con el enlace o escaneando el QR y añádela a la pantalla de inicio:
 
 1. Abrir <https://azucarete.github.io/dailysil/> en **Safari**.
 2. Pulsar el botón de compartir y elegir **Añadir a pantalla de inicio**.
 3. Abrir DailySil desde el icono que aparece en la pantalla de inicio.
 
-Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de uso.
+Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de uso. Antes de reinstalarla, guarda una copia en **Más**, Copia de seguridad.
+
+<br clear="right">
 
 ## Cómo funciona
+
+```mermaid
+flowchart LR
+    U["Tú<br/>en el iPhone"] --> A["App instalada<br/>(PWA)"]
+    A --> D[("localStorage<br/>solo en tu móvil")]
+    A -. "Más, Copia de seguridad" .-> F["Archivo de copia"]
+    R["Repositorio<br/>carpeta app/"] --> G["GitHub Actions"]
+    G --> P["GitHub Pages"]
+    P -. "versión nueva" .-> A
+```
 
 - Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
 - Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
@@ -47,14 +87,15 @@ Requisitos: Python 3 (solo para servir los archivos).
 python -m http.server 8766 --directory app
 ```
 
-Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/generar_iconos.py`; para las pantallas de arranque de iPhone (`app/inicio/`): `python scripts/generar_inicio.py`.
+Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/generar_iconos.py`; para las pantallas de arranque de iPhone (`app/inicio/`): `python scripts/generar_inicio.py`; para las capturas de este README (con el servidor en marcha, Node 22 y Chrome): `node scripts/hacer_capturas.mjs 2` (el número es la versión del nombre del archivo).
 
 ## Estructura
 
 ```
 app/                 La aplicación (es lo que se publica)
 docs/                Documentación de diseño, datos, seguridad, actualizaciones, pantalla Hoy, historial, días libres, estadísticas y copia
-scripts/             Utilidades (generación de iconos y de las pantallas de arranque de iPhone)
+scripts/             Utilidades (iconos, pantallas de arranque de iPhone y capturas de este README)
+assets/              Capturas y QR de este README
 .github/workflows/   Publicación automática en GitHub Pages
 ESPECIFICACION.md    Qué hace la app y decisiones tomadas
 NOTAS.md             Estado del trabajo y tareas pendientes
@@ -76,7 +117,9 @@ Cada cambio que llega a la rama `main` y toca `app/` se publica automáticamente
 7. Calendario, racha y estadísticas (versiones 0.4.1 y 0.7.0). Hecho: calendario del mes, racha actual y mejor, cumplimiento por año y mes, y tareas que más se fallan.
 8. Copia de seguridad (versión 0.8.0). Hecho.
 9. Pulido (versión 0.9.0). Hecho: icono definitivo, botón «Más» en la barra y revisión de textos.
+10. Mejoras de uso (versiones 0.10 a 0.12). Hecho: aviso de copia, resumen semanal, pausar tareas, motivos de fallo, estadísticas rediseñadas, modo oscuro, animación de inicio y apertura instantánea.
+11. **Versión 1.0.0** (enero de 2027): al empezar el uso real, tras borrar el historial de prueba.
 
 ## Licencia
 
-[MIT](LICENSE).
+Código bajo licencia [MIT](LICENSE). Proyecto personal.

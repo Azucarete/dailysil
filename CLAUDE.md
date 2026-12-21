@@ -21,7 +21,8 @@ NOTAS.md            Lo hecho y lo pendiente (actualizar al final de cada sesión
 README.md           Presentación pública del proyecto; CHANGELOG.md historial de versiones
 app/                La app (index.html, styles.css, app.js, tema.js, sw.js, manifest, icons/, inicio/)
 docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md, copia.md, seguridad.md
-scripts/            generar_iconos.py, generar_inicio.py (pantallas de arranque de iPhone, app/inicio/)
+scripts/            generar_iconos.py, generar_inicio.py (pantallas de arranque de iPhone, app/inicio/), hacer_capturas.mjs (capturas del README)
+assets/             Capturas (assets/screenshots/) y código QR del README
 ```
 Lee los archivos de `docs/` solo cuando haga falta.
 
@@ -34,6 +35,7 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Al acabar una tarea, recuerda al usuario hacer /clear (y /compact si la sesión se alarga).
 - GitHub (`Azucarete/dailysil`, público): el usuario autorizó que hagas commit, push y publicación sin pedirlo cada vez. Mensajes de commit claros y en español. Nunca subas datos personales.
 - Mantén GitHub al día y profesional: `README.md`, `CHANGELOG.md` (una entrada por versión), etiqueta `vX.Y.Z` y release con el mismo título (`vX.Y.Z`, con la v) y las mismas notas. Tras publicar una versión, comprobar que la web sirve la nueva (`APP_VERSION` y `CACHE` en la web publicada). Sin emojis en nada de esto.
+- Si cambia mucho el aspecto de la app, rehacer las capturas del README (`node scripts/hacer_capturas.mjs N`, con el servidor en marcha y subiendo `N` para saltar la caché de GitHub) y cambiar el nombre en el README. Usan datos inventados.
 - Actualiza `NOTAS.md` al final de cada sesión, y README o estos archivos si cambia algo de uso o mantenimiento.
 
 ## Reglas técnicas
