@@ -22,7 +22,7 @@ README.md           Presentación pública del proyecto; CHANGELOG.md historial 
 app/                La app (index.html, styles.css, app.js, tema.js, sw.js, manifest, icons/, inicio/)
 docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md, copia.md, seguridad.md
 scripts/            generar_iconos.py, generar_inicio.py (pantallas de arranque de iPhone, app/inicio/), hacer_capturas.mjs (capturas del README)
-assets/             Capturas (assets/screenshots/) y código QR del README
+assets/             Capturas (assets/screenshots/), código QR del README e imagen de vista previa social (social-preview.png, 1280x640, se sube a mano en Settings > Social preview)
 ```
 Lee los archivos de `docs/` solo cuando haga falta.
 
