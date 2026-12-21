@@ -41,7 +41,7 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 | Datos | En el propio móvil (`localStorage`). Sin servidor, sin cuentas. |
 | Idioma | Español. |
 | Estilo | Referencia Bevel (`refero-styles/bevel-c0717d1a.md`). Sin emojis; iconos SVG propios. Detalles en `docs/diseno.md`. |
-| Actualizaciones | Mismo sistema que Buschedule (ver `docs/actualizaciones.md`). |
+| Actualizaciones | Partió del sistema de Buschedule. Desde la 0.12.4 la app abre siempre de la copia guardada y las versiones nuevas llegan al subir `CACHE` en `sw.js` (ver `docs/actualizaciones.md`). |
 | Presión | Sin bloqueo: pantalla de tarea única, importantes muy visibles, racha, calendario con días fallados. |
 | Avisos | Ninguno: el usuario abre la app a diario (decidido el 2026-12-20, sin atajo de iPhone). |
 
@@ -82,3 +82,9 @@ App personal para el móvil que recuerda cada día las tareas de la rutina (lava
 - **Motivos de fallo (0.11.0):** en un día fallado se puede elegir un motivo entre siete fijos, más la nota libre. Se eligió una lista fija y no texto libre para poder contarlos en Estadísticas («Por qué fallas»). No cambia lo hecho ni lo fallado. El resumen del lunes muestra el motivo y la nota de la semana pasada.
 - **Borrar o quitar el día de hoy a una tarea vale desde mañana (0.10.1):** hoy sigue contando hasta el cierre, igual que pausar. Se decidió así porque, si no, a las 23:30 se podía borrar lo que no se había hecho y el día salía cumplido. Corregir un nombre u otros cambios que no quitan la tarea de hoy siguen siendo inmediatos.
 - **Revisión de seguridad y cumplimiento** (ver `docs/seguridad.md`): política de seguridad de contenido, datos depurados al cargar, almacenamiento a prueba de fallos y corrección de una contaminación de prototipos con una copia manipulada.
+
+## Decisiones de la 0.12 (2026-12-21)
+- **Modo oscuro** con elección Auto (sigue al iPhone, por defecto), Claro u Oscuro, en Más > Apariencia. La tarjeta de la tarea importante, que en claro es negra, en oscuro es gris oscuro con la etiqueta «Importante»; se descartó una tarjeta blanca (ocupaba demasiado) y un borde claro (no gustó).
+- **Animación de inicio** al abrir la app de cero (icono y nombre en el centro, luego Hoy), una vez por sesión y no con «Reducir movimiento». Más **pantallas de arranque de iPhone** de un color para todos los tamaños, contra el destello al abrir.
+- **La app abre de la copia guardada** (0.12.4), porque con «primero la red» la apertura era irregular según la señal. Coste aceptado: tras una actualización, la primera apertura enseña un momento la versión anterior.
+- **Versión 1.0.0 en enero de 2027**, al empezar el uso real (después de borrar el historial de prueba).

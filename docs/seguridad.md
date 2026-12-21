@@ -19,7 +19,7 @@ DailySil es una web estática que guarda todo en el móvil. No tiene servidor, c
 
 **4. Almacenamiento.** `localStorage` puede fallar (lleno o bloqueado). Todas las lecturas y escrituras pasan por `leerLocal` y `escribirLocal`, que nunca lanzan error (única excepción, desde la 0.12.0: `tema.js`, que se carga antes que `app.js` para evitar el parpadeo del tema; solo lee `dailysil.tema` dentro de `try/catch` y lo valida contra tres valores, y la escritura sigue en `app.js`), y si no se puede guardar un dato de la rutina o del historial aparece un aviso en rojo. Los fallos inesperados del código también se avisan (sin detalles técnicos). Los datos del móvil no están cifrados: quien tenga el móvil desbloqueado puede abrir la app, igual que cualquier otra.
 
-**5. Service worker.** Solo gestiona peticiones GET al mismo origen y solo guarda en la caché respuestas propias y correctas (`res.ok` y `res.type === 'basic'`). Siempre pide primero a la red (con un límite de 4 s) y usa la copia guardada solo sin conexión.
+**5. Service worker.** Solo gestiona peticiones GET al mismo origen y solo guarda en la caché respuestas propias y correctas (`res.ok` y `res.type === 'basic'`). Desde la 0.12.4 sirve primero la copia guardada (la app abre al instante) y solo pide a la red lo que no esté guardado; las versiones nuevas llegan por el propio service worker (ver `docs/actualizaciones.md`). En el ordenador (localhost) pide primero a la red, con un límite de 4 s, para poder desarrollar.
 
 **6. Repositorio y publicación.**
 - Público a propósito (la web se publica con GitHub Pages). No contiene datos personales, claves ni tokens (comprobado: `git grep` sin resultados). Los commits usan la dirección anónima de GitHub (`...@users.noreply.github.com`), no un correo real.

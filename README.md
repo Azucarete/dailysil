@@ -6,7 +6,7 @@ Aplicación personal de rutinas diarias para el móvil. Muestra las tareas del d
 
 Web: <https://azucarete.github.io/dailysil/>
 
-## Qué hará
+## Qué hace
 
 - Tareas diarias en cadena, organizadas por franja (mañana, tarde y noche) y por día de la semana.
 - Cada tarea se marca como importante o normal; las importantes se destacan.
@@ -16,6 +16,7 @@ Web: <https://azucarete.github.io/dailysil/>
 - Racha, calendario y estadísticas anuales con círculos y gráficas (cumplimiento del año, por mes, por franja del día, por día de la semana, tareas que más se fallan y motivos de fallo), con un resumen de la semana los lunes.
 - Pausar una tarea sin perder su historial, y añadir una nota y un motivo a un día cerrado.
 - Copia de seguridad: guardar y restaurar los datos en un archivo, y borrar el historial de prueba.
+- Modo claro, oscuro o automático (sigue al iPhone), que se elige en «Más», y una breve animación de inicio con el icono al abrir la app.
 
 La especificación completa está en [ESPECIFICACION.md](ESPECIFICACION.md).
 
@@ -31,7 +32,7 @@ Conviene usar siempre la app instalada: así iOS no borra sus datos por falta de
 
 - Es una **web estática** (HTML, CSS y JavaScript sin dependencias ni paso de compilación), instalable como aplicación (PWA).
 - Los datos se guardan **solo en el dispositivo** (`localStorage`). No hay servidor, cuentas ni analítica, y la aplicación no hace peticiones a servicios de terceros.
-- Funciona sin conexión. Con conexión se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (y todo el historial está en la pantalla «Novedades», dentro de «Más»). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
+- Funciona sin conexión y abre al instante desde la copia guardada en el móvil. Busca versiones nuevas por su cuenta, se actualiza sola y, tras actualizarse, muestra una ventana con las novedades (y todo el historial está en la pantalla «Novedades», dentro de «Más»). También se puede forzar arrastrando la pantalla hacia abajo: ver [docs/actualizaciones.md](docs/actualizaciones.md).
 - Cada pantalla tiene un botón «?» con su explicación, y las acciones dan respuesta visual con animaciones suaves: ver [docs/diseno.md](docs/diseno.md).
 
 Seguridad: la app solo carga código propio (política de seguridad de contenido), valida y depura todo dato que lee y no envía nada a ningún sitio. Detalles y límites conocidos en [docs/seguridad.md](docs/seguridad.md).
@@ -46,14 +47,14 @@ Requisitos: Python 3 (solo para servir los archivos).
 python -m http.server 8766 --directory app
 ```
 
-Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/generar_iconos.py`.
+Abrir <http://localhost:8766>. Para regenerar los iconos: `python scripts/generar_iconos.py`; para las pantallas de arranque de iPhone (`app/inicio/`): `python scripts/generar_inicio.py`.
 
 ## Estructura
 
 ```
 app/                 La aplicación (es lo que se publica)
 docs/                Documentación de diseño, datos, seguridad, actualizaciones, pantalla Hoy, historial, días libres, estadísticas y copia
-scripts/             Utilidades (generación de iconos)
+scripts/             Utilidades (generación de iconos y de las pantallas de arranque de iPhone)
 .github/workflows/   Publicación automática en GitHub Pages
 ESPECIFICACION.md    Qué hace la app y decisiones tomadas
 NOTAS.md             Estado del trabajo y tareas pendientes

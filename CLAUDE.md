@@ -19,7 +19,7 @@ ESPECIFICACION.md   Qué hace la app y decisiones tomadas
 CLAUDE.md           Este archivo
 NOTAS.md            Lo hecho y lo pendiente (actualizar al final de cada sesión)
 README.md           Presentación pública del proyecto; CHANGELOG.md historial de versiones
-app/                La app (index.html, styles.css, app.js, tema.js, sw.js, manifest, icons/)
+app/                La app (index.html, styles.css, app.js, tema.js, sw.js, manifest, icons/, inicio/)
 docs/               Detalles largos: diseno.md, actualizaciones.md, datos.md, hoy.md, historial.md, libres.md, estadisticas.md, copia.md, seguridad.md
 scripts/            generar_iconos.py, generar_inicio.py (pantallas de arranque de iPhone, app/inicio/)
 ```
