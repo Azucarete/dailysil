@@ -3,6 +3,11 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.5] - 2026-12-21
+
+### Añadido
+- **Tarjeta al compartir el enlace de la app.** `index.html` lleva etiquetas Open Graph y de Twitter con una imagen de vista previa (`app/vista-previa.png`, 1280x640, la misma que usa el repositorio), para que WhatsApp, Telegram y similares enseñen el nombre y dos pantallas en vez de solo texto. La app no carga esa imagen, así que no se añade a la copia guardada ni cambia la política de seguridad de contenido.
+
 ## [0.12.4] - 2026-12-21
 
 ### Cambiado

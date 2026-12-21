@@ -4,7 +4,7 @@
    TODOS los archivos de BASE de golpe (así nunca se mezclan archivos de dos versiones), y la app se recarga sola (ver registrarWorker en app.js).
    Consecuencia: si una versión no sube CACHE, el móvil NO la recibe. En el ordenador (localhost) se pide primero a la red para poder probar cambios.
    Ver docs/actualizaciones.md. */
-const CACHE = 'dailysil-v39'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
+const CACHE = 'dailysil-v40'; // súbelo con cada versión nueva (junto con APP_VERSION en app.js)
 const BASE = ['./', 'index.html', 'styles.css', 'tema.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const LIMITE_RED_MS = 4000;
 const EN_DESARROLLO = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);

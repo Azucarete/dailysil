@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.12.4 = la app abre desde la copia guardada (service worker con copia primero). */
-const APP_VERSION = '0.12.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.12.5 = tarjeta con imagen al compartir el enlace de la app. */
+const APP_VERSION = '0.12.5'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.12.5': [
+    'Al compartir el enlace de la app (por WhatsApp, Telegram...) ahora sale una tarjeta con su nombre y dos pantallas, en vez de solo texto. La app en sí no cambia.',
+  ],
   '0.12.4': [
     'La app abre ahora al instante, desde lo que ya tiene guardado en el móvil, sin depender de la señal. Así la apertura y la animación de inicio son siempre igual de fluidas. Las versiones nuevas se siguen descargando solas y la app se recarga una vez para estrenarlas.',
   ],

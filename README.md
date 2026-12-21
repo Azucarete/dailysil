@@ -22,7 +22,7 @@
 
 Una app web instalable (PWA) de rutinas diarias para el móvil, sin tiendas de aplicaciones, sin cuentas y **sin conexión**. Muestra las tareas del día **una a una**, en cadena, por franjas (mañana, tarde y noche). Guarda el historial para ver, a final de año, qué se ha cumplido y qué no. Es un proyecto personal.
 
-**Estado:** en desarrollo. La versión actual (0.12.4) tiene todo lo imprescindible; la **1.0.0** está prevista para enero de 2027, cuando empiece el uso real.
+**Estado:** en desarrollo. La versión actual (0.12.5) tiene todo lo imprescindible; la **1.0.0** está prevista para enero de 2027, cuando empiece el uso real.
 
 ## Capturas
 
