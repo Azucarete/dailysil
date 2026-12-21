@@ -4,10 +4,10 @@ Se copia el sistema de Buschedule (`D:\Proyectos CLAUDE\Buschedule`), que ya fun
 
 ## Cómo funciona
 1. El **service worker** (`sw.js`) guarda una copia de la app para que abra sin conexión.
-2. Para cada archivo pide **primero a internet** (saltándose la caché del navegador) y espera 4 segundos como máximo. Si no hay respuesta, usa la copia guardada. Así, con conexión, siempre se abre la versión más nueva.
+2. **Copia primero (desde la 0.12.4).** Cada archivo se sirve de la copia guardada, al instante y sin depender de la señal; solo se pide a internet lo que no esté guardado. Antes (hasta la 0.12.3) se pedía primero a internet con un límite de 4 s, y eso hacía que la apertura y la animación de inicio fueran irregulares según la cobertura (a veces fluido, a veces con parpadeo o con un hueco vacío). **Las versiones nuevas llegan por el propio service worker, no por los archivos:** al cambiar `CACHE`, el navegador instala el nuevo, que descarga **todos** los archivos de `BASE` de golpe (así nunca se mezclan archivos de dos versiones) y borra la caché vieja. **Si una versión no sube `CACHE`, el móvil no la recibe.** En el ordenador (localhost, 127.0.0.1) el service worker sigue pidiendo primero a la red (`EN_DESARROLLO` en `sw.js`) para poder probar cambios sin subir `CACHE`; para probar el modo del móvil en local hay que poner `EN_DESARROLLO` a `false` un rato (y devolverlo).
 3. Al registrarlo se usa `updateViaCache: 'none'`, para que el propio `sw.js` nunca se quede viejo en el iPhone.
 4. Al abrir la app y cada vez que vuelve a primer plano se llama a `reg.update()`, que busca versión nueva.
-5. Cuando se activa un service worker nuevo (`controllerchange`), la app se **recarga sola**. En la primera instalación no se recarga.
+5. Cuando se activa un service worker nuevo (`controllerchange`), la app se **recarga sola**. En la primera instalación no se recarga. Consecuencia de la copia primero: **tras una actualización, la primera apertura enseña un momento la versión anterior** y luego se recarga sola con la nueva (y si hay una ventana abierta, como la de novedades, espera a que se cierre). Probado en local el 2026-12-21: con `CACHE` sin cambiar, un cambio en `app.js` no llega; al subir `CACHE`, se instala, borra la caché vieja y recarga.
 
 ## Aviso de novedades
 Al actualizarse, `mostrarNovedades()` (en `app.js`) enseña una ventana con los cambios. Guarda en `localStorage` (`dailysil.version.vista`) la última versión que el usuario ya vio, y muestra las novedades de todas las versiones posteriores a esa. El texto sale del objeto `NOVEDADES` de `app.js`: **en cada versión con cambios visibles hay que añadir su entrada**, en español y con frases sencillas. Una versión sin entrada no muestra ventana.
@@ -28,9 +28,9 @@ La recarga pendiente se reintenta (`recargarSiPendiente`) al cambiar de pantalla
 
 ## Lo que hay que hacer en cada versión
 - Añadir la entrada en `NOVEDADES` (`app.js`) si hay cambios que el usuario deba conocer.
-- Subir `CACHE` en `sw.js` (por ejemplo `dailysil-v2`). Si no cambia, el iPhone puede no detectar la versión nueva.
+- Subir `CACHE` en `sw.js` (por ejemplo `dailysil-v2`). **Obligatorio**: si no cambia, el iPhone no recibe la versión nueva (desde la 0.12.4 abre siempre de la copia guardada).
 - Subir `APP_VERSION` en `app.js` (se muestra en el pie, así se comprueba de un vistazo qué versión tiene el móvil).
-- Si cambia la lista `SHELL` de archivos, añadir los nuevos.
+- Si hay archivos nuevos en `app/` que la app necesita para abrir, añadirlos a `BASE` en `sw.js` (si no, solo se descargarían al usarlos por primera vez).
 - Anotar el cambio en `NOTAS.md` (o en un CHANGELOG cuando haya publicaciones).
 
 ## Cuidado propio de DailySil

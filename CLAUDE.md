@@ -45,6 +45,6 @@ Lee los archivos de `docs/` solo cuando haga falta.
 - Objetivos táctiles de al menos 48 px y contraste de texto de al menos 4,5:1, **en claro y en oscuro**.
 - Modo oscuro (0.12.0): nunca un color suelto en `styles.css`; todo con variables de `:root`, definidas en claro y en los dos bloques oscuros (`@media (prefers-color-scheme: dark)` y `:root[data-tema="oscuro"]`, que deben ser iguales). Lo que va sobre `--carbon` usa `--sc`, no `#fff`. Los archivos nuevos de `app/` se añaden a `BASE` en `sw.js`. Si salen iPhone nuevos, añadir su tamaño en `scripts/generar_inicio.py` y volver a ejecutarlo. Ver `docs/diseno.md`.
 - Animaciones fluidas y discretas en todo (solo `transform` y `opacity`, 120-300 ms). Cada acción que cambie datos da respuesta visible con `mostrarToast`. Sin textos explicativos fijos bajo los títulos: la explicación va en el botón «?» (`AYUDAS` en `app.js`). Detalles en `docs/diseno.md`.
-- Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`, para que el iPhone la recoja (ver `docs/actualizaciones.md`).
+- Cada versión nueva: subir `CACHE` en `sw.js` y `APP_VERSION` en `app.js`. **Sin subir `CACHE` el iPhone no recibe la versión** (abre siempre de la copia guardada, desde la 0.12.4). Tras publicar, comprobar que la web sirve la versión nueva (ver `docs/actualizaciones.md`).
 - Los datos guardados llevan versión (`dailysil.datos.v1`). Si cambia su forma, escribir una migración: nunca perder el historial del usuario.
 - Un día cerrado no se puede modificar. Los días libres solo se declaran antes o el mismo día.

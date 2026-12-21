@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [0.12.4] - 2026-12-21
+
+### Cambiado
+- **La app abre desde la copia guardada.** El service worker pasa de «primero la red» a «copia primero»: los archivos se sirven al instante desde el móvil, sin depender de la señal. Así la apertura y la animación de inicio ya no varían con la cobertura (antes, a veces fluido y a veces con parpadeo). Las versiones nuevas se siguen descargando solas (al subir `CACHE`, el service worker nuevo baja todos los archivos de una vez) y la app se recarga una vez para estrenarlas; tras una actualización, la primera apertura enseña un momento la versión anterior.
+- En el ordenador (localhost) se mantiene «primero la red» para poder probar cambios sin subir `CACHE`.
+
 ## [0.12.3] - 2026-12-21
 
 ### Corregido

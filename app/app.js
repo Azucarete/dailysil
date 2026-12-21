@@ -1,8 +1,11 @@
-/* DailySil: aplicación. Versión 0.12.3 = animación de inicio con el icono dibujado en la página y todo el bloque saliendo a la vez. */
-const APP_VERSION = '0.12.3'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
+/* DailySil: aplicación. Versión 0.12.4 = la app abre desde la copia guardada (service worker con copia primero). */
+const APP_VERSION = '0.12.4'; // súbelo con cada versión nueva (junto con CACHE en sw.js)
 
 /* Novedades que se muestran al actualizar y en la pantalla «Novedades». TODA versión añade su entrada. */
 const NOVEDADES = {
+  '0.12.4': [
+    'La app abre ahora al instante, desde lo que ya tiene guardado en el móvil, sin depender de la señal. Así la apertura y la animación de inicio son siempre igual de fluidas. Las versiones nuevas se siguen descargando solas y la app se recarga una vez para estrenarlas.',
+  ],
   '0.12.3': [
     'Animación de inicio arreglada: ya no sale primero un cuadrado vacío ni el nombre va por detrás del icono. El icono está ahora dibujado dentro de la página, así que aparece a la vez que el texto, como un solo bloque.',
   ],
